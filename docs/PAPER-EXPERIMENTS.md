@@ -25,7 +25,17 @@
 有指标才可用`reported`。`review_depth=section_review`仅指指定方法/结果章节核对，
 不升级旧卡的摘要审阅状态，也不表示全文阅读或独立复现。
 
-## 本次范围
+## 2026-11-30 KV 服务证据补查
+
+当前表覆盖 9 篇原文、13 条实验、5 个专题。本轮新增以下 5 条实验。
+
+- B300 上的 Qwen3-4B-Thinking-2507 保留同一 BF16 KV 基线，分别列出 FP8 E4M3 KV 与 BitDecoding-NVFP4 的 256K TPOT。Qwen3-30B-A3B-Thinking-2507 的 NVFP4 TPOT 使用本模型自己的基线，作为另一条实验。表中 W/A 留为未单列，注意力的 FP4 Q/P 运算和 BF16 保留 token 记录在条件详情中。[BitDecoding-FP4 表 1 与 §5.3](https://arxiv.org/html/2611.09825v1#S5)
+- Qwen3-4B 的质量另列一行，同时保留七项均分和 MRCR 的准确率变化。图 10 的吞吐实验有独立的上下文、并发及并行条件。[BitDecoding-FP4 表 1 与图 10](https://arxiv.org/html/2611.09825v1#S5)
+- A40 的 RoCoKV 记录保留同一 AIME25、batch 16 与 Full-KV 对照的端到端耗时及输出吞吐。它在「KV Cache × 剪枝」作为历史 token 选择的服务证据。[RoCoKV §3.3 表 1](https://arxiv.org/html/2611.25433v1#S3.SS3)
+
+昇腾 A2 候选版的 INT8 QSFA 和 950DT 的可选 FP8 索引缓存另外进入产业条件卡，910B 数字留待设备验证。[vLLM Ascend v0.32.0rc1 发布说明](https://github.com/vllm-project/vllm-ascend/releases/tag/v0.32.0rc1)
+
+## 2026-11-13 首批记录
 
 2026-11-13核对7篇原文、8条实验、13项数值指标，覆盖权重量化、激活量化、
 KV精度和权重剪枝4个专题。其余专题显示尚未整理，不表示论文没有结果。

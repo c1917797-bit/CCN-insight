@@ -475,7 +475,7 @@ body[data-compression-view="updates"] #monthly{margin-top:12px;padding-top:0}
 .paper-effect-section{min-width:0;margin:12px 0 30px;border:1px solid #d9e4e9;border-radius:12px;background:#fff;padding:20px}
 .paper-effect-section h3{margin:0 0 12px!important;font-size:20px!important;line-height:1.5}
 .paper-effect-note,.paper-effect-status{font-size:13px!important;line-height:1.75;color:#536c7b;max-width:100ch}
-.paper-effect-controls{display:grid;grid-template-columns:minmax(200px,1.5fr) minmax(150px,1fr) minmax(180px,1.2fr) auto;align-items:end;gap:12px;margin:20px 0 10px}
+.paper-effect-controls{display:grid;grid-template-columns:minmax(170px,1.35fr) repeat(3,minmax(0,1fr)) auto;align-items:end;gap:12px;margin:20px 0 10px}
 .paper-effect-controls label{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:12px;color:#496477}
 .paper-effect-controls input,.paper-effect-controls select{box-sizing:border-box;width:100%;min-width:0;height:42px;padding:8px 10px;border:1px solid #cbdce4;border-radius:7px;background:#fff;color:#254558;font:inherit;font-size:14px;text-overflow:ellipsis}
 .paper-effect-controls>button{min-height:42px;padding:8px 12px;border:1px solid #cbdce4;border-radius:7px;background:#f6fafb;color:#245c6a;font-size:13px;cursor:pointer}
@@ -501,7 +501,27 @@ body[data-compression-view="updates"] #monthly{margin-top:12px;padding-top:0}
 .paper-effect-detail dt{font-weight:600;color:#31576a}.paper-effect-detail dd{margin:0;color:#3d5868}
 .paper-effect-method:focus-visible,.paper-effect-controls :focus-visible,.paper-effect-scroll:focus-visible{outline:3px solid #4ea6ae;outline-offset:3px}
 .paper-effect-table tr[id]{scroll-margin-top:100px}
+.paper-effect-cell-label{display:none}
 @media(max-width:900px){.paper-effect-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.paper-effect-controls label:first-child{grid-column:1/-1}}
+@media(max-width:700px){
+ .paper-effect-scroll{overflow:visible;border:0}
+ .paper-effect-table,.paper-effect-table tbody{display:block;min-width:0}
+ .paper-effect-table caption{display:block;padding:8px 0;background:transparent}
+ .paper-effect-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .paper-effect-table [data-paper-experiment]{display:block;margin:12px 0 0;border:1px solid #dce6ec;border-radius:10px;overflow:hidden}
+ .paper-effect-table [data-paper-experiment]>th,.paper-effect-table [data-paper-experiment]>td{display:block;width:auto;padding:10px 13px}
+ .paper-effect-table [data-paper-experiment]>th{background:#eef5f7}
+ .paper-effect-table [data-paper-experiment]>td:last-child{border-bottom:0}
+ .paper-effect-cell-label{display:block;margin-bottom:3px;color:#31576a;font-weight:700}
+ .paper-effect-method{min-height:44px}
+ .paper-effect-kind{margin-top:0}
+ .paper-effect-links a{display:inline-flex;align-items:center;min-height:44px}
+ .paper-effect-table [data-paper-experiment].paper-effect-expanded{border-radius:10px 10px 0 0;border-bottom:0}
+ .paper-effect-detail:not([hidden]),.paper-effect-detail>td,.paper-effect-empty,.paper-effect-empty>td{display:block}
+ .paper-effect-detail>td{padding:12px 13px;border:1px solid #dce6ec;border-radius:0 0 10px 10px}
+ .paper-effect-detail dl{grid-template-columns:minmax(0,1fr);gap:2px}
+ .paper-effect-detail dt:not(:first-child){margin-top:6px}
+}
 @media(max-width:600px){.paper-effect-section{padding:14px;border-radius:9px}.paper-effect-controls{grid-template-columns:minmax(0,1fr)}.paper-effect-controls label:first-child{grid-column:auto}.paper-effect-section h3{font-size:18px!important}}
 
 /* The month-to-date report and its evidence ledger share one maintained digest. */
@@ -520,6 +540,7 @@ body[data-compression-view="updates"] #monthly{margin-top:12px;padding-top:0}
 .monthly-digest-key-points{padding-left:1.35rem;margin:1rem 0 1.3rem!important}
 .monthly-digest-key-points li{font-size:1rem;line-height:1.8;margin:.65rem 0;color:#294858}
 .monthly-digest-themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem;margin:1.5rem 0}
+@media(min-width:1110px){.monthly-digest-highlights{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .monthly-digest-theme{padding:1.5rem;border:1px solid #cbdde7;border-top:3px solid #278791;border-radius:.8rem;background:#fff;min-width:0}
 .monthly-digest-theme[data-evidence-status="coverage_gap"]{border-top-color:#bd8d35}
 .monthly-digest-theme h4{font-size:1.22rem!important;color:#102e43!important;margin:0 0 1.1rem!important;line-height:1.5}

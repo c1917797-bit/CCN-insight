@@ -33,6 +33,8 @@ REVIEWED_HARDWARE_SCOPE = {
     'compute-communication-overlap--sgl-deepep-ascend-api': {'ascend'},
     'transfer-compression--deepseek-deepep-ascend': {'ascend'},
     'transfer-compression--sgl-deepep-ascend-api': {'ascend'},
+    'collectives-topology--forestcoll-v1': {'gpu'},
+    'compute-communication-overlap--entwine-v1': {'gpu'},
 }
 
 # These are reviewed editorial changes, not invented publication history.
@@ -208,7 +210,9 @@ def verify():
                 require(isinstance(limit, str) and limit.strip(), item['id'] + ': missing evidence boundary')
                 origin = 'operator-routes.json#/branches/' + branch_id + '/routes/' + route_id + '/' + group + '/' + item['id']
                 facts[item['id']] = {'row': item, 'route_id': route_id, 'kind': group, 'origin': origin, 'title': item['title'], 'limit': limit}
-    require(len(facts) == 33, 'Expected 33 maintained mechanism evidence records')
+    mechanism_count = len(facts)
+    require(mechanism_count >= 35, 'Expected at least 35 maintained mechanism evidence records')
+    require({'collectives-topology--forestcoll-v1', 'compute-communication-overlap--entwine-v1'} <= set(facts), 'Missing reviewed collective or overlap case')
     require(len(question_ids) == len(set(question_ids)), 'Duplicate research-subquestion ID')
 
     generation_count = 0
@@ -219,8 +223,8 @@ def verify():
             refs(item, 'source_ids', item['id'])
             facts[item['id']] = {'row': item, 'route_id': 'codegen', 'kind': item.get('kind', 'academic'), 'origin': filename + '#/' + field + '/' + item['id'], 'title': item['work'], 'limit': item['limit']}
             generation_count += 1
-    require(generation_count >= 12 and len(facts) == 33 + generation_count,
-            'Expected unchanged mechanism records plus the current canonical generation records')
+    require(generation_count >= 12 and len(facts) == mechanism_count + generation_count,
+            'Expected mechanism records plus the current canonical generation records')
     facets = structure.get('evidence_facets')
     require(isinstance(facets, dict) and set(facets) == set(facts), 'Evidence facets contain missing/orphan records')
     for record_id, facet in facets.items():

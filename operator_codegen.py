@@ -25,7 +25,7 @@ def render_codegen(data, hardware, extra_a, extra_b, citations, hero, section, r
     source_ids=list(dict.fromkeys(sources_in([data,hardware,extra_a,extra_b])))
     reviewed_at=e(data.get('reviewed_at', '2026-10-23'))
     body=hero('算子自动生成与调优',data['summary'],data['judgment'],'算子定制加速 / 横向效率技术',visual=False)
-    body=body.replace('<span>2026-10-23 核对</span>','<span>'+reviewed_at+' 核对</span>',1)
+    body=body.replace('<span>基础研究核对：2026-10-23</span>','<span>'+reviewed_at+' 核对</span>',1)
     body+=section('brief','01','速览与证据',brief)
     background=p(data['summary'])+p(data['scope'],'op-note')
     if data.get('capacity_levels'):

@@ -40,6 +40,7 @@ const waits=new Map();sandbox.LRITableGit.loadTablePage=(_,args)=>new Promise(re
  const old=api.refresh({period:'2026-09',revision:'r',locale:'zh'}),next=api.refresh({period:'2026-11',revision:'r',locale:'zh'});
  waits.get('2026-11')();await next;waits.get('2026-09')();await old;
  assert(flatten(host).some(n=>n.textContent==='2026-11 · 论文数量矩阵'));assert(!flatten(host).some(n=>n.textContent==='2026-09 · 论文数量矩阵'));
+ assert(flatten(host).some(n=>n.textContent.includes('649条 Hugging Face 推荐')&&n.textContent.includes('补查版增加5条')&&n.textContent.includes('不能当作本月论文总量')),'November without an arXiv census must explain the distinct discovery pools');
  api.reset();assert(host.hidden&&host.children.length===0,'Reader reset removes stale corpus results');
  // Exercise the reconciliation controls and the evidence shown after a reader clicks.
  sandbox.LRITableGit.loadTablePage=async(table,args)=>{const rows=table==='ic_monthly_corpus_snapshots'?[snapshot]:records;return {revision:args.expectedRevision,records:rows,page:{offset:0,total:rows.length,truncated:false}};};

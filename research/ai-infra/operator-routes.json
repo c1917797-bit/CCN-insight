@@ -688,6 +688,19 @@
               "evidence_scope": "这是特定拓扑与历史基线的集合实验；不能外推所有collective、当前NCCL、推理模型或昇腾。",
               "result_type": "集合通信性能",
               "id": "collectives-topology--taccl"
+            },
+            {
+              "title": "ForestColl：用拓扑图生成集合通信树",
+              "mechanism": "建模 GPU、交换机及链路带宽，构造生成树编排 AllGather；反向树用于 ReduceScatter，两阶段组合用于 AllReduce。",
+              "date": "2024-02-09（arXiv v1）",
+              "conditions": "双节点各 8 张 A100，节点内 NVSwitch、节点间 InfiniBand；1 MB–1 GB，比较论文中的 NCCL Ring / Tree。",
+              "result": "§5.3：AllGather、ReduceScatter、AllReduce 的平均算法带宽分别较 NCCL 高 52%、38%、30%；1 GB 处分别高 32%、30%、26%。",
+              "source_ids": [
+                "forestcoll-v1"
+              ],
+              "evidence_scope": "这是数据量除以操作时间的算法带宽，属于历史 GPU 集合操作测试；图模型中的最优性不代表所有实际拓扑或昇腾最优。",
+              "result_type": "集合通信性能",
+              "id": "collectives-topology--forestcoll-v1"
             }
           ],
           "research_questions": [
@@ -1121,6 +1134,19 @@
               "evidence_scope": "阶段加速不是逐项TTFT/TPOT；历史GPU基线不可外推昇腾，且§6明确极小m可能负收益。",
               "result_type": "模型阶段性能",
               "id": "compute-communication-overlap--flux"
+            },
+            {
+              "title": "Entwine：按消费者顺序生成 tile 并控制通信预算",
+              "mechanism": "交错生成 GEMM 输出 tile，独立触发 tile 级 ReduceScatter，并在共享 SM 池中调节通信并发。",
+              "date": "2026-09-10（arXiv v1）",
+              "conditions": "单节点 2/4/8 张 A800-SXM4-80GB（默认 8 张），NVLink、CUDA 12.1、NCCL 2.21.5；15 个源于 Llama 3 70B 与 Llama 3.1 405B 的主算子形状。",
+              "result": "§5.2：15 组 GEMM + ReduceScatter 相比 cuBLAS + NCCL 几何平均 1.232 倍；相对每负载最优的既有方法几何平均 1.0185 倍。",
+              "source_ids": [
+                "entwine-v1"
+              ],
+              "evidence_scope": "这是算子级结果，不能外推模型 TTFT/TPOT 或昇腾；K=2048 时两个最小输出形状反而由 FLUX 领先。",
+              "result_type": "算子级时延",
+              "id": "compute-communication-overlap--entwine-v1"
             }
           ],
           "research_questions": [

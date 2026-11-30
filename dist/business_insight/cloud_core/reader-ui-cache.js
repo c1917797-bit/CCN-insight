@@ -1,6 +1,6 @@
 // Generated UI assets only; no HTML, table responses, credentials, or business facts.
-const CACHE="lri-cloud-ui-945d262e8e860786";
-const ASSETS={"../../assets/insight-executive.css?v=lri-content-contract-v11-compression-foundations":"7b57ab655c581343cebfe036d132a7f3c6996321b658e88ff552475d867db11f","../../assets/lri-shell.js?v=lri-shell-v18-cloud-report-navigation":"a40a085fb62f864e65a96585d910015a1a318d760e4d07c02ae4604a713a6fe1","reader-entry.js?v=reader-content-78b870bbd7f7ee23":"78b870bbd7f7ee23b5cbf3dad54f548e7a63f784ce28606d194b979211794764","topic-entry.js?v=reader-content-0de878bf359f9af7":"0de878bf359f9af71a5fdc531afd355d252f76abf25ef5d82e715319cf0277a4"};
+const CACHE="lri-cloud-ui-da0c630aba2a2155";
+const ASSETS={"../../assets/insight-executive.css?v=lri-content-contract-v11-compression-foundations":"7b57ab655c581343cebfe036d132a7f3c6996321b658e88ff552475d867db11f","../../assets/lri-shell.js?v=lri-shell-v18-cloud-report-navigation":"a40a085fb62f864e65a96585d910015a1a318d760e4d07c02ae4604a713a6fe1","reader-entry.js?v=reader-content-9df3279e184b23b6":"9df3279e184b23b6fa45d277315c4eaf8246737a5ae2633c61ce16860763cad8","topic-entry.js?v=reader-content-d963a294892150d9":"d963a294892150d90ea7f01137093607428b15f06a33dece8a12bd39a515b031"};
 'use strict';
 // A strict immutable UI-code cache. Permission checks and all TableGit data stay on the network.
 const allowed=new Map(Object.entries(ASSETS).map(([path,digest])=>[new URL(path,self.registration.scope).href,digest]));

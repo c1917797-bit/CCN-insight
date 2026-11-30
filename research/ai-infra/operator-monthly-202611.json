@@ -6,6 +6,28 @@
   "judgment": "本月最值得追踪的是资源约束生成初始配置、目标设备感知的图级融合、可解释的瓶颈反馈，以及更严格的正确性验收。GPU方案的技术思路可以参考，具体实现和效果必须在目标昇腾设备上验证。",
   "events": [
     {
+      "id": "fastkvcomp",
+      "date": "2026-11-03",
+      "date_basis": "arXiv v1 首次提交",
+      "kind": "学术论文",
+      "priority": "重点研读",
+      "title": "FastKVComp：融合变换与量化，降低 KV Cache 跨节点传输成本",
+      "platform": "GPU · 双 RTX 5090 / RTX PRO 6000 与 H100",
+      "challenge": "预填充与解码分离时，KV Cache 传输和压缩本身共同占用时延",
+      "route": "传输表示与编码 / 融合与启动优化",
+      "mechanism": "对 KV Cache 做分布变换与量化，将变换和量化融合为 TileLang 内核，后接可搜索的无损编码，在解码侧重建。",
+      "result": "作者报告：双 RTX 5090、PCIe 5.0 主机中转条件下，Llama-3.1-8B-Instruct 和 Qwen2.5-7B-Instruct 的输出吞吐较原始 KVServe 为 1.87–2.01 倍；任务完成时间较原始无压缩传输下降 45.3%–51.1%。RTX PRO 6000 与 H100、200 Gbps InfiniBand 条件下，任务完成时间较无压缩下降 30.2%–38.6%，输出吞吐提升 44.2%–62.6%。",
+      "insight": "压缩收益应同时扣除编码与重建开销；优先评估数据传输量、融合核耗时和链路带宽的交叉点，再判断是否值得迁移到目标硬件。",
+      "boundary": "本地及跨机结果采用不同硬件和输出长度；吞吐和完成时间的比较基线不同，不能混为同一提升。量化前端有损，后端无损编码不代表整条链路无损；文中不含 310P、910B 或未知型号 950 实测。编译、初始化和预热未计入测试。",
+      "source": "https://arxiv.org/html/2611.04382v1",
+      "locator": "§4、§5.1–5.2；指定章节核对",
+      "topic": "operators-transfer-compression.html",
+      "topic_label": "传输表示与编码",
+      "related_topics": [
+        {"url": "operators-fusion-launch.html", "label": "融合与启动优化"}
+      ]
+    },
+    {
       "id": "mirage-ascend",
       "date": "2026-11-17",
       "date_basis": "arXiv v1 首次提交",
@@ -22,7 +44,13 @@
       "source": "https://arxiv.org/html/2611.22844v1",
       "locator": "§3、§4.1与§4.3、§5；指定章节核对",
       "topic": "operators-fusion-launch.html",
-      "topic_label": "融合与启动优化"
+      "topic_label": "融合与启动优化",
+      "related_topics": [
+        {
+          "url": "operators-tile-parallelism.html",
+          "label": "分块映射与并行流水"
+        }
+      ]
     },
     {
       "id": "helion-heuristics",
@@ -41,7 +69,13 @@
       "source": "https://pytorch.org/blog/fast-by-default-compile-time-heuristics-for-helion-kernels/",
       "locator": "Our Approach、Result 1–2、Limitations；指定章节核对",
       "topic": "operators-tile-parallelism.html",
-      "topic_label": "分块映射与并行流水"
+      "topic_label": "分块映射与并行流水",
+      "related_topics": [
+        {
+          "url": "operators-codegen.html#methods",
+          "label": "自动生成与调优"
+        }
+      ]
     },
     {
       "id": "nvlink-one-sided",
@@ -60,7 +94,13 @@
       "source": "https://arxiv.org/html/2611.13188v1",
       "locator": "§3–5及附录A；指定章节核对",
       "topic": "operators-launch-granularity.html",
-      "topic_label": "启动与消息粒度"
+      "topic_label": "启动与消息粒度",
+      "related_topics": [
+        {
+          "url": "operators-paths-buffers.html",
+          "label": "数据路径与缓冲管理"
+        }
+      ]
     },
     {
       "id": "forgekernel",
@@ -98,7 +138,13 @@
       "source": "https://arxiv.org/html/2611.04331v2",
       "locator": "v2（2026-11-17修订）§3、§4.3 Table2；指定章节核对",
       "topic": "operators-tile-parallelism.html",
-      "topic_label": "分块映射与并行流水"
+      "topic_label": "分块映射与并行流水",
+      "related_topics": [
+        {
+          "url": "operators-codegen.html#challenges",
+          "label": "自动生成与调优"
+        }
+      ]
     },
     {
       "id": "kernelseek",
@@ -175,7 +221,13 @@
       "locator": "Attention kernels、Dependencies；版本反馈日期见项目issue #19888",
       "date_source": "https://github.com/vllm-project/vllm-ascend/issues/19888",
       "topic": "operators-memory-reuse.html",
-      "topic_label": "数据搬运与片上复用"
+      "topic_label": "数据搬运与片上复用",
+      "related_topics": [
+        {
+          "url": "operators-fusion-launch.html",
+          "label": "融合与启动优化"
+        }
+      ]
     },
     {
       "id": "cutlass-49dev",
@@ -194,7 +246,13 @@
       "source": "https://github.com/NVIDIA/cutlass/releases/tag/v4.9.0dev",
       "locator": "Custom epilogues；官方版本说明",
       "topic": "operators-fusion-launch.html",
-      "topic_label": "融合与启动优化"
+      "topic_label": "融合与启动优化",
+      "related_topics": [
+        {
+          "url": "operators-layout-low-precision.html",
+          "label": "布局与低精度执行"
+        }
+      ]
     },
     {
       "id": "cannbot-dsl-083",
@@ -213,7 +271,13 @@
       "source": "https://cannbot-dsl.gitcode.com/zh/release-notes/0.8.3.html",
       "locator": "新增与改进、问题修复；官方版本说明",
       "topic": "operators-codegen.html#hardware",
-      "topic_label": "GPU/NPU与工具链"
+      "topic_label": "GPU/NPU与工具链",
+      "related_topics": [
+        {
+          "url": "operators-memory-reuse.html",
+          "label": "数据搬运与片上复用"
+        }
+      ]
     },
     {
       "id": "cannbot-dsl-084",
@@ -232,7 +296,17 @@
       "source": "https://cannbot-dsl.gitcode.com/zh/release-notes/0.8.4.html",
       "locator": "新增与改进、问题修复；官方版本说明",
       "topic": "operators-codegen.html#hardware",
-      "topic_label": "GPU/NPU与工具链"
+      "topic_label": "GPU/NPU与工具链",
+      "related_topics": [
+        {
+          "url": "operators-tile-parallelism.html",
+          "label": "分块映射与并行流水"
+        },
+        {
+          "url": "operators-memory-reuse.html",
+          "label": "数据搬运与片上复用"
+        }
+      ]
     }
   ],
   "experiments": [

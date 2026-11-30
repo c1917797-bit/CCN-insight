@@ -72,11 +72,18 @@ def validate_digest(scope, tables):
             raise ValueError('Unresolved monthly theme reference')
         if theme['status'] == 'reviewed_evidence' and not theme['source_ids']:
             raise ValueError('An evidence-backed theme needs a primary source')
+        if theme.get('overview_source_id') and theme['overview_source_id'] not in theme['source_ids']:
+            raise ValueError('Monthly highlight lacks a matching source')
         for field in ['title', 'change', 'judgment', 'boundary', 'next_check']:
             if any(not theme.get(field + '_' + lang, '').strip() for lang in ['zh', 'en']):
                 raise ValueError('Incomplete theme: ' + field)
     if not ROOT_IDS <= seen:
         raise ValueError('The four root techniques must be accounted for, including explicit gaps')
+    if 'overview_theme_ids' in d:
+        highlights = d['overview_theme_ids']
+        evidence_themes = {t['id'] for t in d['themes'] if t['status'] == 'reviewed_evidence'}
+        if len(highlights) != 3 or len(set(highlights)) != 3 or not set(highlights) <= evidence_themes:
+            raise ValueError('Expected three distinct, evidence-backed monthly highlights')
     for item in d['comparisons']:
         if not set(item['source_ids']) <= source_ids:
             raise ValueError('Unresolved comparison source')
@@ -148,6 +155,7 @@ def csv_text(matrix):
 
 def export_ledgers(output):
     tables = canonical_tables()
+    legacy_periods = set()
     for scope in tables['ic_monthly_scopes']:
         if not scope.get('digest_json'):
             continue
@@ -164,7 +172,13 @@ def export_ledgers(output):
         output = Path(output)
         output.mkdir(parents=True, exist_ok=True)
         for name, data in [('materials', matrix), ('coverage', coverage)]:
-            (output / f'{scope["period_id"]}-{name}.csv').write_bytes(csv_text(data).encode('utf-8'))
+            blob = csv_text(data).encode('utf-8')
+            # Multiple immutable reviews of the same month must not overwrite
+            # one another. Keep the original period-only path for old links.
+            (output / f'{scope["scope_id"]}-{name}.csv').write_bytes(blob)
+            if scope['period_id'] not in legacy_periods:
+                (output / f'{scope["period_id"]}-{name}.csv').write_bytes(blob)
+        legacy_periods.add(scope['period_id'])
 
 
 if __name__ == '__main__':

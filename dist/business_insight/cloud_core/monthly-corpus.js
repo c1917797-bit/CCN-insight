@@ -120,7 +120,10 @@ function list(label,ids){
 }
 function render(host,m){
  model=m;host.replaceChildren();const head=el('header','','corpus-heading'),eyebrow=el('p',text('月内首发 · 按证据确认技术关联','First published this month · evidence-based map relevance'),'corpus-eyebrow'),h=el('h2',context.period+text(' · 论文数量矩阵',' · Paper-count matrix'));h.tabIndex=-1;head.append(eyebrow,h);host.append(head);
- if(!m){host.append(el('p',text('此月份尚未建立可核对的月内论文快照。下方精选数量不能代替本月论文总量。','No auditable monthly corpus snapshot is available for this month. Selected papers below are not a substitute for a monthly count.')));return;}
+ if(!m){
+  const isNovember=context.period==='2026-11';
+  host.append(el('p',isNovember?text('11月尚无可核对的 arXiv 首发论文数量矩阵，批量检索受到限流。原版发现台账记录649条 Hugging Face 推荐；另有补查版增加5条定向线索。两类发现均不能当作本月论文总量，当前版的具体范围见下方说明。','No auditable November arXiv first-publication matrix exists: the batch query was rate limited. The original discovery ledger records 649 Hugging Face recommendations; a supplemental review adds five targeted leads. Neither is a monthly paper census; see the current scope below.'):text('此月份尚未建立可核对的月内论文快照。下方精选数量不能代替本月论文总量。','No auditable monthly corpus snapshot is available for this month. Selected papers below are not a substitute for a monthly count.')));return;
+ }
  const s=m.snapshot;head.append(el('p',`${s.window_start}—${s.cutoff} · `+text('已登记来源：arXiv；暂不含扩散模型。','Registered source: arXiv; generative diffusion models excluded.')));
  if(s.acquisition_latest_publication)head.append(el('p',text(`保存记录最新首发日期：${s.acquisition_latest_publication.slice(0,10)}。以上为请求范围，不代表本月全领域完整覆盖。`,`Latest first publication in saved records: ${s.acquisition_latest_publication.slice(0,10)}. The dates above describe the requested window, not a complete monthly field census.`),'meta'));
  if(s.acquired_unique_count!=null){

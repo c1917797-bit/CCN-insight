@@ -1,0 +1,258 @@
+{
+  "schema": "ccn.november-close-evidence.v1",
+  "window": {
+    "start": "2026-11-25",
+    "end": "2026-11-30",
+    "as_of": "2026-11-30",
+    "date_timezone": "UTC where the source supplies it"
+  },
+  "method_zh": "按用户已有的 arXiv、llama.cpp、vLLM 和 AMD ROCm 登记入口做定向补检。保留首投、正式发布、工程文章、合入主干各自的日期类型。编号、标题和同一能力的发布节点分别去重。八项中 SnowballCost 和 AMD 看板用于 AI Infra 横向补充。",
+  "method_en": "A targeted follow-up through registered arXiv, llama.cpp, vLLM and AMD ROCm source families. First submissions, official releases, technical posts and upstream merges retain distinct date semantics. Deduplication uses identifiers, titles and the release stage of the same capability. SnowballCost and the AMD dashboard also contribute to the broader AI Infra coverage.",
+  "coverage_limit_zh": "这是基于主源的精选增量，尤其覆盖尚缺的 KV 共享和可核对的视觉 KV 裁剪。文献与发布清单没有逐日穷尽。无入选项的子专题不代表当月无进展，跨硬件/模型结果不可直接做排行榜。",
+  "coverage_limit_en": "This is a primary-source shortlist, including evidence for KV head sharing and actual visual KV pruning. It is not an exhaustive daily census. An empty route does not imply no November work, and the heterogeneous runs do not form a comparable leaderboard.",
+  "records": [
+    {
+      "id": "arxiv-2611.34402",
+      "source_type": "academic_preprint",
+      "date_kind": "first_submission",
+      "first_published_date": "2026-11-25",
+      "event_utc": "2026-11-25T14:01:05Z",
+      "observed_version": "arXiv:2611.34402v1",
+      "registered_entry": "https://arxiv.org",
+      "source_url": "https://arxiv.org/abs/2611.34402",
+      "evidence_url": "https://arxiv.org/html/2611.34402v1",
+      "evidence_locator": "Sections 3 and 5; Tables 5–7; Appendix H",
+      "title_zh": "Any-Rate：一个权重检查点支持 2–8 位",
+      "title_en": "Any-Rate: Half-Bit Multi-Precision LLM Quantization with Coded Bit-Planes",
+      "topic_ids": [
+        "parameters-precision"
+      ],
+      "summary_zh": "用编码位平面和共享查找表，把 2–8 位的九档权重量化写入同一个检查点，2–4 位可按 0.5 位切换。四个模型的八项任务上，2 位模式平均保留 FP16 准确率的 69%。",
+      "summary_en": "Coded bit-planes and shared lookup tables offer nine weight modes from one 2–8-bit checkpoint, with half-bit steps across 2–4 bits. Its 2-bit mode retains 69% of mean FP16 task accuracy across four models.",
+      "conditions_zh": "Qwen2.5-3B、Gemma-3-4B-IT、Llama-3.1-8B-Instruct 和 Phi-4（14B）。同时核对多精度基线和为每个位宽单独生成检查点的 GPTQ。",
+      "conditions_en": "Qwen2.5-3B, Gemma-3-4B-IT, Llama-3.1-8B-Instruct and Phi-4 (14B). Nested baselines and separately fitted GPTQ checkpoints are reported separately.",
+      "boundary_zh": "69% 是相对准确率。最高 27% 的能耗差来自等准确率下的 LPDDR 模型估算。九档共存的完整权重检查点为 8.30 bit/weight，不能用运行时选用的 2 位表示磁盘体积。",
+      "boundary_en": "69% is relative accuracy retention. The up-to-27% energy saving is an equal-accuracy LPDDR model estimate. The nine-mode checkpoint uses 8.30 bits per weight in storage; the chosen 2-bit mode is not the on-disk size."
+    },
+    {
+      "id": "llamacpp-v1.1.0",
+      "source_type": "official_release",
+      "date_kind": "official_release",
+      "first_published_date": "2026-11-26",
+      "event_utc": "2026-11-26T09:16Z",
+      "observed_version": "v1.1.0 / 1715275",
+      "registered_entry": "https://github.com/ggml-org/llama.cpp/releases",
+      "source_url": "https://github.com/ggml-org/llama.cpp/releases/tag/v1.1.0",
+      "evidence_url": "https://github.com/ggml-org/llama.cpp/releases/tag/v1.1.0",
+      "evidence_locator": "Release changelog, Quantization; PR #15550; draft-method split in #32016",
+      "title_zh": "llama.cpp v1.1.0 支持按文件大小或平均位宽配置量化",
+      "title_en": "llama.cpp v1.1.0 releases size-targeted per-tensor quantization",
+      "topic_ids": [
+        "parameters-precision",
+        "iteration-3"
+      ],
+      "summary_zh": "`--target-size` 和 `--target-bpw` 按给定整体预算为各张量挑选量化类型，可通过状态文件续跑。发布版还把 DFlash 类推测解码拆成四个显式草稿方法。",
+      "summary_en": "`--target-size` and `--target-bpw` choose quantization types per tensor under a global budget, with resumable state. The release also exposes four distinct DFlash-family draft methods.",
+      "conditions_zh": "11 月 24 日快照已记录 #15550 的早期信号。11 月 26 日是同一能力进入 v1.1.0 的发布节点。草稿方法和量化配置是两项独立功能。",
+      "conditions_en": "The November 24 snapshot already tracked #15550 as an early signal. November 26 establishes its availability in v1.1.0. Draft methods and quantization controls are separate features.",
+      "boundary_zh": "模型文件大小与服务峰值显存分别核算。功能发布本身不证明吞吐、准确率或推测接受率提高。",
+      "boundary_en": "Model file size and peak serving memory are separate budgets. The release alone does not establish a throughput, accuracy, or speculative acceptance gain."
+    },
+    {
+      "id": "amd-mi300x-flydsl-mxfp4",
+      "source_type": "official_engineering_report",
+      "date_kind": "official_post",
+      "first_published_date": "2026-11-26",
+      "observed_version": "AMD ROCm engineering post; AITER #5583",
+      "registered_entry": "https://rocm.blogs.amd.com",
+      "source_url": "https://rocm.blogs.amd.com/artificial-intelligence/gfx942-moe-mxfp4/README.html",
+      "evidence_url": "https://rocm.blogs.amd.com/artificial-intelligence/gfx942-moe-mxfp4/README.html",
+      "evidence_locator": "The a16wmix Kernels; profiling and matched-tile kernel comparisons; AITER #5583",
+      "title_zh": "AMD MI300X 上的 MXFP4 权重解码加速",
+      "title_en": "AMD reports faster MXFP4 weight decoding for MoE GEMMs on MI300X",
+      "topic_ids": [
+        "parameters-precision",
+        "operators-1",
+        "hardware-1"
+      ],
+      "summary_zh": "gfx942 将 MXFP4（E2M1）权重通过查表解码为 BF16，再与 BF16 激活执行 BF16 MFMA。相对相同 tile 的参考软件解码，1–8192 token 时 GEMM1 快 2.2–2.4 倍、GEMM2 快 1.7–2.5 倍。",
+      "summary_en": "The gfx942 path uses a lookup table to decode MXFP4 (E2M1) weights to BF16 before BF16 MFMA with BF16 activations. Versus the same-tile software decode, the 1–8192-token sweep reports 2.2–2.4× faster GEMM1 and 1.7–2.5× faster GEMM2.",
+      "conditions_zh": "单张 MI300X。AMD ROCm 工程文章比较 FlyDSL/AITER 的两阶段 MoE GEMM，默认 E=896、模型维度 3584、中间维度 384、top-k=16 的 TP=8 单卡分片形状。",
+      "conditions_en": "One MI300X. AMD compares the two FlyDSL/AITER MoE GEMM stages; its default dimensions are 896 experts, model width 3584, intermediate width 384 and top-k 16 for one TP=8 shard.",
+      "boundary_zh": "MXFP4 是存储格式。测到的是两个内核阶段各自的速度，不能标成 MI300X 原生 FP4 算力或端到端服务提速。",
+      "boundary_en": "MXFP4 is the storage format in this setup. The measured comparisons are per kernel stage; they do not establish native FP4 compute on MI300X or end-to-end serving speedup."
+    },
+    {
+      "id": "ggml-amd-llamabench-dashboard",
+      "source_type": "official_maintainer_report",
+      "date_kind": "official_post",
+      "first_published_date": "2026-11-26",
+      "observed_version": "Initial dashboard announcement",
+      "registered_entry": "https://github.com/ggml-org/llama.cpp",
+      "source_url": "https://huggingface.co/blog/ggml-org/llamacpp-amd-bench",
+      "evidence_url": "https://huggingface.co/blog/ggml-org/llamacpp-amd-bench#how-we-benchmark",
+      "evidence_locator": "What the numbers mean; How we benchmark; linked weekly workflows and data bucket",
+      "title_zh": "llama.cpp 公开 AMD Ryzen/Radeon 量化基准看板",
+      "title_en": "ggml-org publishes a reproducible llama.cpp benchmark dashboard for AMD GPUs",
+      "topic_ids": [
+        "evaluation-1"
+      ],
+      "summary_zh": "按设备、模型、量化配置与 llama.cpp 构建比较每秒 token；单列 PP512（处理 512 个输入 token）和 TG128（生成 128 个 token）。",
+      "summary_en": "The dashboard separates PP512 prompt processing and TG128 token generation, grouped by device, model, quantization and llama.cpp build.",
+      "conditions_zh": "首发覆盖 Radeon 8060S 和 Radeon AI Pro R9700S。PP512、TG128 默认从零上下文开始，工作流区分 Flash Attention 开关，每配置重复 10 次。",
+      "conditions_en": "The launch covers Radeon 8060S and Radeon AI Pro R9700S. Default PP512 and TG128 start at zero context depth. The workflows test Flash Attention both ways, with ten repetitions per configuration.",
+      "boundary_zh": "作者提供独立的上下文长度视图。默认的零上下文吞吐不能代表长上下文、服务并发或 P99 延迟。",
+      "boundary_en": "The authors provide a separate context-scaling view. Zero-context throughput is insufficient to rank long-context performance, serving concurrency or P99 latency."
+    },
+    {
+      "id": "arxiv-2611.37273",
+      "source_type": "academic_preprint",
+      "date_kind": "first_submission",
+      "first_published_date": "2026-11-27",
+      "event_utc": "2026-11-27T11:12:39Z",
+      "observed_version": "arXiv:2611.37273v1",
+      "registered_entry": "https://arxiv.org",
+      "source_url": "https://arxiv.org/abs/2611.37273",
+      "evidence_url": "https://arxiv.org/html/2611.37273v1",
+      "evidence_locator": "Sections II-A, III and IV; Figure 1, FP16 byte formula, same-weight sliding-window ablation",
+      "title_zh": "三个 7B 模型的 KV 头共享与滑窗对照",
+      "title_en": "Shared KV Heads, Sliding Windows, and Vocabulary Size",
+      "topic_ids": [
+        "kv_cache-sharing"
+      ],
+      "summary_zh": "原版 LLaMA 7B、Mistral 7B、Qwen2.5-7B 分别为 32、8、4 个 KV 头。按各自配置计算，FP16 KV 分别为 512、128、56 KiB/token。研究另用同一 Mistral 权重对照滑窗的检索影响。",
+      "summary_en": "The original LLaMA 7B, Mistral 7B and Qwen2.5-7B have 32, 8 and 4 KV heads, giving 512, 128 and 56 KiB per token under their respective FP16 cache configurations. A same-weight Mistral ablation isolates the sliding-window effect on retrieval.",
+      "conditions_zh": "单张 NVIDIA T4，线性权重 NF4，FP16 计算和 KV，PyTorch SDPA 和 Transformers 动态缓存。FP16 KV 每 token 数字按模型结构计算。",
+      "conditions_en": "Single NVIDIA T4; NF4 linear weights, FP16 computation and KV, PyTorch SDPA and Transformers dynamic cache. Per-token FP16 KV bytes are architectural calculations.",
+      "boundary_zh": "模型层数、头配置和分词器同时有差异。跨模型结果不能单独归因于 GQA。对照对象为头内共享，不等同于跨请求前缀复用。",
+      "boundary_en": "Layer count, head configuration and tokenization also differ. Cross-model results do not identify the causal effect of GQA alone. Head sharing is distinct from cross-request prefix reuse."
+    },
+    {
+      "id": "arxiv-2611.37419",
+      "source_type": "academic_preprint",
+      "date_kind": "first_submission",
+      "first_published_date": "2026-11-27",
+      "event_utc": "2026-11-27T13:14:50Z",
+      "observed_version": "arXiv:2611.37419v1",
+      "registered_entry": "https://arxiv.org",
+      "source_url": "https://arxiv.org/abs/2611.37419",
+      "evidence_url": "https://arxiv.org/html/2611.37419v1",
+      "evidence_locator": "Sections 3–4; Figures 1–2; paired dense-cache evaluation",
+      "title_zh": "视觉 KV 裁剪后，平均准确率可能掩盖个体预测变化",
+      "title_en": "Generic, Not Wrong: Behavioural Drift under Visual KV-Cache Pruning",
+      "topic_ids": [
+        "kv_cache-selection",
+        "kv_cache-kv_eviction"
+      ],
+      "summary_zh": "对 LLaVA-NeXT-Video-7B 在预填充后删减视觉 KV，文本 KV 全保留。NExT-QA 的 12 个剪裁配置中准确率最多变动 2.5 个百分点，同样本预测却最多有 27% 改变。",
+      "summary_en": "LLaVA-NeXT-Video-7B drops visual KV entries after prefill while retaining text entries. Across 12 pruned NExT-QA configurations, accuracy moves by at most 2.5 percentage points while up to 27% of paired predictions change.",
+      "conditions_zh": "每视频 8 帧、1152 视觉 token，比较随机、FastV 式、STD 式选择，视觉预算可低至 1/16。NExT-QA 1000 个视频，另有 MSR-VTT 998 段视频字幕。",
+      "conditions_en": "Eight frames and 1,152 visual tokens per video, with random, FastV-style and STD-style criteria at visual retention down to 1/16. NExT-QA has 1,000 videos; MSR-VTT captioning has 998 clips.",
+      "boundary_zh": "这是视觉 KV 在预填充后的剪裁，不是文本生成阶段持续淘汰，也不是论文原版 FastV/STD 系统对比。视觉留存比例不能换算成进程峰值显存下降 16 倍。",
+      "boundary_en": "This is post-prefill visual KV pruning rather than ongoing text-decode eviction or a comparison of the original FastV and STD systems. A visual retention ratio does not give whole-process peak-memory savings."
+    },
+    {
+      "id": "arxiv-2611.37527",
+      "source_type": "academic_preprint",
+      "date_kind": "first_submission",
+      "first_published_date": "2026-11-27",
+      "observed_version": "arXiv:2611.37527v1",
+      "registered_entry": "https://arxiv.org",
+      "source_url": "https://arxiv.org/abs/2611.37527",
+      "evidence_url": "https://arxiv.org/html/2611.37527v1",
+      "evidence_locator": "Section 5.4, Figure 4 and Table 4; protocol in Appendix F",
+      "title_zh": "SnowballCost：超长输出对混部请求的尾部影响",
+      "title_en": "SnowballCost: Measuring the serving cost of ultra-long responses",
+      "topic_ids": [
+        "evaluation-1",
+        "scheduling-3"
+      ],
+      "summary_zh": "普通请求与 1% 超长输出混跑时，泊松到达的普通请求仍全部达到 TTFT≤2s、端到端≤60s。但末三分钟到达的普通请求端到端中位数从 11.3s 增至 17.6s。",
+      "summary_en": "With Poisson arrivals and 1% ultra-long outputs, all normal requests still meet TTFT ≤2s and E2E ≤60s. Among normal requests arriving in the last three minutes, median completion rises from 11.3s to 17.6s.",
+      "conditions_zh": "Qwen2.5-72B-Instruct、vLLM、单节点 8 张 A800、TP=8。普通请求输入长度取自 WildChat，超长输出人为设定。",
+      "conditions_en": "Qwen2.5-72B-Instruct on vLLM with TP=8 on one eight-A800 node. Normal prompt lengths come from WildChat; ultra-long output lengths are controlled.",
+      "boundary_zh": "这是工作负载和到达过程的测量，支持分别校验时段与请求类别。没有证明某个调度策略或压缩方法已有收益。",
+      "boundary_en": "This is a workload and arrival-process measurement, supporting stratified evaluation by time interval and request class. It does not establish a scheduling-policy or compression-method gain."
+    },
+    {
+      "id": "vllm-pr-70581",
+      "source_type": "merged_upstream_pr",
+      "date_kind": "upstream_merge",
+      "first_published_date": "2026-11-30",
+      "first_public_pr_date": "2026-11-29",
+      "observed_version": "vLLM main 43b5a7585b9f / PR #70581",
+      "registered_entry": "https://github.com/vllm-project/vllm",
+      "source_url": "https://github.com/vllm-project/vllm/pull/70581",
+      "evidence_url": "https://github.com/vllm-project/vllm/pull/70581",
+      "evidence_locator": "PR description and validation; November 30 merge event",
+      "title_zh": "vLLM 主干为 Inkling 2 增加 Ampere/Ada FP8 KV 路径",
+      "title_en": "vLLM main adds Inkling 2 E4M3FN KV caching on Ampere and Ada",
+      "topic_ids": [
+        "kv_cache-precision"
+      ],
+      "summary_zh": "Inkling 2 可选择 FP8 E4M3FN KV。SM80、SM86 使用软件编码和解码，SM89 使用受支持的 FP8 KV 路径。DSpark 草稿 KV 仍用 BF16。",
+      "summary_en": "Inkling 2 can opt into FP8 E4M3FN KV. SM80 and SM86 use software encoding and decoding; SM89 takes the supported FP8 KV path. DSpark draft KV remains BF16.",
+      "conditions_zh": "PR 11 月 29 日开启，11 月 30 日合入主干。作者报告有限值软件编码与参考转换一致，以及指定注意力用例的反量化匹配。",
+      "conditions_en": "The PR opened on November 29 and merged to main on November 30. The author reports agreement with a reference finite-value conversion and a portable-attention dequantization test.",
+      "boundary_zh": "证据限于指定模型、GPU 架构和主干提交。没有据此确认稳定版本、Ampere 原生 FP8 矩阵算力或业务吞吐收益。",
+      "boundary_en": "The evidence is scoped to the model, GPU architectures and merge commit. It does not establish tagged-release availability, native Ampere FP8 matrix compute or application throughput gains."
+    }
+  ],
+  "retrospective": [
+    {
+      "id": "arxiv-2611.29497",
+      "source_type": "academic_preprint",
+      "date_kind": "first_submission",
+      "first_published_date": "2026-11-22",
+      "event_utc": "2026-11-22T14:09:01Z",
+      "observed_version": "arXiv:2611.29497v1",
+      "registered_entry": "https://arxiv.org",
+      "source_url": "https://arxiv.org/abs/2611.29497",
+      "evidence_url": "https://arxiv.org/html/2611.29497v1",
+      "evidence_locator": "Sections III-D, IV-A and V-B/V-C; SCALEsim-v2 configuration and matched simulator baselines",
+      "title_zh": "Gossamer：固定 KV 预算下的量化、合并与淘汰",
+      "title_en": "Gossamer: Utility-driven eviction, merging and quantization under a fixed KV budget",
+      "topic_ids": [
+        "kv_cache-kv_eviction",
+        "kv_cache-precision"
+      ],
+      "summary_zh": "针对在线推理，比较保留、量化、合并或实际移除低优先级 KV 槽位的代价，并在固定预算下选择操作。适合作为淘汰机制案例。",
+      "summary_en": "For online decoding, the design decides whether to retain, quantize, merge or remove low-priority resident KV entries under a fixed budget. It is useful evidence for the eviction mechanism.",
+      "conditions_zh": "作者用基于 SCALEsim-v2 的周期精确模拟框架，配置 128×128 PE，基线采用相同模拟框架。",
+      "conditions_en": "The authors use a cycle-accurate simulator based on SCALEsim-v2, modeling a 128×128 PE array and the baselines in the same framework.",
+      "boundary_zh": "首投在 11 月 22 日，计作历史补录。吞吐结果来自设计模拟，不能作为已部署 GPU 或 ASIC 的实测速度。",
+      "boundary_en": "First submitted on November 22, so report it as a retrospective addition. Throughput is simulated and cannot be represented as a deployed GPU or ASIC measurement."
+    }
+  ],
+  "corrections": [
+    {
+      "id": "arxiv-2611.25433",
+      "source_url": "https://arxiv.org/html/2611.25433v1#S2.SS4",
+      "keep_topic_ids": [
+        "kv_cache-selection"
+      ],
+      "remove_topic_ids": [
+        "kv_cache-kv_eviction"
+      ],
+      "summary_zh": "RoCoKV 保留 vLLM 原页表，按 query 选本次注意力参与的页面，无页淘汰。512 是选择预算，不是常驻 KV token 容量。",
+      "summary_en": "RoCoKV keeps the native vLLM page table and selects pages for attention without evicting them. Its 512 budget is for attention selection, not resident KV capacity."
+    }
+  ],
+  "remaining_deep_route_gaps": [
+    "activations-distillation",
+    "activations-factorization",
+    "activations-merging",
+    "activations-selection",
+    "kv_cache-distillation"
+  ],
+  "adjacent_candidates": [
+    {
+      "id": "arxiv-2611.34923",
+      "date": "2026-11-25",
+      "version": "arXiv:2611.34923v1",
+      "source_url": "https://arxiv.org/abs/2611.34923",
+      "summary_zh": "Mixture-of-Loops 的跨循环 KV 读出适合列为结构设计。996.6 对 1000.6 ms 是约 113M 的 U-MoLT 对无循环 OLMo3，同模型尺寸的局部对照，且架构需要训练或继续训练。",
+      "summary_en": "Mixture-of-Loops is a trained architecture using cross-loop KV readout. Its 996.6 versus 1,000.6 ms latency comparison is for about 113M U-MoLT versus non-looped OLMo3; it is not a drop-in cache change."
+    }
+  ]
+}

@@ -1778,6 +1778,26 @@
         "coverage"
       ],
       "label_basis": "2026-11-24按作者指定实验标注，非跨设备支持证明；设备缺口与聚合方式保留。"
+    },
+    "collectives-topology--forestcoll-v1": {
+      "hardware_families": [
+        "gpu"
+      ],
+      "level": "kernel",
+      "metrics": [
+        "time"
+      ],
+      "label_basis": "核对原论文实验对象与结果；不表示适配支持"
+    },
+    "compute-communication-overlap--entwine-v1": {
+      "hardware_families": [
+        "gpu"
+      ],
+      "level": "kernel",
+      "metrics": [
+        "time"
+      ],
+      "label_basis": "核对原论文实验对象与结果；不表示适配支持"
     }
   }
 }

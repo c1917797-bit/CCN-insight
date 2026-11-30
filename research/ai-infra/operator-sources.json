@@ -649,6 +649,24 @@
       "review_scope": "2026-11-24指定章节核对：§3–4 Table2及附录C；核对BI门槛、分母、预算、速度保留口径。 未独立复现。",
       "device_scope": "NVIDIA H100 NVL；三框架指定任务集合。",
       "boundary": "BI是额外契约；有限动态与静态检查不构成全范围证明。"
+    },
+    {
+      "id": "forestcoll-v1",
+      "title": "ForestColl: Efficient Collective Communications on Heterogeneous Network Fabrics · v1",
+      "url": "https://arxiv.org/html/2402.06787v1",
+      "kind": "primary_paper",
+      "review_scope": "核对 §3–4、§5.2–5.3 与 Table 3；对照集合语义、拓扑、消息大小、历史 NCCL 基线与算法带宽口径，未运行代码。",
+      "device_scope": "两集群 A100 与 MI250 GPU 实验；不构成昇腾设备的支持或性能证据。",
+      "boundary": "特定拓扑与历史基线的集合操作实验；图模型下的最优性不是所有实际平台的最优性。"
+    },
+    {
+      "id": "entwine-v1",
+      "title": "Entwine: Coordinating Tiled Computation and Fine-Grained Communication across GPUs · v1",
+      "url": "https://arxiv.org/html/2609.11562v1",
+      "kind": "primary_paper",
+      "review_scope": "核对 §3–5、Figure 5–6：tile 顺序、共享 SM 预算、测试平台、15 个主算子负载与基线；未运行代码。",
+      "device_scope": "单节点 2/4/8 张 A800-SXM4-80GB，NVLink；不构成昇腾设备的支持或性能证据。",
+      "boundary": "GEMM + ReduceScatter 算子与论文层级测试；不能改写为完整模型 TTFT/TPOT 或其他硬件效果。"
     }
   ]
 }

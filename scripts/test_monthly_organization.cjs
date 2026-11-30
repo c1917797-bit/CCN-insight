@@ -94,3 +94,15 @@ assert.match(words(notice),/每篇“入选理由”是编辑判断/);
 assert.match(words(notice),/“阅读深度”来自该版本的原文核对记录/);
 collection.priorCollection=false;collectionRoot.replaceChildren();vm.runInContext(collectionCode,collection);assert.equal(collectionRoot.children.length,0,'Do not mislabel other scopes as the prior collection');
 console.log('PASS: prior editorial collection, independent curation stages and revision/first-submission boundary');
+
+const scopeSorting={};vm.createContext(scopeSorting);
+vm.runInContext(reader.slice(reader.indexOf('function preferredMonthlyScopes('),reader.indexOf('async function reviewRows(')),scopeSorting);
+const batch=(scope_id,window_end,position,digest_json,status='reviewed_sample')=>({scope_id,window_end,collected_at:window_end,position,digest_json,status});
+const first=batch('original','2026-11-24',0,'{}'),followup=batch('follow-up','2026-11-24',1,'{}');
+const latest=batch('late-month','2026-11-30',2,'{}'),candidate=batch('metadata','2026-11-30',3,'','public_metadata_catalog');
+const scopes=[first,followup,candidate,latest];
+assert.equal(scopeSorting.preferredMonthlyScopes(scopes)[0].scope_id,'late-month');
+assert.equal(scopeSorting.preferredMonthlyScopes(scopes.slice(0,3))[0].scope_id,'follow-up');
+assert.equal(scopeSorting.preferredMonthlyScopes([candidate])[0].scope_id,'metadata');
+assert.equal(scopes[0],first,'Choosing the default must not mutate the loaded scope list');
+console.log('PASS: Prefer the latest reviewed digest and preserve legacy scopes');

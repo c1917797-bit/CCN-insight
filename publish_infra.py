@@ -162,3 +162,9 @@ def integrate(root):
         version=sha256((target/asset).read_bytes()).hexdigest()[:12]
         marked=marked.replace('href="'+asset+'"','href="'+asset+'?v='+version+'"')
     map_file.write_text(marked,encoding='utf-8')
+    from infra_monthly import build as build_monthly_overview
+    build_monthly_overview(root)
+    from systematic_infra import build as build_systematic_insight
+    build_systematic_insight(root)
+    from infra_source_audit import build as build_source_coverage
+    build_source_coverage(root)

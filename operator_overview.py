@@ -33,6 +33,8 @@ def render_overview(corpus, structure, guide, changes, index, citations, hero, s
         ordered=sorted(monthly['events'],key=lambda x:x['date'],reverse=True)
         for event in ordered:
             current+='<article class="op-monthly-card" id="nov-event-'+e(event['id'],quote=True)+'"><div class="op-evidence-meta"><b>'+e(event['kind'])+'</b><span>'+e(event['date'])+' · '+e(event['date_basis'])+'</span><span>'+e(event['priority'])+'</span></div><h4>'+e(event['title'])+'</h4><p class="op-monthly-route"><b>技术地图</b> '+e(event['route'])+' <span>·</span> '+e(event['challenge'])+'</p><p class="op-monthly-platform">'+e(event['platform'])+'</p><div class="op-monthly-facts"><div><b>关键技术</b>'+p(event['mechanism'])+'</div><div><b>原始结果 / 发布内容</b>'+p(event['result'])+'</div><div><b>研究判断</b>'+p(event['insight'])+'</div><div><b>适用边界</b>'+p(event['boundary'])+'</div></div><div class="op-route-jumps"><a href="'+e(event['topic'],quote=True)+'">'+e(event['topic_label'])+' →</a><a href="'+e(event['source'],quote=True)+'" target="_blank" rel="noopener noreferrer">原始资料 ↗</a>'
+            for related in event.get('related_topics', []):
+                current+='<a href="'+e(related['url'],quote=True)+'">'+e(related['label'])+' →</a>'
             if event.get('date_source'):
                 current+='<a href="'+e(event['date_source'],quote=True)+'" target="_blank" rel="noopener noreferrer">日期依据 ↗</a>'
             current+='</div>'+p('核对范围：'+event['locator'],'op-note')+'</article>'

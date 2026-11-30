@@ -1,0 +1,88 @@
+{
+  "topics": [
+    {
+      "id": "evaluation-1",
+      "title": "硬件/模型性能评测",
+      "question": "在质量和响应约束下，硬件、执行栈和模型各自限制了什么？哪一种改动真正提高业务可用容量？",
+      "boundary": "性能评测覆盖算子、单实例到在线服务；把质量、输入输出长度、并发、精度、模型版本、功耗口径和统计方法固定后比较。它负责测量与归因，不代替硬件设计或调度方案本身。",
+      "judgment": "优先建立质量达标下的吞吐—时延曲线，再以时间线和硬件计数器定位瓶颈；单一峰值吞吐、算子速度或理论 FLOPS 都不能独立证明服务更好。预测和模拟用于缩小候选，最终决策仍需目标设备实测。",
+      "routes": [
+        {"name": "服务级 SLO 与达标吞吐", "mechanism": "构造相同到达轨迹和输入/输出长度分布，在不同负载下记录质量、首 token 时延、后续 token 间隔、端到端时延与达标请求数。", "tradeoff": "闭环并发与开环到达过程会产生不同排队；P95/P99、拒绝率和超时应一起报告。统一 SLO 若掩盖长短请求差异会误导结论。", "when": "判断部署方案是否达到在线服务目标、比较不同并发或缓存策略时优先使用。"},
+        {"name": "算子微基准与执行时间线", "mechanism": "先固定实际热点 shape、数据类型和布局测单核，再关联主机发起、设备核、拷贝与通信时间线识别关键路径。", "tradeoff": "单核加速可能被启动、重排、同步和框架等待抵消；采样插桩可能扰动时延，须用不采样复测。", "when": "端到端退化需要区分计算、访存、通信与主机开销，或定位值得优化的核时使用。"},
+        {"name": "Roofline 与硬件性能计数", "mechanism": "按实际指令路径核对运算次数及访存字节，以算术强度和对应带宽/算力上界构造估计，并结合计数器检查数据复用。", "tradeoff": "峰值带宽和实际可持续带宽不同，缓存命中、padding、执行频率及非算力等待会影响结论；不能把图上位置当作端到端加速预测。", "when": "分析特定核是否受某级存储带宽或计算吞吐限制，判断应该先提复用还是优化计算时使用。"},
+        {"name": "少量锚点建模与配置搜索", "mechanism": "从目标设备、模型和运行时采样代表性的核/服务配置，建立容量和耗时模型，用估计排序候选，再对前几项真机复测。", "tradeoff": "预测误差会随模型、形状、并行方式和拥塞改变，须同时看排序错误与绝对误差；锚点本身有测量开销。", "when": "配置空间太大、逐点压测成本高时用于缩小搜索范围；最终 SLO 验收仍要真实压测。"}
+      ],
+      "evidence": [
+        {"title": "vLLM-Ascend 0.7.3 · 负载与时延示例", "date": "2026-11-24核对", "type": "官方基准示例", "finding": "示例中 QPS 1、16、无限速下输出吞吐依次为 204.66、910.62、1055.44 token/s，P99 TTFT 为 153.82、187.87、3540.93 ms，P99 TPOT 为 48.03、165.90、97.66 ms；吞吐提高并不保证尾时延更好。", "conditions": "在线服务示例均为 200 个成功请求、相同总输入输出 token 数。原文没有充分建立示例输出与具体模型、设备之间的对应。", "limitation": "这不是本方设备或 Qwen3.8 的实测；200 个样本的 P99 不能代表生产尾部。", "url": "https://docs.vllm.ai/projects/ascend/en/v0.7.3/developer_guide/evaluation/performance_benchmark.html"},
+        {"title": "MindStudio · 框架与设备性能采样", "date": "8.1.RC1 文档；2026-11-24核对", "type": "昇腾官方技术文档", "finding": "msprof 命令行采集 NPU 与 Host runtime 活动；Ascend PyTorch Profiler 还可关联框架事件。先低开销采样，再沿时间线追踪热点。", "conditions": "按文档所述 MindStudio、CANN、PyTorch 和设备版本核对采样能力。", "limitation": "插桩存在扰动，需在相同负载下关闭采样复测时延。", "url": "https://www.hiascend.com/document/detail/zh/mindstudio/81RC1/practicalcases/GeneralPerformanceIssue/toolsample6_001.html"},
+        {"title": "AIPerf · 压测端与到达过程", "date": "2026-09-18", "type": "厂商工具实践", "finding": "多工作进程构造不同请求到达过程并汇总时延；同时核查客户端实际发出速率和 CPU 资源，排除压测端瓶颈。", "conditions": "比较同一协议、数据集、到达过程与服务配置，分别记录计划速率、实际发出和接收速率。", "limitation": "厂商文档并未证明工具在各型号昇腾环境开箱可用。", "url": "https://developer.nvidia.com/blog/benchmarking-llm-inference-at-scale-with-aiperf/"},
+        {"title": "MLPerf Inference · 基准情景和规则", "date": "文档持续更新；2026-11-24核对", "type": "官方基准", "finding": "数据中心基准区分 Offline 与 Server 情景，服务情景要求满足所规定的响应约束。", "conditions": "仅比较同版本、同模型、同情景、同精度和规则约束的结果。", "limitation": "公开基准未覆盖每个业务的到达分布或任务质量要求，不能取代业务压测。", "url": "https://docs.mlcommons.org/inference/benchmarks/language/llama2-70b/"},
+        {"title": "Nsight Compute · Roofline 原理", "date": "文档持续更新；2026-11-24核对", "type": "官方技术文档", "finding": "Roofline 将算术强度与计算和内存带宽上界放到同一坐标，用于分析实际核执行。", "conditions": "按运行指令的数据路径和内存层级选择对应计数器；这是 GPU 工具与机制示例。", "limitation": "工具与计数器不能直接视为昇腾接口或其他芯片实测；注意频率、缓存与执行路径。", "url": "https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#roofline-charts"},
+        {"title": "vLLM · 在线服务基准参数", "date": "文档持续更新；2026-11-24核对", "type": "官方工具文档", "finding": "服务压测工具支持配置请求速率、并发和延迟相关输出，使相同运行栈下的负载对照可复现。", "conditions": "实际可用选项取决于使用的 vLLM 版本、部署方式和数据集。", "limitation": "基准工具能力不表示特定 Ascend 设备及模型已经适配。", "url": "https://docs.vllm.ai/en/latest/cli/bench/serve/"}
+      ],
+      "monthly_url": "november-2026.html#topic-evaluation-benchmark",
+      "open_questions": ["Qwen3.8-27B 与领域模型的真实输入分布、质量指标和在线 SLO 尚未确定；不能预填统一阈值。", "不同设备的性能计数、采样权限和工具版本需逐项核实；预测误差必须从新采样数据验证。"],
+      "validation": [
+        {"name": "固定业务目标，绘制负载曲线", "compare": "相同模型权重、精度、请求轨迹及运行栈下比较现有配置与候选配置；按设备分别测试。", "observe": "逐请求质量、成功/拒绝、TTFT、TPOT、端到端 P50/P95/P99、达标吞吐、峰值显存及测量波动。", "decision": "先明确质量损失小于 1% 的指标及计算口径；质量和时延约束都满足时，再比较同一资源预算的达标吞吐。"},
+        {"name": "定位并验证主要瓶颈", "compare": "先取得低扰动基线，再对同一负载启用可用的设备 profiler；仅改变一个热点核、并行或调度参数。", "observe": "阶段时间线、热点 shape、内核/通信占比与未插桩复测的置信范围。", "decision": "只有目标阶段与端到端结果均能解释、且收益超过运行波动，才继续扩大验证。"},
+        {"name": "确认压测端和采样影响", "compare": "固定请求数据与模型版本，记录压测端的计划发送速率、实际发送速率和服务端接收速率，再分别启用框架与设备采样。", "observe": "压测端 CPU 和网络占用、请求数、排队情况及有无采样的 TTFT/TPOT 分位数。", "decision": "确认压测端不饱和、采样前后差异可解释，才能将变化归因于设备或运行栈。"}
+      ]
+    },
+    {
+      "id": "hardware-1",
+      "title": "硬件增强",
+      "question": "应增加哪类硬件资源或调整哪种拓扑，才能把模型的容量和计算需求转换为真实服务能力？",
+      "boundary": "研究算力、内存容量/带宽、片上资源和互连拓扑的供给及匹配；算子改写归算子专题，并行切分和请求放置归组合调度。不同芯片的型号、软件支持和实际运行配置必须单独核对。",
+      "judgment": "先判断模型是否装得下，再区分带宽、计算和通信瓶颈。单设备峰值性能不是模型吞吐；多卡系统应把互连、可扩展性、精度支持和总成本共同纳入。",
+      "routes": [
+        {"name": "容量与内存层级", "mechanism": "逐设备核算模型权重、KV、激活、运行时工作区及内存碎片，再考虑设备内存、主机内存和外存之间的容量与传输成本。", "tradeoff": "低位宽参数量只估权重载荷，不能直接等同总峰值；卸载可换取容量，但传输和缓存未命中可能提高时延。", "when": "模型装载失败、长上下文并发受限，或决定单卡与多卡部署前使用。"},
+        {"name": "计算吞吐与片上复用", "mechanism": "按实际数据类型、矩阵形状和指令路径比较计算资源，同时考察片上存储、分块复用及外存访问量。", "tradeoff": "理论低精度峰值需要格式、shape、软件核与模型质量全部匹配；片上容量不足、padding 或转换都可能使峰值不可达。", "when": "计算单元是否成为瓶颈，或选择支持某一模型数值格式的硬件时使用。"},
+        {"name": "带宽与数据通路", "mechanism": "评估实际读写字节、缓存命中和可持续内存带宽；对 decode 大权重读取和 prefill 中的计算、KV 各自测量。", "tradeoff": "峰值带宽不是服务带宽，访问模式和不同并发会改变收益；通过压缩减少字节可能增加解码或计算。", "when": "权重读取、KV 访存或主机与设备搬运占主要时间时使用。"},
+        {"name": "互连拓扑与集群经济性", "mechanism": "按同机跨卡和跨机路径测集合通信大小—时延曲线，结合模型并行图、卡数与整体供电/购置成本评估部署。", "tradeoff": "通信带宽不足、频繁小消息和拓扑不匹配会抵消增加卡数的好处；不同价格、精度和卡数不能包装成单卡性能排名。", "when": "单模型跨卡、MoE 或大量状态传输占比显著，以及比较升级互连和改变并行策略时使用。"}
+      ],
+      "evidence": [
+        {"title": "Atlas 300I Pro · 310P PCIe 链路验收", "date": "官方验收指南；2026-11-24核对", "type": "昇腾官方技术文档", "finding": "先检查 PCIe 链路能力与协商速率、位宽，再覆盖每颗 310P 的 H2D、D2H 和 D2D 带宽，并在压力下检查稳定性。", "conditions": "针对 Atlas 300I Pro；使用 lspci 查询 Link CAP/Status，再按指南使用 ascend-dmi -bw。", "limitation": "这是板卡与链路验收，不是模型推理吞吐或其他卡型的性能声明。", "url": "https://www.hiascend.com/doc_center/source/zh/Atlas%20300I%20Pro%20Inference%20Card/Atlas%20300I%20Pro%20Inference%20Card/300Ipro_052.html"},
+        {"title": "CANN 8.0.RC1.alpha001 · 按设备核对计数器", "date": "旧版 CANN 文档；2026-11-24核对", "type": "昇腾官方技术文档", "finding": "采样能力表按产品区分 DDR、LLC、PCIe、网络和 AI Core 等指标；310P 与 A2 的部分采样项不同。", "conditions": "依原文各采样参数的产品表逐项核查，不能假设所有设备都有相同指标。", "limitation": "旧版能力表不代表当前软件栈或未知型号具备相同接口；缺少计数器不等于相应瓶颈不存在。", "url": "https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/80RC1alpha001/apiref/fmkadptapi/tfmigr2_tfadapi_0018.html"},
+        {"title": "NVIDIA · 存储局部性与分区间通信", "date": "2026-02-19", "type": "厂商研究实践", "finding": "Blackwell 平台的 Wilson-Dslash 科学计算案例展示本地性与功耗共同影响性能，跨分区 MPI 通信可能抵消部分收益。", "conditions": "指定 NVIDIA GPU、功耗与 QUDA stencil 工作负载；应同时记录拓扑与通信。", "limitation": "科学计算并非 LLM 服务，不能将其收益直接迁移到昇腾设备。", "url": "https://developer.nvidia.com/blog/accelerating-data-processing-with-nvidia-multi-instance-gpu-and-numa-node-localization/"},
+        {"title": "FlashAttention · IO-aware Exact Attention", "date": "2022-05-27（首投）", "type": "论文", "finding": "以分块和在线 softmax 减少 HBM 与片上 SRAM 之间的中间数据读写，说明数据搬运可主导注意力执行。", "conditions": "这是指定 GPU、序列长度和实现下的算法/内核研究。", "limitation": "不是通用稀疏注意力，也不能直接推断昇腾硬件上已有同等内核或收益。", "url": "https://arxiv.org/abs/2205.14135"},
+        {"title": "NCCL · 集合通信语义", "date": "文档持续更新；2026-11-24核对", "type": "官方技术文档", "finding": "AllReduce、AllGather 与 ReduceScatter 有不同的数据输入输出语义，实际通信图与消息大小决定数据交换量。", "conditions": "文档描述 NVIDIA CUDA 生态通信原语；测量须固定通信域与拓扑。", "limitation": "不同集合原语不能只按标称带宽互相替代；不证明昇腾 HCCL 相同设备支持或性能。", "url": "https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html"},
+        {"title": "Nsight Compute · 分层 Roofline", "date": "文档持续更新；2026-11-24核对", "type": "官方技术文档", "finding": "分层 Roofline 区分不同缓存层及外存的带宽限制，能帮助解释为何峰值算力无法反映当前核表现。", "conditions": "必须选择与执行指令及数据路径对应的计数器和硬件上界。", "limitation": "这是一种模型与诊断方法，不会自动识别所有框架同步或设备间通信开销。", "url": "https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#roofline-charts"}
+      ],
+      "monthly_url": "november-2026.html#topic-hardware-enhancement",
+      "open_questions": ["310P、910B 与 950 的具体设备 SKU、HBM 配置、互连及可用的软件版本尚待核实。", "不同数值格式的峰值和可调用内核应分别登记；不能按产品家族推断统一支持。"],
+      "validation": [
+        {"name": "建立模型—设备容量账", "compare": "以已确认模型和精度为例，在每种设备记录单卡/多卡的加载与运行峰值；不同业务分开。", "observe": "权重、KV、运行时工作区、峰值显存、上下文长度与最大可承载并发。", "decision": "先满足准确性与容量；只有测得目标时延/吞吐和整体设备成本后才比较硬件方案。"},
+        {"name": "测量带宽与互连是否进入关键路径", "compare": "固定模型、数值配置和卡数，分别记录真实热点访存和不同消息尺寸的通信；再与同硬件的不同并行策略比较。", "observe": "有效带宽、核执行/等待、通信占比、时延分布和每卡达标吞吐。", "decision": "若通信占比随卡数明显增长，优先评估并行划分或拓扑；若单卡已算力受限，互连升级未必是第一步。"},
+        {"name": "先验收链路，再解释多卡收益", "compare": "如果实际使用 Atlas 300I Pro，按配套指南逐卡核对 PCIe 协商速率和 H2D/D2H/D2D；其他设备使用各自官方流程。", "observe": "槽位、拓扑、链路速率和位宽、传输方向、温度与重复测试波动，再对照服务阶段时间线。", "decision": "链路异常先排查板卡与槽位；链路正常后仍须确认传输处于业务关键路径，才考虑升级。"}
+      ]
+    },
+    {
+      "id": "hardware-2",
+      "title": "虚拟化复用",
+      "question": "如何在多模型或多租户共享设备时提高利用率，同时控制内存、性能干扰和故障影响？",
+      "boundary": "研究进程、容器或虚拟机对同一加速器的空间分区、时间复用与资源配额。业务侧模型副本放置和请求排序在组合调度专题展开；硬隔离能力只按具体设备、驱动和部署方式确认。",
+      "judgment": "复用不是单一开关：空间分区更强调资源边界，时间复用更灵活但需要管理干扰；队列配额能管准入，并不自动提供设备内隔离。选择时必须同时验证前台尾时延、各租户质量、后台吞吐和故障影响。",
+      "routes": [
+        {"name": "设备直通与独占基线", "mechanism": "为任务保留整块设备或将设备直通给单个虚拟机，建立独占时的质量、吞吐和时延基线。", "tradeoff": "隔离与容量边界通常较易定义，但低负载时资源闲置；整卡直通不代表不同软件环境零开销。", "when": "关键业务对尾延迟或故障域有严格要求，或需要公平比较共享收益时使用。"},
+        {"name": "空间分区 / 硬件实例", "mechanism": "在支持的设备上把算力与一部分内存系统资源划分为实例，让工作负载并行运行。", "tradeoff": "固定切片可能导致容量碎片和峰值资源不可互借；具体隔离范围、可用切分和重配置条件随型号变化。", "when": "多个稳定的小模型共卡且需较强性能边界时使用；以 NVIDIA MIG 为机制参考，不据此推断昇腾功能。"},
+        {"name": "时间复用与协作式共享", "mechanism": "按时间片、队列或进程提交频率协调不同工作负载，空隙中运行低优先级任务。", "tradeoff": "可提高弹性，但长核、突发和带宽争用会影响前台尾延迟；软协作不等于恶意租户的硬隔离。", "when": "工作负载可信、延时约束可监控，并愿意测试后台资源回收时使用。"},
+        {"name": "配额、准入与干扰观测", "mechanism": "在集群层限制资源申请、控制任务准入，同时在设备和服务层观测内存、队列、带宽及各服务时延。", "tradeoff": "集群配额无法单独保证显存带宽隔离；阈值过严会降低资源利用率，过松则可能导致超时或 OOM。", "when": "多个模型争用资源池、需要治理突发或比较共享策略时使用。"}
+      ],
+      "evidence": [
+        {"title": "CANN 8.0.RC1.alpha003 · 310P 离线模型虚拟设备", "date": "2024-07-15；2026-11-24核对", "type": "昇腾官方技术文档", "finding": "ATC 指南列出 Ascend 310P 可通过 virtual_type=1 生成支持在虚拟设备运行的离线模型，须预先配置虚拟化环境。", "conditions": "参见指南 2.7.2.4.4，该选项与 buffer_optimize=l1_optimize 不兼容。", "limitation": "特定旧版工具的离线模型配置不能证明现有驱动已启用虚拟化、在线 LLM 支持、性能提升或故障隔离。", "url": "https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/80RC1alpha003/devaids/auxiliarydevtool/CANN%208.0.RC1.alpha003%20%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97%2001.pdf"},
+        {"title": "vLLM-Ascend · 310P 双实例问题与复现边界", "date": "2026-10-27 提问；2026-11-12 反馈", "type": "开源社区问题记录", "finding": "用户询问 310P 运行 Qwen3.8-27B W8A8 双实例；贡献者以两容器各 TP4 的配置报告均成功启动，建议核查驱动、残留进程及图捕获参数。", "conditions": "反馈使用 v0.30.0rc2-310p、Qwen3.8-27B-w8a8-310p 权重、MTP，每实例 4 张卡；复测驱动 25.3.rc1。", "limitation": "社区单次反馈不是官方兼容性承诺、同卡硬分区、量化精度或吞吐结论；权重名称按问题记录，不推断其官方身份。", "url": "https://github.com/vllm-project/vllm-ascend/issues/19995"},
+        {"title": "NVIDIA · ASR、LLM、TTS 多模型复用", "date": "2026-03-25", "type": "厂商部署案例", "finding": "50 并发下三卡独占、两卡时间共享、两卡 MIG 的每卡流水线吞吐分别报告为 0.74、0.76、1.00 请求/秒。", "conditions": "A100；Parakeet 1.1B ASR、Magpie TTS 和 Llama-3.1 Nemotron Nano VL 8B 组成流水线，三个配置卡数不同。", "limitation": "厂商案例不是单个 LLM 的 TPOT、模型质量或昇腾结果；共享收益应连同各阶段延时和卡数解读。", "url": "https://developer.nvidia.com/blog/maximize-ai-infrastructure-throughput-by-consolidating-underutilized-gpu-workloads/"},
+        {"title": "NVIDIA MIG · 资源分区原理", "date": "2026-11-04（文档更新）", "type": "官方技术文档", "finding": "支持 MIG 的设备可将部分计算资源和内存系统路径分配给独立实例，提供特定范围的资源隔离。", "conditions": "依照官方支持设备、实例规格、驱动和部署条件配置。", "limitation": "具体实例数随 GPU 型号而变；GPU 的 MIG 不能映射为 Ascend 310P、910B 或未知 950 的支持证明。", "url": "https://docs.nvidia.com/datacenter/tesla/mig-user-guide/latest/introduction.html"},
+        {"title": "NVIDIA MPS · 多进程服务", "date": "文档持续更新；2026-11-24核对", "type": "官方技术文档", "finding": "MPS 为 CUDA 多进程共享提供运行时服务，并提供特定版本的资源管理功能。", "conditions": "功能和支持范围需要按 MPS、驱动与 GPU 版本核验。", "limitation": "MPS 是 NVIDIA 生态示例；资源配额、进程隔离和硬件分区不能混为一谈。", "url": "https://docs.nvidia.com/deploy/mps/latest/index.html"},
+        {"title": "Kueue · 资源类型与准入", "date": "文档持续更新；2026-11-24核对", "type": "官方项目文档", "finding": "资源类型与配额用于描述作业可使用的资源、数量和队列准入规则。", "conditions": "适用于 Kubernetes 作业管理与支持的集群环境。", "limitation": "队列配额不等于实时 GPU/NPU 片内硬隔离，也不保证单请求时延。", "url": "https://kueue.sigs.k8s.io/docs/concepts/resource_flavor/"}
+      ],
+      "monthly_url": "november-2026.html#topic-hardware-virtualization",
+      "open_questions": ["目标设备是否支持所需共享或隔离机制、最大实例数量和运行时限制，需要确认具体设备、驱动和 CANN 版本。", "真实干扰主要来自显存容量、内存带宽、主机调度还是长核阻塞，应以混部实验区分。"],
+      "validation": [
+        {"name": "以独占为基线比较共卡", "compare": "分别测领域模型与 LLM 独占、协作时间复用，以及实际设备支持的分区方案；固定相同任务请求轨迹。", "observe": "每业务质量、P95/P99 与超时/拒绝率，后台吞吐、显存峰值、重配置和冷启动开销。", "decision": "所有关键业务达标后，再计算额外后台吞吐；若任一业务超时或质量不达标，则不因总吞吐提高判为成功。"},
+        {"name": "区分性能共享与故障隔离", "compare": "在可控测试环境逐项增加计算、访存和主机负载，分别验证实例配额、进程异常及资源回收。", "observe": "受影响业务、恢复时间、错误、资源占用和隔离边界。", "decision": "只将文档和实测覆盖的隔离范围写入能力矩阵；不把软限流描述为硬故障隔离。"},
+        {"name": "核实 310P 多实例边界", "compare": "先按实际卡型、驱动、CANN 和运行时版本核对虚拟设备或多实例功能；如需复现社区案例，在隔离测试环境比较单实例与多实例。", "observe": "设备分配、图捕获配置、运行日志、每实例峰值内存、质量和 P95/P99，以及失败恢复情况。", "decision": "明确区分跨卡多实例、同卡共享和虚拟设备；社区成功启动不能视为生产性能或硬隔离证明。"}
+      ]
+    }
+  ]
+}

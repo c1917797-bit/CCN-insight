@@ -1,0 +1,678 @@
+{
+  "schema": "ccn.systematic.v1",
+  "updated_at": "2026-11-24",
+  "topics": [
+    {
+      "id": "iteration-1",
+      "title": "缓存代计算",
+      "question": "哪些推理状态可安全复用，复用节省的计算能否覆盖管理、读取和传输成本？",
+      "boundary": "本专题研究请求内及跨请求的状态复用与放置；KV 位宽和压缩误差归推理压缩，实例间路由归组合调度。",
+      "judgment": "先区分完全一致的精确复用和有损近似复用。前缀缓存主要减少重复 prefill，分层卸载主要改变容量；命中率、首字时延、传输与吞吐必须联合看。",
+      "routes": [
+        {
+          "name": "请求内 KV 增量复用",
+          "mechanism": "保存已计算 token 的 K/V，下一步只为新 token 计算并访问历史。",
+          "tradeoff": "避免重复投影，但 KV 占用随并发、长度和层数增长。",
+          "when": "自回归 Transformer 生成多 token 且运行时启用缓存。"
+        },
+        {
+          "name": "跨请求精确前缀缓存",
+          "mechanism": "按完整前缀和配置标识共享 KV 块，新请求只计算未命中后缀。",
+          "tradeoff": "索引、内存、驱逐和热点排队有成本；需区分租户、模型版本及适配器。",
+          "when": "系统提示或多轮对话具有完全一致的前缀。"
+        },
+        {
+          "name": "分层缓存与按需卸载",
+          "mechanism": "将 KV 分布到设备内存和其他层级，按热度加载并尝试与计算重叠。",
+          "tradeoff": "释放设备内存但增加传输及等待；收益取决于带宽、并发与访问局部性。",
+          "when": "显存确为瓶颈且支持真实传输与预取。"
+        },
+        {
+          "name": "近似状态复用",
+          "mechanism": "对相似输入或中间状态选择近似缓存，减少重新计算。",
+          "tradeoff": "需要定义误差、上下文敏感性和失效策略，不能宣称严格等价。",
+          "when": "任务允许可测的质量损失，且命中开销低于重算。"
+        }
+      ],
+      "evidence": [
+        {
+          "title": "vLLM 前缀缓存机制",
+          "date": "2026-11-24",
+          "type": "官方文档核对",
+          "finding": "通过哈希标识完整前缀块并重用 KV。",
+          "conditions": "官方实现机制；具体行为取决于安装版本。",
+          "limitation": "不是指定昇腾硬件的性能证据。",
+          "url": "https://docs.vllm.ai/en/latest/design/prefix_caching/"
+        },
+        {
+          "title": "PagedAttention / vLLM",
+          "date": "2023-09-12",
+          "type": "经典论文",
+          "finding": "分页管理 KV 以减少碎片并支持共享。",
+          "conditions": "原论文针对当时模型、GPU 系统比较。",
+          "limitation": "整体吞吐收益不能单独归因于前缀缓存。",
+          "url": "https://arxiv.org/abs/2309.06180"
+        },
+        {
+          "title": "2026 年 11 月增量",
+          "date": "2026-11-24",
+          "type": "月度索引",
+          "finding": "具体论文、产业进展和条件见本期动态。",
+          "conditions": "截至 11 月 24 日的定向检索，版本和原文见对应事件。",
+          "limitation": "该链接指向单一月报维护源；作者报告并非本站实测。",
+          "url": "november-2026.html#topic-iteration-cache"
+        },
+        {
+          "title": "Dynamic Flow, Static Graph：移动 NPU 上的 KV 复用",
+          "date": "2026-09-28",
+          "type": "论文 v1",
+          "finding": "非前缀 KV 复用与选择性重算：相对 ExecuTorch 无复用，HotpotQA TTFT 降 32%–56%，LoCoMo 降 42%–65%。",
+          "conditions": "§7、图 13–14：Qwen3-1.7B/4B、Llama3.2-1B/3B；Qualcomm Hexagon 手机。",
+          "limitation": "Qwen3/Xiaomi 试验精度下降至多 4%；移动 NPU 并非昇腾。",
+          "url": "https://arxiv.org/html/2609.34727v1"
+        },
+        {
+          "title": "vLLM v0.34.0：动态 KV 容量",
+          "date": "2026-11-16",
+          "type": "官方发布记录",
+          "finding": "预热后按显存余量分配容量；H200 示例可容纳 token 从 433K 增至 672K。",
+          "conditions": "MiniMax-M3；CUDA/ROCm 默认开启。",
+          "limitation": "容量不等于服务速度；无昇腾性能证据。",
+          "url": "https://github.com/vllm-project/vllm/releases/tag/v0.34.0"
+        }
+      ],
+      "validation": [
+        {
+          "name": "精确前缀缓存",
+          "compare": "固定模型、提示模板、适配器与采样，以禁用缓存为对照，按不同前缀复用率回放。",
+          "observe": "缓存命中、TTFT P50/P95、prefill 吞吐、驱逐、显存峰值和输出一致性。",
+          "decision": "输出和访问隔离正确，且目标流量的尾延迟或达标吞吐净改善才启用。"
+        },
+        {
+          "name": "卸载还是重算",
+          "compare": "在目标设备确实支持的条件下，对照驻留、卸载与无命中重算。",
+          "observe": "主机/设备占用、传输字节、等待、TTFT、TPOT。",
+          "decision": "传输超过节省的重算或使目标 SLO 变差时不采用。"
+        }
+      ],
+      "monthly_url": "november-2026.html#topic-iteration-cache",
+      "open_questions": [
+        "业务请求前缀的实际重复比例、缓存驻留时间和命中分布尚待测量。",
+        "目标设备与运行栈是否支持候选卸载或跨实例复用，以及传输能否覆盖等待，尚未核实。"
+      ]
+    },
+    {
+      "id": "iteration-2",
+      "title": "数据稀疏化",
+      "question": "如何减少当前输入中低价值数据的计算，同时让选择和稀疏执行成本低于省下的工作？",
+      "boundary": "重点是推理时动态 token、注意力或激活选择；静态权重剪枝及其误差控制归推理压缩。",
+      "judgment": "稀疏比不等于加速。先证明目标设备真实跳过计算，再核算选择、重排和整层开销；长尾样本与短序列都可能使结果退化。",
+      "routes": [
+        {
+          "name": "输入相关激活选择",
+          "mechanism": "根据当前输入预测活跃注意力头或 FFN 单元，只计算选中部分。",
+          "tradeoff": "预测、索引和不规则访存有成本；误判影响输出。",
+          "when": "活跃集合可预测，且目标设备存在可运行稀疏核。"
+        },
+        {
+          "name": "稀疏注意力与分层筛选",
+          "mechanism": "选择部分 token 或块参与注意力，部分方法为未选上下文保留摘要。",
+          "tradeoff": "筛选本身不免费，检索遗漏和近似误差需评估；不等同 KV 物理淘汰。",
+          "when": "长上下文注意力计算或 KV 读取占主要成本。"
+        },
+        {
+          "name": "结构化稀疏执行",
+          "mechanism": "按硬件支持的块或结构跳过运算，减少不规则索引。",
+          "tradeoff": "重排、padding、负载不均及内核覆盖差可能抵消 FLOPs 降幅。",
+          "when": "目标编译器和算子真正支持该稀疏模式。"
+        }
+      ],
+      "evidence": [
+        {
+          "title": "Deja Vu",
+          "date": "2023-10-26",
+          "type": "经典论文",
+          "finding": "按输入预测活跃注意力头和 MLP 参数，并配合硬件感知执行。",
+          "conditions": "作者评估 OPT-175B 与当时 GPU 实现。",
+          "limitation": "收益依赖预测器和专用执行路径，不可直接迁移。",
+          "url": "https://arxiv.org/abs/2310.17157"
+        },
+        {
+          "title": "FlashAttention",
+          "date": "2022-05-27",
+          "type": "经典论文",
+          "finding": "基础算法通过分块降低存储层读写，文中另讨论块稀疏扩展。",
+          "conditions": "GPU、指定模型与工作负载。",
+          "limitation": "基础精确 IO 优化和近似稀疏扩展应分开评价。",
+          "url": "https://arxiv.org/abs/2205.14135"
+        },
+        {
+          "title": "2026 年 11 月增量",
+          "date": "2026-11-24",
+          "type": "月度索引",
+          "finding": "具体论文、产业进展和条件见本期动态。",
+          "conditions": "截至 11 月 24 日的定向检索，版本和原文见对应事件。",
+          "limitation": "该链接指向单一月报维护源；作者报告并非本站实测。",
+          "url": "november-2026.html#topic-iteration-sparse-data"
+        },
+        {
+          "title": "JSSA：联合子空间与索引式稀疏注意力",
+          "date": "2026-10-13",
+          "type": "论文 v1",
+          "finding": "低维评分及索引式注意力避免 gather；128K 上下文相对全量 KV 解码吞吐最高 6.43 倍。",
+          "conditions": "§4.5、附录 A.7：单张 B200，Qwen3-8B 等，KV 预算 2,048 token。",
+          "limitation": "最高值不可泛化；小 batch 开销可能抵消收益，质量须核验。",
+          "url": "https://arxiv.org/html/2610.19026v1"
+        },
+        {
+          "title": "NVIDIA：稀疏注意力索引成本",
+          "date": "2026-11-17",
+          "type": "官方技术分析",
+          "finding": "128K 示例中，稀疏模型每层 prefill 索引与 Top-k 占 47%，核心注意力占 24%。",
+          "conditions": "图 1：DeepSeek-R1 dense MLA 与 DeepSeek V3.2 DSA。",
+          "limitation": "不同模型不是同模型消融，比例不是加速倍数；GPU 数据不能用于昇腾。",
+          "url": "https://developer.nvidia.com/blog/co-designing-sparse-attention-for-efficient-long-context-inference/"
+        }
+      ],
+      "validation": [
+        {
+          "name": "稀疏阈值扫描",
+          "compare": "固定模型精度，以 dense 为对照，扫描上下文长度、块大小及保留率。",
+          "observe": "选择器、索引、稀疏核及整层耗时；任务质量和峰值内存。",
+          "decision": "明确质量口径，损失低于目标且完整层和服务净收益才扩展。"
+        },
+        {
+          "name": "真实执行路径",
+          "compare": "相同输入比较参考实现与目标设备稀疏核，覆盖不对齐的尾部。",
+          "observe": "核名称、跳过比例、搬运字节、小 batch 和尾块耗时。",
+          "decision": "仅增加零值但仍走稠密核时不称为推理加速。"
+        }
+      ],
+      "monthly_url": "november-2026.html#topic-iteration-sparse-data",
+      "open_questions": [
+        "目标模型、上下文长度与任务类型对稀疏选择误差的敏感性尚需评估。",
+        "310P、910B 和具体型号待确认的 950 是否具备对应稀疏执行路径及净收益，尚未验证。"
+      ]
+    },
+    {
+      "id": "iteration-3",
+      "title": "迭代次数压缩",
+      "question": "如何减少昂贵的串行迭代，同时核算草稿或额外预测的成本与输出正确性？",
+      "boundary": "按投机验证、提前退出和迭代求解分类；非迭代领域模型不默认适用。训练蒸馏本身不等于减少推理步数。",
+      "judgment": "应比较每个最终输出 token 的总成本而非只看接受率。采样分布保持依赖完整接受与修正规则；高并发和带宽饱和时可能变慢。",
+      "routes": [
+        {
+          "name": "草稿模型与目标验证",
+          "mechanism": "小模型提出多个候选，目标模型批量验证并按规则接受或修正。",
+          "tradeoff": "草稿权重、KV 和验证均有成本；接受率低或 batch 饱和时收益减少。",
+          "when": "目标解码串行延迟明显且草稿成本较低。"
+        },
+        {
+          "name": "多 token 或树形候选",
+          "mechanism": "预测多候选或组织候选树，目标模型按树并行验证。",
+          "tradeoff": "mask、验证与内核更复杂，可能要训练额外模型；树更大未必更快。",
+          "when": "目标模型、引擎和设备支持对应候选与验证实现。"
+        },
+        {
+          "name": "提前退出或少步求解",
+          "mechanism": "依据置信度在中间层退出，或减少迭代式模型求解步骤。",
+          "tradeoff": "可能改变输出分布或收敛质量；阈值对异常输入不稳定。",
+          "when": "模型确有可用退出机制或迭代求解，且任务允许可测质量变化。"
+        }
+      ],
+      "evidence": [
+        {
+          "title": "Speculative Decoding",
+          "date": "2022-11-30",
+          "type": "经典论文",
+          "finding": "草稿提案加目标验证，在满足论文采样修正规则时保持目标分布。",
+          "conditions": "T5-XXL 与原论文当时的 T5X 环境。",
+          "limitation": "不意味着任何投机实现逐次输出完全相同或所有负载加速。",
+          "url": "https://arxiv.org/abs/2211.17192"
+        },
+        {
+          "title": "EAGLE",
+          "date": "2024-01-26",
+          "type": "经典论文",
+          "finding": "利用目标模型特征提出草稿，以目标验证提升解码效率。",
+          "conditions": "研究者在论文指定模型与硬件比较。",
+          "limitation": "草稿训练、验证实现和服务负载影响收益。",
+          "url": "https://arxiv.org/abs/2401.15077"
+        },
+        {
+          "title": "2026 年 11 月增量",
+          "date": "2026-11-24",
+          "type": "月度索引",
+          "finding": "具体论文、产业进展和条件见本期动态。",
+          "conditions": "截至 11 月 24 日的定向检索，版本和原文见对应事件。",
+          "limitation": "该链接指向单一月报维护源；作者报告并非本站实测。",
+          "url": "november-2026.html#topic-iteration-steps"
+        },
+        {
+          "title": "D-cut：按成本裁剪草稿验证深度",
+          "date": "2026-07-16",
+          "type": "论文 v1",
+          "finding": "Qwen3.5-27B 五项任务平均吞吐相对自回归：DFlash(8) 1.21 倍、D-cut(8) 1.24 倍、MTP 1.31 倍。",
+          "conditions": "§4 表 1：8×H20、并发 32。",
+          "limitation": "Qwen3.5 不等于 Qwen3.8；验证精确性条件见 §3；无昇腾实测。",
+          "url": "https://arxiv.org/html/2607.14647v1"
+        },
+        {
+          "title": "扩散语言模型的轨迹级推测解码",
+          "date": "2026-07-06",
+          "type": "ICML 2026 论文",
+          "finding": "构造并验证多 token 去噪轨迹；摘要报告迭代减少 30%–40%，相对 Fast-dLLM 加速 1.3 倍。",
+          "conditions": "PMLR 摘要：扩散语言模型、推理和代码基准。",
+          "limitation": "扩散模型不是自回归 Qwen；不能推断领域模型或昇腾结果。",
+          "url": "https://proceedings.mlr.press/v306/pan26e.html"
+        }
+      ],
+      "validation": [
+        {
+          "name": "投机开关与并发交叉点",
+          "compare": "固定目标模型、精度、采样、最大输出，对照无投机并扫描 1/4/8/16 并发和候选长度。",
+          "observe": "接受 token、草稿/验证耗时、TPOT、吞吐、额外显存。",
+          "decision": "质量与验证通过且目标负载净收益才启用；高并发退化时回退。"
+        },
+        {
+          "name": "输出正确性",
+          "compare": "对照目标模型规则与允许的采样误差，检查不同输入和停止条件。",
+          "observe": "逐样本任务质量、输出格式、分布及失败回退。",
+          "decision": "验证实现错误或质量门槛不达标时，不能用性能掩盖。"
+        }
+      ],
+      "monthly_url": "november-2026.html#topic-iteration-steps",
+      "open_questions": [
+        "目标模型可用的草稿模型、采样策略与设备上验证核的支持范围尚待核实。",
+        "接受长度、额外显存与并发水平的交叉点，以及任务输出质量如何变化，仍需实测。"
+      ]
+    },
+    {
+      "id": "scheduling-1",
+      "title": "异构资源调度",
+      "question": "如何在设备能力、容量和链路不同的资源池中，保证可运行与业务 SLO？",
+      "boundary": "设备能力归硬件加速，算子实现归算子，单实例内部 TP/PP 归多卡调度；此处关注可行性、放置、排队和迁移。",
+      "judgment": "异构不能按卡数等价。先过滤模型、算子、内存和运行栈不兼容组合，再估计排队、执行与迁移成本；静态平均时延易在负载变化时失效。",
+      "routes": [
+        {
+          "name": "能力与容量约束",
+          "mechanism": "按型号、驱动、格式、算子覆盖、内存构建可执行集合。",
+          "tradeoff": "标签正确不证明性能；能力矩阵需随版本维护。",
+          "when": "不同设备不一定能运行同一模型或格式。"
+        },
+        {
+          "name": "完成时间感知选路",
+          "mechanism": "估计候选设备的排队、计算和数据传输，以预计完成时间和 SLO 代价选路。",
+          "tradeoff": "估计受 batch、长度和共享干扰影响；过时画像可能制造拥塞。",
+          "when": "多设备均可执行且能够监控负载。"
+        },
+        {
+          "name": "异构图或阶段切分",
+          "mechanism": "按算子兼容性、资源和链路将计算子图放到不同设备。",
+          "tradeoff": "同步、数据转换、框架互操作和故障恢复可能吞掉收益。",
+          "when": "明确存在容量不足或异构设备互补优势。"
+        },
+        {
+          "name": "配额与准入治理",
+          "mechanism": "按业务优先级与资源类型预留容量并控制进入队列的任务。",
+          "tradeoff": "资源保障可能降低即时利用率；队列准入不是 token 级调度。",
+          "when": "多业务共享资源池并有明确服务优先级。"
+        }
+      ],
+      "evidence": [
+        {
+          "title": "Kueue Resource Flavor",
+          "date": "2026-11-24",
+          "type": "官方文档核对",
+          "finding": "将资源类型、节点特征和配额关联以支持任务准入。",
+          "conditions": "Kubernetes 任务资源池，具体以部署版本为准。",
+          "limitation": "不是逐 token 调度器，也不证明特定昇腾芯片支持。",
+          "url": "https://kueue.sigs.k8s.io/docs/concepts/resource_flavor/"
+        },
+        {
+          "title": "Alpa",
+          "date": "2022-01-28",
+          "type": "经典论文",
+          "finding": "通过分层优化算子内部和算子之间并行策略。",
+          "conditions": "论文主要围绕分布式训练编译和资源拓扑。",
+          "limitation": "训练分片结果不能直接当成在线推理收益。",
+          "url": "https://arxiv.org/abs/2201.12023"
+        },
+        {
+          "title": "2026 年 11 月增量",
+          "date": "2026-11-24",
+          "type": "月度索引",
+          "finding": "具体论文、产业进展和条件见本期动态。",
+          "conditions": "截至 11 月 24 日的定向检索，版本和原文见对应事件。",
+          "limitation": "该链接指向单一月报维护源；作者报告并非本站实测。",
+          "url": "november-2026.html#topic-scheduling-heterogeneous"
+        },
+        {
+          "title": "ShuntServe：异构 GPU 与中断恢复",
+          "date": "2026-06-17",
+          "type": "论文 v1",
+          "finding": "不等层切分与放置；Qwen3-32B 相对 vLLM 离线吞吐 1.05 倍，Llama-3.1-70B 1.43 倍。",
+          "conditions": "§7.1：AWS L4、A10G、L40S。",
+          "limitation": "Qwen3-32B 在线中位 TPOT 较 vLLM 高 6%；不等同本地昇腾。",
+          "url": "https://arxiv.org/html/2606.18600v1"
+        },
+        {
+          "title": "异构 GPU 成本效率",
+          "date": "2025-02-02",
+          "type": "ICML 2025 论文 v1",
+          "finding": "使用测量与混合整数规划联合选择设备、副本、并行配置和请求分配。",
+          "conditions": "§3–5；比较取决于云价格、GPU 可用性、请求长度与预算。",
+          "limitation": "GPU 成本不能直接用于 310P、910B 或型号待确认的 950。",
+          "url": "https://arxiv.org/html/2502.00722v1"
+        }
+      ],
+      "validation": [
+        {
+          "name": "设备可运行矩阵",
+          "compare": "对实际型号 310P、910B、950 与 LLM/领域模型逐一验证模型、精度、算子和软件栈。",
+          "observe": "加载执行、容量、错误和回退，以及相同输入的时延与质量。",
+          "decision": "不满足执行正确性或容量直接排除。"
+        },
+        {
+          "name": "选路对照",
+          "compare": "固定输入和资源预算，比较静态绑定、最短队列及能力过滤后的预测完成时间。",
+          "observe": "各设备 P50/P95、拒绝率、加载、迁移和每业务 SLO。",
+          "decision": "关键业务质量和 SLO 达标后才比较单位成本达标吞吐。"
+        }
+      ],
+      "monthly_url": "november-2026.html#topic-scheduling-heterogeneous",
+      "open_questions": [
+        "不同设备型号、软件栈与候选模型的执行兼容矩阵尚不完整。",
+        "模型加载、状态迁移及跨设备传输是否足以抵消异构放置收益，尚待对照。"
+      ]
+    },
+    {
+      "id": "scheduling-2",
+      "title": "单模型实例多卡调度",
+      "question": "单个实例如何在多卡切分，以满足容量并平衡通信、时延和有效吞吐？",
+      "boundary": "TP、PP、EP、CP 与混合并行属于此处；同卡预算多个独立副本是对照，副本放置归多实例调度。",
+      "judgment": "先判断单卡能否装下再比较切分与副本。TP 增加逐层通信，PP 有阶段传输和气泡；最优方案随并发与拓扑改变。",
+      "routes": [
+        {
+          "name": "张量并行 TP",
+          "mechanism": "层内矩阵或注意力分片，多卡通过集合通信汇总或交换。",
+          "tradeoff": "逐层同步、跨卡拓扑和分片不均可能抵消并行收益。",
+          "when": "单层容量或计算需要多卡且互连与算子支持。"
+        },
+        {
+          "name": "流水并行 PP",
+          "mechanism": "连续模型层分配到不同设备，用微批填充各阶段。",
+          "tradeoff": "阶段不平衡、气泡和跨阶段传输增加延迟。",
+          "when": "模型需分阶段或逐层 TP 通信代价过高。"
+        },
+        {
+          "name": "专家与上下文并行",
+          "mechanism": "MoE 专家分布并交换 token；长上下文在设备间分片再合并结果。",
+          "tradeoff": "EP 受 all-to-all 与专家负载影响，CP 依赖注意力通信实现。",
+          "when": "实际模型是 MoE 或支持上下文并行的长上下文模型。"
+        },
+        {
+          "name": "混合并行与副本对照",
+          "mechanism": "固定总卡数组合 TP/PP/EP，并与能放入单卡的多个独立副本比较。",
+          "tradeoff": "副本增加权重驻留，切分增加通信；容量目标与吞吐目标不同。",
+          "when": "容量与并发共同约束部署。"
+        }
+      ],
+      "evidence": [
+        {
+          "title": "Megatron-LM",
+          "date": "2019-09-17",
+          "type": "经典论文",
+          "finding": "通过层内分片及通信构造模型并行。",
+          "conditions": "原工作以 GPU 集群训练为主。",
+          "limitation": "训练扩展率不能当作推理服务结果。",
+          "url": "https://arxiv.org/abs/1909.08053"
+        },
+        {
+          "title": "PyTorch 分布式技术",
+          "date": "2026-11-24",
+          "type": "官方文档核对",
+          "finding": "提供张量并行、流水等分布式机制的工程入口。",
+          "conditions": "API 和支持范围按实际框架版本核验。",
+          "limitation": "机制文档不是具体芯片上的性能证明。",
+          "url": "https://docs.pytorch.org/tutorials/beginner/dist_overview.html"
+        },
+        {
+          "title": "2026 年 11 月增量",
+          "date": "2026-11-24",
+          "type": "月度索引",
+          "finding": "具体论文、产业进展和条件见本期动态。",
+          "conditions": "截至 11 月 24 日的定向检索，版本和原文见对应事件。",
+          "limitation": "该链接指向单一月报维护源；作者报告并非本站实测。",
+          "url": "november-2026.html#topic-scheduling-single-model"
+        },
+        {
+          "title": "NanoCP：按请求动态上下文并行",
+          "date": "2026-05-20",
+          "type": "论文 v1",
+          "finding": "解耦 MoE 与 KV 放置；相对最佳 vLLM，在 99% 请求 TPOT≤50ms 下最高请求率为 1.88–3.27 倍。",
+          "conditions": "§6：32×H200、DeepSeek-V3/Kimi-K2，混合短长上下文。",
+          "limitation": "纯长上下文与较优 CP8 接近；CUDA Graph 5.32 GiB/GPU 对比 DP32 的 1.02 GiB。",
+          "url": "https://arxiv.org/html/2605.21100v1"
+        }
+      ],
+      "validation": [
+        {
+          "name": "固定总卡并行扫描",
+          "compare": "同模型、精度、长度和总卡数比较可运行 TP/PP/混合配置，能单卡容纳时加入副本对照。",
+          "observe": "显存、TTFT、TPOT、通信占比、达标吞吐和质量。",
+          "decision": "先排除容量与正确性失败，再在 SLO 达标方案中按总卡成本选择。"
+        },
+        {
+          "name": "拓扑与切分瓶颈",
+          "compare": "固定张量形状，比较节点内和跨节点切分。",
+          "observe": "集合通信大小/耗时、流水气泡、设备空闲和 P95/P99。",
+          "decision": "通信占关键路径时调整放置或并行度；异步接口不等于开销已隐藏。"
+        }
+      ],
+      "monthly_url": "november-2026.html#topic-scheduling-single-model",
+      "open_questions": [
+        "目标模型在各设备上的容量限制、真实互连拓扑和可用并行策略尚待确认。",
+        "单卡副本与 TP、PP、EP 各方案在不同并发下的时延与吞吐交叉点尚未测定。"
+      ]
+    },
+    {
+      "id": "scheduling-3",
+      "title": "业务感知调度",
+      "question": "不同长度、优先级和时限的请求混合时，如何提高 SLO 达标量且避免长请求饥饿？",
+      "boundary": "控制实例内排队、准入、批次及先后；实例路由归多实例调度，Agent 工作流排序归 Agent 领域。",
+      "judgment": "吞吐最优不等于体验最优。TTFT、token 间隔和完成时间应分开衡量，并按请求长度及业务类别观察长尾；预测误差应进入决策。",
+      "routes": [
+        {
+          "name": "连续批处理与分块预填充",
+          "mechanism": "请求动态进出批次，将长 prefill 分段并与 decode 调度。",
+          "tradeoff": "块过大阻塞 decode，过小增加启动开销，长请求可能延后。",
+          "when": "长度混合且引擎支持动态批次。"
+        },
+        {
+          "name": "截止时间、优先级与预算",
+          "mechanism": "根据时限、等待和预测成本安排顺序或拒绝过载。",
+          "tradeoff": "最短优先可能使长请求饥饿；预测不准会破坏保障。",
+          "when": "业务有明确分级和服务目标。"
+        },
+        {
+          "name": "公平与配额",
+          "mechanism": "按租户或请求消耗设置配额、补偿或等待上限。",
+          "tradeoff": "公平可能降低峰值吞吐；token 数不完全等于计算成本。",
+          "when": "多租户或多等级业务共用服务。"
+        },
+        {
+          "name": "Prefill/Decode 分离",
+          "mechanism": "将两阶段放在不同实例池，分别配置资源和并行。",
+          "tradeoff": "增加 KV 传输、冗余和不均衡，不一定适合低负载。",
+          "when": "两阶段资源需求差异明显且链路足以摊薄转移成本。"
+        }
+      ],
+      "evidence": [
+        {
+          "title": "Sarathi-Serve",
+          "date": "2024-03-04",
+          "type": "经典论文",
+          "finding": "分块 prefill 与调度降低对进行中 decode 的阻塞。",
+          "conditions": "论文在指定模型、GPU 与尾时延约束下比较服务容量。",
+          "limitation": "不能将该幅度泛化到任意引擎或昇腾。",
+          "url": "https://arxiv.org/abs/2403.02310"
+        },
+        {
+          "title": "DistServe",
+          "date": "2024-01-18",
+          "type": "经典论文",
+          "finding": "分离 prefill 和 decode，联合规划资源和并行以满足时延约束。",
+          "conditions": "论文在指定 GPU、模型和请求负载下评估。",
+          "limitation": "需扣除 KV 传输和实例空闲，系统收益不可归于单一算子。",
+          "url": "https://arxiv.org/abs/2401.09670"
+        },
+        {
+          "title": "2026 年 11 月增量",
+          "date": "2026-11-24",
+          "type": "月度索引",
+          "finding": "具体论文、产业进展和条件见本期动态。",
+          "conditions": "截至 11 月 24 日的定向检索，版本和原文见对应事件。",
+          "limitation": "该链接指向单一月报维护源；作者报告并非本站实测。",
+          "url": "november-2026.html#topic-scheduling-business"
+        },
+        {
+          "title": "Kairos：将 prefill 弹性分流到 decode 池",
+          "date": "2026-07-02",
+          "type": "论文 v1",
+          "finding": "依 decode 余量分块执行 prefill；双 SLO 下承载 9 请求/秒，对照 7 请求/秒。",
+          "conditions": "§6：DeepSeek-V2-Lite、A100、突发轨迹；P95 TTFT≤4 秒、P95 TBT≤70 毫秒。",
+          "limitation": "依赖步时预测和 decode 余量；不是昇腾实测。",
+          "url": "https://arxiv.org/html/2607.02043v1"
+        },
+        {
+          "title": "L4：按长度分组并迁移请求",
+          "date": "2025-12-22",
+          "type": "论文 v1",
+          "finding": "按序列长度分阶段并迁移 KV；重负载相对 Llumnix 平均 TTFT 降 36%–66%、TPOT 降 3.4%–56%。",
+          "conditions": "§6：两节点 16×H20，8 个 FP16 模型，ShareGPT。",
+          "limitation": "引擎版本和网络影响结果；同一论文 v3 更名 CascadeInfer，避免重复计数。",
+          "url": "https://arxiv.org/html/2512.19179v1"
+        }
+      ],
+      "validation": [
+        {
+          "name": "混合请求调度",
+          "compare": "固定同一到达轨迹和总资源，比较现有调度、分块 prefill 与可运行的时限预算。",
+          "observe": "各业务 TTFT、token 间隔、E2E P95/P99、SLO 达成、拒绝和最长等待。",
+          "decision": "关键业务越线或长请求饥饿则不采用；先定阈值再比较 goodput。"
+        },
+        {
+          "name": "P/D 分离阈值",
+          "compare": "同资源预算下比较混部与分离，扫描输入/输出长度、并发和链路带宽。",
+          "observe": "KV 搬运、各池利用率、排队、TTFT、TPOT 与成本。",
+          "decision": "扣除传输和空闲后仍改善目标达标吞吐才考虑分离。"
+        }
+      ],
+      "monthly_url": "november-2026.html#topic-scheduling-business",
+      "open_questions": [
+        "真实请求到达规律、输出长度分布和各业务 SLO 尚需建立。",
+        "长请求饥饿、过载拒绝和模型质量变化是否超出业务可接受范围，需要在回放和压力测试中验证。"
+      ]
+    },
+    {
+      "id": "scheduling-4",
+      "title": "多模型实例多卡调度",
+      "question": "多个模型、副本与请求共享设备时，如何联合实例放置、缓存亲和与服务目标？",
+      "boundary": "负责模型副本的跨设备放置、扩缩容和入口路由；单实例内部切分归单模型多卡调度。",
+      "judgment": "负载均衡与缓存亲和应联合看：只追命中可能制造热点，只看短队列会丢失 prefill 复用。加载、预热和故障恢复都计入总成本。",
+      "routes": [
+        {
+          "name": "静态放置与副本",
+          "mechanism": "按模型内存、兼容性和预测需求分配实例到设备。",
+          "tradeoff": "稳定但面对突发易出现空闲与排队并存。",
+          "when": "模型集合稳定且冷启动成本高。"
+        },
+        {
+          "name": "弹性扩缩与预热",
+          "mechanism": "根据队列及预测增减实例，提前加载模型与缓存。",
+          "tradeoff": "权重加载和扩缩抖动可能长于峰值，预热占常驻资源。",
+          "when": "负载持续变化长于冷启动和重配置。"
+        },
+        {
+          "name": "缓存亲和与队列联合路由",
+          "mechanism": "在同一模型的多个实例中联合估计命中与排队，选择预计完成更快者。",
+          "tradeoff": "高复用热点可能拥塞；失效、版本变更和故障会降低收益。",
+          "when": "存在重复前缀或多轮会话并能观测实例状态。"
+        },
+        {
+          "name": "资源池配比与阶段协调",
+          "mechanism": "在模型或 prefill/decode 池之间分配固定资源并转发负载。",
+          "tradeoff": "固定配比不适应变化，频繁迁移带来搬运与可用性风险。",
+          "when": "多模型并存且可测池间排队与转移成本。"
+        }
+      ],
+      "evidence": [
+        {
+          "title": "vLLM Automatic Prefix Caching",
+          "date": "2026-11-24",
+          "type": "官方文档核对",
+          "finding": "相同前缀 KV 复用减少重复 prefill，为缓存感知路由提供可利用状态。",
+          "conditions": "文档说明服务内部缓存机制，跨实例路由需额外实现。",
+          "limitation": "机制文档本身不证明跨实例路由收益。",
+          "url": "https://docs.vllm.ai/en/latest/design/prefix_caching/"
+        },
+        {
+          "title": "DistServe",
+          "date": "2024-01-18",
+          "type": "经典论文",
+          "finding": "以不同 GPU 池执行 prefill 和 decode 并考虑资源、通信。",
+          "conditions": "在论文的模型、GPU 和 SLO 下评估。",
+          "limitation": "分离不自动解决多模型放置或租户公平。",
+          "url": "https://arxiv.org/abs/2401.09670"
+        },
+        {
+          "title": "2026 年 11 月增量",
+          "date": "2026-11-24",
+          "type": "月度索引",
+          "finding": "具体论文、产业进展和条件见本期动态。",
+          "conditions": "截至 11 月 24 日的定向检索，版本和原文见对应事件。",
+          "limitation": "该链接指向单一月报维护源；作者报告并非本站实测。",
+          "url": "november-2026.html#topic-scheduling-multi-model"
+        },
+        {
+          "title": "MuxServe：多模型时空复用",
+          "date": "2024-06-13",
+          "type": "经典论文 v2",
+          "finding": "调度模型时空资源；动态批量实验吞吐 6.2 请求/秒，FCFS 对照 3.8。",
+          "conditions": "§4 图 9(a)：4 张 GPU、LLaMA-30B/13B/7B、2:8:8 请求/秒。",
+          "limitation": "特定 A100 微基准，依赖复用和访问分布。",
+          "url": "https://arxiv.org/html/2404.02015v2"
+        },
+        {
+          "title": "vLLM EPD：编码器跨请求复用",
+          "date": "2026-11-11",
+          "type": "官方工程实践",
+          "finding": "128 请求/512 图片预热重路由实验，重复编码 512 次降至 0，TTFT P50 从 1.209 秒降至 0.819 秒。",
+          "conditions": "InternVL3_5-38B-HF、6×H20、2E+4PD，同节点 Mooncake TCP。",
+          "limitation": "利于复用的重路由测试，不是多模型放置收益；不能推断昇腾。",
+          "url": "https://vllm.ai/blog/2026-11-11-encoder-disaggregation-epd"
+        }
+      ],
+      "validation": [
+        {
+          "name": "缓存亲和与热点",
+          "compare": "固定实例数与请求轨迹，以轮询和最短队列为基线，对照缓存亲和与队列联合路由。",
+          "observe": "前缀复用率、各实例负载、命中、排队、TTFT P50/P95 和达标吞吐。",
+          "decision": "仅在热点不拖累 P95、质量正确且达标吞吐净改善时推广。"
+        },
+        {
+          "name": "弹性与冷启动",
+          "compare": "固定资源预算，对比静态副本与预测驱动弹性，回放短突发和持续高峰。",
+          "observe": "加载/预热、闲置显存、迁移、拒绝率、尾延迟及故障恢复。",
+          "decision": "收益必须覆盖重配置成本并满足各业务 SLO，短峰值抖动时应加稳定窗口。"
+        }
+      ],
+      "monthly_url": "november-2026.html#topic-scheduling-multi-model",
+      "open_questions": [
+        "多模型到达分布、前缀复用度、模型加载和冷启动成本尚待测量。",
+        "实例扩缩容与缓存亲和路由在设备、网络和软件栈下的净收益及故障行为尚未验证。"
+      ]
+    }
+  ]
+}

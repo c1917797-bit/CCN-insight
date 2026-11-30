@@ -62,13 +62,14 @@ def build(root):
     def monthly_links(page):
         """Project monthly source once into relevant long-term topics as links."""
         rows = [row for row in (monthly or {}).get('events', [])
-                if row['topic'].split('#', 1)[0] == page]
+                if page in {item.split('#', 1)[0] for item in
+                            [row['topic']] + [rel['url'] for rel in row.get('related_topics', [])]}]
         if not rows:
             return ''
         rows.sort(key=lambda row: row['date'], reverse=True)
         return ('<aside class="op-topic-monthly" aria-label="11月新增线索">'
                 '<div><span>本期关联</span><h3>11月新增线索</h3>'
-                '<p>事件、条件与来源保留在本期动态。</p></div><ul>'
+                '<p>事件、条件与来源保留在本期动态；本期资料核对至'+e(monthly['reviewed_at'])+'。</p></div><ul>'
                 + ''.join('<li><a href="operators.html#nov-event-'+e(row['id'],quote=True)+'">'
                           +e(row['title'])+'</a><small>'+e(row['date'])+'</small></li>'
                           for row in rows)
@@ -116,10 +117,10 @@ def build(root):
             meta='<div class="topic-report-meta"><div><strong>'+str(count)+'</strong><span>原文案例</span></div><div><strong>'+str(source_count)+'</strong><span>关联来源</span></div></div>'
             body=body.replace('<div class="op-meta-row">',meta+'<div class="op-meta-row">',1)
             body='<div class="structured-topic" data-operator-topic="true">'+body+'</div>'
-        return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(title)+' · 极智 AI Infra</title><link rel="stylesheet" href="operators-research.css?v='+asset_versions['css']+'">'+shared_styles+'<script src="operators-research.js?v='+asset_versions['js']+'" defer></script></head><body class="operator-research"><a class="op-skip" href="#main">跳到正文</a><header class="op-header"><a class="op-brand" href="/ai-infra/"><b>极智</b><span>AI Infra <small>算子定制加速</small></span></a><nav aria-label="算子洞察导航">'+''.join('<a '+('aria-current="page" ' if key==nav_active else '')+'href="'+url+'">'+name+'</a>' for key,url,name in nav)+'</nav><button class="op-motion-toggle" data-motion-toggle aria-pressed="false">暂停动效</button><span class="op-reading-progress" aria-hidden="true"></span></header><aside class="op-outline"><a class="op-return" href="operators.html#view-topics">← 算子技术地图</a><p>本页目录</p><nav aria-label="本页目录">'+''.join('<a '+('class="op-outline-sub" ' if key in nested else '')+'href="#'+key+'">'+name+'</a>' for key,name in outline)+'</nav></aside><main id="main">'+body+'</main>'+quick+'<footer>极智 · AI Infra · 资料核对 2026-10-23 · 公开结果与编辑分析分别标示；未进行设备复现。</footer></body></html>'
+        return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(title)+' · 极智 AI Infra</title><link rel="stylesheet" href="operators-research.css?v='+asset_versions['css']+'">'+shared_styles+'<script src="operators-research.js?v='+asset_versions['js']+'" defer></script></head><body class="operator-research"><a class="op-skip" href="#main">跳到正文</a><header class="op-header"><a class="op-brand" href="/ai-infra/"><b>极智</b><span>AI Infra <small>算子定制加速</small></span></a><nav aria-label="算子洞察导航">'+''.join('<a '+('aria-current="page" ' if key==nav_active else '')+'href="'+url+'">'+name+'</a>' for key,url,name in nav)+'</nav><button class="op-motion-toggle" data-motion-toggle aria-pressed="false">暂停动效</button><span class="op-reading-progress" aria-hidden="true"></span></header><aside class="op-outline"><a class="op-return" href="operators.html#view-topics">← 算子技术地图</a><p>本页目录</p><nav aria-label="本页目录">'+''.join('<a '+('class="op-outline-sub" ' if key in nested else '')+'href="#'+key+'">'+name+'</a>' for key,name in outline)+'</nav></aside><main id="main">'+body+'</main>'+quick+'<footer>极智 · AI Infra · 各项资料核对时间见对应记录 · 公开结果与编辑分析分别标示；未进行设备复现。</footer></body></html>'
 
     def hero(title, summary, judgment, eyebrow='算子定制加速 / 根技术研究', visual=False):
-        meta='<div class="op-meta-row"><span>2026-10-23 核对</span><span>原理 · 技术进展 · 研究判断</span></div>'
+        meta='<div class="op-meta-row"><span>基础研究核对：2026-10-23</span><span>新增资料日期见具体记录</span></div>'
         return '<div class="op-hero compression-topic-hero'+(' op-hero--overview' if visual else '')+'"><div class="op-hero-copy"><p class="op-eyebrow">'+e(eyebrow)+'</p><h1>'+e(title)+'</h1>'+p(summary,'op-lead direction-lead')+'</div>'+(hero_svg() if visual else '')+'<div class="op-judgment"><span>核心判断</span>'+p(judgment)+'</div>'+meta+'</div>'
 
     def route_index(branch, page):

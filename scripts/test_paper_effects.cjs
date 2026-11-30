@@ -115,12 +115,13 @@ function fixture({topic = 'parameters-precision', locale = 'zh', view = 'overvie
 const tableRows = host => walk(host).filter(node => node.dataset.paperExperiment);
 const controls = host => ({query: walk(host).find(node => node.tagName === 'INPUT'),
   model: walk(host).filter(node => node.tagName === 'SELECT')[0], format: walk(host).filter(node => node.tagName === 'SELECT')[1],
+  kind: walk(host).filter(node => node.tagName === 'SELECT')[2],
   clear: walk(host).find(node => node.tagName === 'BUTTON' && /清除筛选|Clear filters/.test(node.textContent))});
 const checks = [];
 function check(name, run) { checks.push({name, run}); }
 
 check('Every canonical experiment is projected to exactly its explicit topics across all 16 real dossiers', async () => {
-  assert.equal(experiments.length, 8, 'This release contains eight explicitly reviewed experiments');
+  assert.equal(experiments.length, 13, 'This release contains thirteen explicitly reviewed experiments');
   assert.equal(topics.length, 16); assert.equal(new Set(ids(experiments)).size, experiments.length);
   const observed = new Map(experiments.map(row => [row.experiment_id, []]));
   for (const topic of topics) {
@@ -144,6 +145,35 @@ check('A paper retains distinct quality and system experiments without duplicati
   const f = fixture(); const snapshot = await f.box.loadPaperExperiments(f.current);
   assert.deepEqual(ids(snapshot.rows.filter(row => row.method === 'AlignQuant')), ids(align));
   assert.throws(() => f.box.validatePaperExperiments([experiments[0], experiments[0]], f.current), /duplicate experiment/);
+});
+
+check('KV compare filters preserve the matched FP8 and NVFP4 service records', () => {
+  const f = fixture({topic: 'kv_cache-precision'});
+  const all = expected(f.current.topic);
+  f.render(all);
+  const {model, kind, clear} = controls(f.host);
+  model.value = 'Qwen3-4B-Thinking-2507'; model.emit('change');
+  kind.value = 'system'; kind.emit('change');
+  assert.deepEqual(tableRows(f.host).map(node => node.dataset.paperExperiment).sort(),
+    ids(all.filter(row => row.model === model.value && row.experiment_kind === 'system')));
+  assert.equal(tableRows(f.host).length, 2);
+  assert(tableRows(f.host).every(row => row.textContent.includes('7.74')));
+  for (const row of tableRows(f.host)) {
+    const format = row.dataset.paperExperiment.includes('_nvfp4_') ? 'NVFP4 E2M1' : 'FP8 E4M3';
+    const formatCell = row.children[2].textContent;
+    assert(formatCell.includes('W · 未单列'));
+    assert(formatCell.includes('A · 未单列'));
+    assert(formatCell.includes('K · ' + format));
+    assert(formatCell.includes('V · ' + format));
+  }
+  assert(f.box.paperEffectFormatSummary('MXFP4 E2M1; BF16 sink tokens').startsWith('MXFP4 E2M1'));
+  assert(f.box.paperEffectFormatSummary('NVFP4 E2M1; BF16 sink tokens').startsWith('NVFP4 E2M1'));
+  kind.value = 'quality'; kind.emit('change');
+  assert.equal(tableRows(f.host).length, 1);
+  assert(tableRows(f.host)[0].textContent.includes('MRCR'));
+  clear.click();
+  assert.equal(kind.value, '');
+  assert.equal(tableRows(f.host).length, all.length);
 });
 
 check('Indexed source reads retrieve 103 experiment rows with exact, revision-bound pagination', async () => {

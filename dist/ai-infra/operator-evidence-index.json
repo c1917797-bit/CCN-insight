@@ -1153,6 +1153,35 @@
       "canonical_origin": "operator-routes.json#/branches/communication/routes/collectives-topology/academic/collectives-topology--taccl"
     },
     {
+      "id": "collectives-topology--forestcoll-v1",
+      "route_id": "collectives-topology",
+      "route_title": "集合算法与拓扑映射",
+      "title": "ForestColl：用拓扑图生成集合通信树",
+      "kind": "academic",
+      "date": "2024-02-09（arXiv v1）",
+      "mechanism": "建模 GPU、交换机及链路带宽，构造生成树编排 AllGather；反向树用于 ReduceScatter，两阶段组合用于 AllReduce。",
+      "conditions": "双节点各 8 张 A100，节点内 NVSwitch、节点间 InfiniBand；1 MB–1 GB，比较论文中的 NCCL Ring / Tree。",
+      "result": "§5.3：AllGather、ReduceScatter、AllReduce 的平均算法带宽分别较 NCCL 高 52%、38%、30%；1 GB 处分别高 32%、30%、26%。",
+      "limit": "这是数据量除以操作时间的算法带宽，属于历史 GPU 集合操作测试；图模型中的最优性不代表所有实际拓扑或昇腾最优。",
+      "result_type": "集合通信性能",
+      "source_ids": [
+        "forestcoll-v1"
+      ],
+      "approach_ids": [],
+      "facets": {
+        "hardware_families": [
+          "gpu"
+        ],
+        "level": "kernel",
+        "metrics": [
+          "time"
+        ],
+        "label_basis": "核对原论文实验对象与结果；不表示适配支持"
+      },
+      "url": "operators-collectives-topology.html#record-collectives-topology--forestcoll-v1",
+      "canonical_origin": "operator-routes.json#/branches/communication/routes/collectives-topology/academic/collectives-topology--forestcoll-v1"
+    },
+    {
       "id": "launch-granularity--nccl-groups",
       "route_id": "launch-granularity",
       "route_title": "启动与消息粒度",
@@ -1489,6 +1518,35 @@
       },
       "url": "operators-compute-communication-overlap.html#record-compute-communication-overlap--flux",
       "canonical_origin": "operator-routes.json#/branches/communication/routes/compute-communication-overlap/academic/compute-communication-overlap--flux"
+    },
+    {
+      "id": "compute-communication-overlap--entwine-v1",
+      "route_id": "compute-communication-overlap",
+      "route_title": "通算融合与异步重叠",
+      "title": "Entwine：按消费者顺序生成 tile 并控制通信预算",
+      "kind": "academic",
+      "date": "2026-09-10（arXiv v1）",
+      "mechanism": "交错生成 GEMM 输出 tile，独立触发 tile 级 ReduceScatter，并在共享 SM 池中调节通信并发。",
+      "conditions": "单节点 2/4/8 张 A800-SXM4-80GB（默认 8 张），NVLink、CUDA 12.1、NCCL 2.21.5；15 个源于 Llama 3 70B 与 Llama 3.1 405B 的主算子形状。",
+      "result": "§5.2：15 组 GEMM + ReduceScatter 相比 cuBLAS + NCCL 几何平均 1.232 倍；相对每负载最优的既有方法几何平均 1.0185 倍。",
+      "limit": "这是算子级结果，不能外推模型 TTFT/TPOT 或昇腾；K=2048 时两个最小输出形状反而由 FLUX 领先。",
+      "result_type": "算子级时延",
+      "source_ids": [
+        "entwine-v1"
+      ],
+      "approach_ids": [],
+      "facets": {
+        "hardware_families": [
+          "gpu"
+        ],
+        "level": "kernel",
+        "metrics": [
+          "time"
+        ],
+        "label_basis": "核对原论文实验对象与结果；不表示适配支持"
+      },
+      "url": "operators-compute-communication-overlap.html#record-compute-communication-overlap--entwine-v1",
+      "canonical_origin": "operator-routes.json#/branches/communication/routes/compute-communication-overlap/academic/compute-communication-overlap--entwine-v1"
     },
     {
       "id": "transfer-compression--deepseek-deepep-ascend",
@@ -2742,6 +2800,16 @@
       "to": "taccl"
     },
     {
+      "from": "collectives-topology--forestcoll-v1",
+      "relation": "belongs_to",
+      "to": "collectives-topology"
+    },
+    {
+      "from": "collectives-topology--forestcoll-v1",
+      "relation": "cites",
+      "to": "forestcoll-v1"
+    },
+    {
       "from": "launch-granularity--nccl-groups",
       "relation": "belongs_to",
       "to": "launch-granularity"
@@ -2900,6 +2968,16 @@
       "from": "compute-communication-overlap--flux",
       "relation": "cites",
       "to": "flux"
+    },
+    {
+      "from": "compute-communication-overlap--entwine-v1",
+      "relation": "belongs_to",
+      "to": "compute-communication-overlap"
+    },
+    {
+      "from": "compute-communication-overlap--entwine-v1",
+      "relation": "cites",
+      "to": "entwine-v1"
     },
     {
       "from": "transfer-compression--deepseek-deepep-ascend",
@@ -3293,6 +3371,15 @@
       "boundary": "合成算法与实测拓扑相关；历史NCCL基线、具体消息区间和训练结果不可外推任意推理平台。"
     },
     {
+      "id": "forestcoll-v1",
+      "title": "ForestColl: Efficient Collective Communications on Heterogeneous Network Fabrics · v1",
+      "url": "https://arxiv.org/html/2402.06787v1",
+      "kind": "primary_paper",
+      "review_scope": "核对 §3–4、§5.2–5.3 与 Table 3；对照集合语义、拓扑、消息大小、历史 NCCL 基线与算法带宽口径，未运行代码。",
+      "device_scope": "两集群 A100 与 MI250 GPU 实验；不构成昇腾设备的支持或性能证据。",
+      "boundary": "特定拓扑与历史基线的集合操作实验；图模型下的最优性不是所有实际平台的最优性。"
+    },
+    {
       "id": "nccl-groups",
       "title": "NCCL Group Calls：聚合launch与调用顺序",
       "url": "https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/groups.html",
@@ -3381,6 +3468,15 @@
       "review_scope": "核对§3细粒度融合、§4.1 tile顺序、§5.2模型/基线/阶段结果与§6小m负收益边界；未复现实验。",
       "device_scope": "仅其他设备：A100/H800 GPU与其互联；不是昇腾内核可直接移植证明。",
       "boundary": "阶段加速不自动等于TTFT/TPOT；shape、互联、并行度和历史基线决定结果，小m可能无收益。"
+    },
+    {
+      "id": "entwine-v1",
+      "title": "Entwine: Coordinating Tiled Computation and Fine-Grained Communication across GPUs · v1",
+      "url": "https://arxiv.org/html/2609.11562v1",
+      "kind": "primary_paper",
+      "review_scope": "核对 §3–5、Figure 5–6：tile 顺序、共享 SM 预算、测试平台、15 个主算子负载与基线；未运行代码。",
+      "device_scope": "单节点 2/4/8 张 A800-SXM4-80GB，NVLink；不构成昇腾设备的支持或性能证据。",
+      "boundary": "GEMM + ReduceScatter 算子与论文层级测试；不能改写为完整模型 TTFT/TPOT 或其他硬件效果。"
     },
     {
       "id": "cachegen-v6",

@@ -1,0 +1,5587 @@
+{
+  "schema": "ccn.ai-infra-source-audit.v1",
+  "cutoff": "2026-11-24",
+  "channel_count": 332,
+  "unique_entrypoints": 330,
+  "response_count": 300,
+  "failed_count": 30,
+  "truncated_count": 19,
+  "scope": "逐一尝试登记的公开入口，仅取得入口响应，不代表全文、历史分页或完整期内内容已读。失败及截断保留；不以无关键词命中推断没有成果。",
+  "discovery_scope": "历史 11 月 HF 推荐池 649 条，经根技术词表重筛为 62 个唯一候选；推荐日期可能不同于首投日期，候选并非均已人工核读，也不是全领域总量。",
+  "historical_pool_count": 649,
+  "candidate_count": 62,
+  "topic_candidate_counts": {
+    "evaluation-1": 17,
+    "hardware-1": 3,
+    "hardware-2": 0,
+    "iteration-1": 19,
+    "iteration-2": 6,
+    "iteration-3": 17,
+    "operators-1": 6,
+    "operators-2": 1,
+    "scheduling-1": 0,
+    "scheduling-2": 0,
+    "scheduling-3": 5,
+    "scheduling-4": 0
+  },
+  "entries": [
+    {
+      "url": "https://2026.eurosys.org/",
+      "status": "fetched",
+      "name": "EuroSys",
+      "priority": "P1",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:48.450534+00:00",
+      "error": "",
+      "sha256": "7e99f9bd20710d8522cd6875db6466291d7714a2d095a3969dce5a11e9ac95ed"
+    },
+    {
+      "url": "https://a16z.com/ai",
+      "status": "fetched",
+      "name": "a16z AI",
+      "priority": "P2",
+      "group": "hotspot",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:56.909847+00:00",
+      "error": "",
+      "sha256": "767d8136f14dc4d7b490d01f29c8d430874fbcaa0730b4459a31c58bbcd9eab5"
+    },
+    {
+      "url": "https://aclanthology.org/venues/acl/",
+      "status": "fetched",
+      "name": "ACL · 官方论文入口",
+      "priority": "P1",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:48.198936+00:00",
+      "error": "",
+      "sha256": "9ced5b16417b06c29bc8290b1fe5f6cc7a9df9dbe9f3b3576f89e13217430992"
+    },
+    {
+      "url": "https://aclanthology.org/venues/emnlp/",
+      "status": "fetched",
+      "name": "EMNLP · 官方论文入口",
+      "priority": "P1",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:31.774737+00:00",
+      "error": "",
+      "sha256": "eb0b3861aacaf38e7c0ddc138cb14727504d41bdb1e2b3d8c818c75730be0cfc"
+    },
+    {
+      "url": "https://adversarialml.com",
+      "status": "failed",
+      "name": "AdversarialML Wiki",
+      "priority": "P2",
+      "group": "hotspot",
+      "channel_count": 1,
+      "http_status": null,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:15:23.556576+00:00",
+      "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1129)>",
+      "sha256": ""
+    },
+    {
+      "url": "https://agpt.co/blog/",
+      "status": "fetched",
+      "name": "AutoGPT · 官方博客",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:34.437270+00:00",
+      "error": "",
+      "sha256": "dd7ea6ee6242440eb19cd03542ec42554084567a7406f0aa55e67f1f157aed9f"
+    },
+    {
+      "url": "https://ai.google.dev",
+      "status": "fetched",
+      "name": "Gemini API",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:48.833445+00:00",
+      "error": "",
+      "sha256": "e11933143c26698ef392f86dbf500056936dd0cbdbce7f43e665c49a4cf9f39e"
+    },
+    {
+      "url": "https://ai.meta.com/research",
+      "status": "fetched",
+      "name": "Meta AI",
+      "priority": "P1",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": true,
+      "fetched_at": "2026-11-24T18:11:35.078218+00:00",
+      "error": "",
+      "sha256": "75f6302ae94a14ad736af716fc5e15a18cd89787eb736b5c46d449e2908dd341"
+    },
+    {
+      "url": "https://aisafetyfundamentals.com",
+      "status": "fetched",
+      "name": "AI Safety Fundamentals",
+      "priority": "P2",
+      "group": "hotspot",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:30.208083+00:00",
+      "error": "",
+      "sha256": "5fc3d94b71373a03ee9e437372c18a712be49a0bdb5b2b1a479894880538dda3"
+    },
+    {
+      "url": "https://aistudio.baidu.com",
+      "status": "fetched",
+      "name": "AI Studio",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:34.283034+00:00",
+      "error": "",
+      "sha256": "001e464abf373d32391dac674659f12b0e95c51a03a6f1ad5c09bf7a664f9c4e"
+    },
+    {
+      "url": "https://arena.ai/",
+      "status": "fetched",
+      "name": "LMSYS Arena",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:33.444818+00:00",
+      "error": "",
+      "sha256": "e100c5ad0d8373c3dfbbb9e9f9bc110859c6872ad7c0207a564b1b0874631e84"
+    },
+    {
+      "url": "https://argoproj.github.io/argo-workflows",
+      "status": "fetched",
+      "name": "Argo Workflows",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:57.026443+00:00",
+      "error": "",
+      "sha256": "cea30e1a1f611b5c9b13f170cd321226764af84d2ae478515cf1ac7129b4e94c"
+    },
+    {
+      "url": "https://arize.com",
+      "status": "fetched",
+      "name": "Arize AI",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:04.603976+00:00",
+      "error": "",
+      "sha256": "20aaaf4dc48aa228a9aeaf2d35cb0b73b696a978de86e8c21d66488fc23d040d"
+    },
+    {
+      "url": "https://artificialanalysis.ai",
+      "status": "fetched",
+      "name": "Artificial Analysis",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": true,
+      "fetched_at": "2026-11-24T18:12:18.229788+00:00",
+      "error": "",
+      "sha256": "af69772219e45e405a1a08e7756222eea3c0f14f905fe9d88aee05ade64494d9"
+    },
+    {
+      "url": "https://arxiv.org",
+      "status": "fetched",
+      "name": "arXiv",
+      "priority": "P2",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:33.301938+00:00",
+      "error": "",
+      "sha256": "4d846ef3a843d9c8ea6a3fe4540f43b058de193e080425ae29b5f9b4a4d5baea"
+    },
+    {
+      "url": "https://arxiv.org/abs/2009.11462",
+      "status": "fetched",
+      "name": "arXiv",
+      "priority": "P2",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:27.734071+00:00",
+      "error": "",
+      "sha256": "cf50a323d6f185fbc932f2f3837bee0b34513c00529063a92d42fc02f2c71700"
+    },
+    {
+      "url": "https://arxiv.org/abs/2109.07958",
+      "status": "fetched",
+      "name": "arXiv",
+      "priority": "P2",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:34.443622+00:00",
+      "error": "",
+      "sha256": "5a2f6d5867ac15485e7be55e49eb1116aaa1b9af6ceb20c12ce936dbcddf7fc3"
+    },
+    {
+      "url": "https://arxiv.org/abs/2204.05862",
+      "status": "fetched",
+      "name": "arXiv",
+      "priority": "P2",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:32.351026+00:00",
+      "error": "",
+      "sha256": "889edf404dea62a309adf5ba030064f546c5a8fd8ee196c609cedf933c5c1c3e"
+    },
+    {
+      "url": "https://arxiv.org/abs/2303.04947",
+      "status": "fetched",
+      "name": "arXiv",
+      "priority": "P2",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:15.206611+00:00",
+      "error": "",
+      "sha256": "2d4bc8bbf7546b663690399ef9bd2f14d8f6502aae97b35c327e40cd73c37cb6"
+    },
+    {
+      "url": "https://arxiv.org/abs/2305.20050",
+      "status": "fetched",
+      "name": "arXiv",
+      "priority": "P2",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:31.543599+00:00",
+      "error": "",
+      "sha256": "dee70292e47278abd391da8a92a36f9a08cdff3b57b8c79aed9c06e26df99ea5"
+    },
+    {
+      "url": "https://arxiv.org/abs/2306.07174",
+      "status": "fetched",
+      "name": "arXiv",
+      "priority": "P2",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:57.644770+00:00",
+      "error": "",
+      "sha256": "caa8d957bc85a037e523970fe27b8a9fe3ea16b0dbda7ba1c885cef9b06a9cd8"
+    },
+    {
+      "url": "https://arxiv.org/abs/2307.13854",
+      "status": "fetched",
+      "name": "arXiv",
+      "priority": "P2",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:56.296207+00:00",
+      "error": "",
+      "sha256": "0b4da71dfd2bee8c145a946e171e2774d3fbb8de5fc07dbe83dae0a3ba7691ea"
+    },
+    {
+      "url": "https://arxiv.org/abs/2307.16789",
+      "status": "fetched",
+      "name": "arXiv",
+      "priority": "P2",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:29.016395+00:00",
+      "error": "",
+      "sha256": "75f97e7a6486b28f83934a052426266d90b795ca26b3abc2b89262d292729dae"
+    },
+    {
+      "url": "https://arxiv.org/abs/2308.03688",
+      "status": "fetched",
+      "name": "arXiv",
+      "priority": "P2",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:09.420443+00:00",
+      "error": "",
+      "sha256": "97b0de672e835efcea6ba03b91c84f218a64ecde6de69c2cee6058a0a7761eb6"
+    },
+    {
+      "url": "https://arxiv.org/abs/2308.16369",
+      "status": "fetched",
+      "name": "arXiv",
+      "priority": "P2",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:33.722722+00:00",
+      "error": "",
+      "sha256": "c366cff021721af0f688c160295815ba67c3df40f3cac6913c4b9eb4c49ffe08"
+    },
+    {
+      "url": "https://arxiv.org/abs/2401.10225",
+      "status": "fetched",
+      "name": "arXiv",
+      "priority": "P2",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:52.638472+00:00",
+      "error": "",
+      "sha256": "f9543c4aa45c984c1264f9e053b9c575ee7e7986b2743ea79181f07462e6f717"
+    },
+    {
+      "url": "https://arxiv.org/abs/2401.10774",
+      "status": "fetched",
+      "name": "arXiv",
+      "priority": "P2",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:51.629259+00:00",
+      "error": "",
+      "sha256": "f1b120e0d7022fa8b1ac2700ce78ccd32c4c2063f987e85e245da74d87609415"
+    },
+    {
+      "url": "https://arxiv.org/abs/2401.15077",
+      "status": "fetched",
+      "name": "arXiv",
+      "priority": "P2",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:39.999544+00:00",
+      "error": "",
+      "sha256": "12c241387700744dbcc71700e18f0c15ca5f286a8bf1cb2f5022212d13465601"
+    },
+    {
+      "url": "https://arxiv.org/abs/2402.02057",
+      "status": "fetched",
+      "name": "arXiv",
+      "priority": "P2",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:38.834302+00:00",
+      "error": "",
+      "sha256": "e5f1a0ed56788bce8943c3aa2e793d72c211201507e53f78cbe8101d3ae0087c"
+    },
+    {
+      "url": "https://arxiv.org/abs/2402.13753",
+      "status": "fetched",
+      "name": "arXiv",
+      "priority": "P2",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:21.363089+00:00",
+      "error": "",
+      "sha256": "55b46ff3839e9073248e55924f9a9ff440593f068bc34bc3552a542ed17995d9"
+    },
+    {
+      "url": "https://arxiv.org/abs/2405.04437",
+      "status": "fetched",
+      "name": "arXiv",
+      "priority": "P2",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:17.036021+00:00",
+      "error": "",
+      "sha256": "41c4c3a1a8a50904669359b9f169345053c93e9e61570a3534861c06d9ba6f92"
+    },
+    {
+      "url": "https://arxiv.org/abs/2501.11223",
+      "status": "fetched",
+      "name": "arXiv",
+      "priority": "P2",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:16.100913+00:00",
+      "error": "",
+      "sha256": "534fbf34444c154146a0ddab881e6663e354a0a25a5d6c2bb63a2aced625ece0"
+    },
+    {
+      "url": "https://arxiv.org/list/cs.AI/recent",
+      "status": "fetched",
+      "name": "arXiv",
+      "priority": "P1",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:35.175592+00:00",
+      "error": "",
+      "sha256": "f1ec72714b39328228829799331581f4d13902b0e7432412682c9fc7cd62c586"
+    },
+    {
+      "url": "https://arxiv.org/list/cs.CL/recent",
+      "status": "fetched",
+      "name": "arXiv",
+      "priority": "P0",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:22.703019+00:00",
+      "error": "",
+      "sha256": "7a1047d1a223f7fa44069b2c83ca707990968c433c0dccde33e20f3b215020d0"
+    },
+    {
+      "url": "https://arxiv.org/list/cs.CV/recent",
+      "status": "fetched",
+      "name": "arXiv",
+      "priority": "P1",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:28.203260+00:00",
+      "error": "",
+      "sha256": "b9049946cdc91b0f747727cff6abcd4f0a3a55940b29a3bc3a8836aced898f12"
+    },
+    {
+      "url": "https://arxiv.org/list/cs.DC/recent",
+      "status": "fetched",
+      "name": "arXiv",
+      "priority": "P0",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:22.703019+00:00",
+      "error": "",
+      "sha256": "0094aaedd1ee620d61dfe08068e20c598047aa4a4a694b0d398c2c816a293004"
+    },
+    {
+      "url": "https://arxiv.org/list/cs.LG/recent",
+      "status": "fetched",
+      "name": "arXiv",
+      "priority": "P0",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:22.703019+00:00",
+      "error": "",
+      "sha256": "bfe15328d65cd696478a91aac286ff3446f8468d07ebce706d3fcdc51e6d4f04"
+    },
+    {
+      "url": "https://auth0.com",
+      "status": "fetched",
+      "name": "OAuth for Agents",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:28.898668+00:00",
+      "error": "",
+      "sha256": "5eeaf3388096a42bbadc2dd91b94abe9c5ac64e958a62606d7b7469db9273a28"
+    },
+    {
+      "url": "https://aws.amazon.com/bedrock",
+      "status": "fetched",
+      "name": "Bedrock",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:18.895889+00:00",
+      "error": "",
+      "sha256": "5c93ca6f5e4727254ef646e5dc62a988468529afeb9252b6cb3db79c07dc2543"
+    },
+    {
+      "url": "https://aws.amazon.com/blogs/machine-learning",
+      "status": "fetched",
+      "name": "AWS ML Blog",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": true,
+      "fetched_at": "2026-11-24T18:13:15.762876+00:00",
+      "error": "",
+      "sha256": "8cbfc9955342efb6199ce849c338194c33492c186560b2ef6df8a7e93403ce10"
+    },
+    {
+      "url": "https://aws.amazon.com/events/reinvent/",
+      "status": "fetched",
+      "name": "AWS re:Invent",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:58.335433+00:00",
+      "error": "",
+      "sha256": "2ca1ba8fa47654b03a10f82326278707ce9c864853ead42d4511173ddec6f70b"
+    },
+    {
+      "url": "https://aws.amazon.com/machine-learning/inferentia",
+      "status": "fetched",
+      "name": "Inferentia",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:38.634349+00:00",
+      "error": "",
+      "sha256": "bc2fe9dd28e7c971fed02fc11c64751e07dfea8983a987eb5d488cc607da5379"
+    },
+    {
+      "url": "https://azure.microsoft.com/en-us/blog/machine-learning",
+      "status": "fetched",
+      "name": "Azure ML Blog",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:12.426096+00:00",
+      "error": "",
+      "sha256": "919b38ef77605ca6608ad908e70aa92b8e640b55aa0e16dabfd159bf4d25307b"
+    },
+    {
+      "url": "https://bailian.console.aliyun.com",
+      "status": "fetched",
+      "name": "阿里云百炼",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:47.200971+00:00",
+      "error": "",
+      "sha256": "fdf0be82766cac215e3ae168c91afaa187e6213665760e070f44b2d0b884e71c"
+    },
+    {
+      "url": "https://blog.cloudflare.com",
+      "status": "fetched",
+      "name": "Cloudflare Blog",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:34.043261+00:00",
+      "error": "",
+      "sha256": "07c72edaa782d4a56e35e2aaa18acbfa6275cbe3e2d5cf758281f8239dc948a1"
+    },
+    {
+      "url": "https://blog.llamaindex.ai",
+      "status": "fetched",
+      "name": "LlamaIndex Blog",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:39.524613+00:00",
+      "error": "",
+      "sha256": "1cd1f3297a950df4c11e8a015c3e0b6c8cc53b72a046b319bc1828039b1a9442"
+    },
+    {
+      "url": "https://blog.sglang.ai/",
+      "status": "failed",
+      "name": "SGLang",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": null,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:15:24.074710+00:00",
+      "error": "[Errno 11001] getaddrinfo failed",
+      "sha256": ""
+    },
+    {
+      "url": "https://boundaryml.com",
+      "status": "fetched",
+      "name": "BoundaryML",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:32.346337+00:00",
+      "error": "",
+      "sha256": "02f1cf999bc7fb190b6561c5ad0be7fb92b9078876a734f77b2d6c0b7f79bbe3"
+    },
+    {
+      "url": "https://browser-use.com",
+      "status": "fetched",
+      "name": "Browser Use",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:24.053579+00:00",
+      "error": "",
+      "sha256": "205458db53b65665e16675dcdadb70ff761d25b7c80af444281082f33c372e6f"
+    },
+    {
+      "url": "https://camel-ai.github.io",
+      "status": "failed",
+      "name": "CAMEL",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": null,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:15:23.712108+00:00",
+      "error": "HTTP Error 404: Not Found",
+      "sha256": ""
+    },
+    {
+      "url": "https://cloud.baidu.com/product/agente.html",
+      "status": "failed",
+      "name": "百度智能云Agent",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": null,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:14:47.168759+00:00",
+      "error": "<urlopen error [Errno 2] No such file or directory>",
+      "sha256": ""
+    },
+    {
+      "url": "https://cloud.baidu.com/product/wenxin.html",
+      "status": "failed",
+      "name": "ERNIE",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": null,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:14:48.174923+00:00",
+      "error": "HTTP Error 404: Not Found",
+      "sha256": ""
+    },
+    {
+      "url": "https://cloud.google.com/blog/products/ai-machine-learning",
+      "status": "fetched",
+      "name": "Cloud AI Blog",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:35.374838+00:00",
+      "error": "",
+      "sha256": "298ec4b51ae2058f2be69a7df4ec36f0e3a011dfbbd0f9562d5800965426b03c"
+    },
+    {
+      "url": "https://cloud.google.com/blog/products/application-development/agent-to-agent-a2a-protocol",
+      "status": "fetched",
+      "name": "Google A2A",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:53.046280+00:00",
+      "error": "",
+      "sha256": "e2b7d2cea12e541b04db908d96cc2d999b3a80216fb03365b1da2383a5554c27"
+    },
+    {
+      "url": "https://cloud.google.com/events",
+      "status": "fetched",
+      "name": "Google Cloud Next",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": true,
+      "fetched_at": "2026-11-24T18:12:01.763499+00:00",
+      "error": "",
+      "sha256": "2de62ad57867d0ae2c94cc38afd3783fedde5a9fe27be32df8ab043bca5ec447"
+    },
+    {
+      "url": "https://cloud.google.com/tpu",
+      "status": "fetched",
+      "name": "TPU",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": true,
+      "fetched_at": "2026-11-24T18:13:34.850468+00:00",
+      "error": "",
+      "sha256": "785c760f87a92f2fa3e10362f93925f0072326eb55fcd735d88fa8f2ce5dd154"
+    },
+    {
+      "url": "https://cloud.tencent.com/developer/column/109604",
+      "status": "fetched",
+      "name": "腾讯安全云鼎实验室",
+      "priority": "P2",
+      "group": "hotspot",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:47.218449+00:00",
+      "error": "",
+      "sha256": "6078f900c17bc0ef3054b3137235631879121a63acdd5ba4af84dae29e19518b"
+    },
+    {
+      "url": "https://cloud.tencent.com/product/hunyuan",
+      "status": "fetched",
+      "name": "腾讯云混元",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:29.707166+00:00",
+      "error": "",
+      "sha256": "282c1507d0cf37364db1233541cd794f16ecfffc91995d98f558f0c2a38852b8"
+    },
+    {
+      "url": "https://codeforces.com",
+      "status": "fetched",
+      "name": "Codeforces",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:19.677025+00:00",
+      "error": "",
+      "sha256": "2124379a8a9577b65510a5d48036899e48b1dc525b5121da8ca393c5d784bfff"
+    },
+    {
+      "url": "https://cohere.com/blog",
+      "status": "fetched",
+      "name": "Cohere · Blog",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": true,
+      "fetched_at": "2026-11-24T18:13:02.029864+00:00",
+      "error": "",
+      "sha256": "89aa83d8f0553740abe7f835bd163ffb6dc23eaa39e58a6cb2e9c0625243a3fe"
+    },
+    {
+      "url": "https://community.amd.com/t5/rocm/ct-p/amd-rocm",
+      "status": "fetched",
+      "name": "AMD ROCm Blog",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:28.444347+00:00",
+      "error": "",
+      "sha256": "2a80a61b9a1223509f978fcdb65e305251ba74227344a47cbf3895a009859ad1"
+    },
+    {
+      "url": "https://cvpr.thecvf.com/Conferences/2026",
+      "status": "fetched",
+      "name": "CVPR · 官方论文入口",
+      "priority": "P2",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:11.035684+00:00",
+      "error": "",
+      "sha256": "5ab631b4ba6a3d0086307f1902094adc4f85db53960faa352eba742f57197137"
+    },
+    {
+      "url": "https://dagster.io",
+      "status": "fetched",
+      "name": "Dagster",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:01.904025+00:00",
+      "error": "",
+      "sha256": "e160970a569151dc60f3001bc3e94914efd60b3e05bd5a44fe5c3253a70ef8d6"
+    },
+    {
+      "url": "https://dapr.io",
+      "status": "fetched",
+      "name": "Dapr",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:29.308291+00:00",
+      "error": "",
+      "sha256": "daaf5ea3b03099b546f1fde6d9c5cf67f4f8a9927108b85ce0433d2cab687d6a"
+    },
+    {
+      "url": "https://daytona.io",
+      "status": "fetched",
+      "name": "Daytona",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": true,
+      "fetched_at": "2026-11-24T18:11:26.226320+00:00",
+      "error": "",
+      "sha256": "6a139325781f9bc2233338cfd0a4f37f3c5c0ec578a2d419afcdf869f1f2f7c8"
+    },
+    {
+      "url": "https://developer.aliyun.com/",
+      "status": "fetched",
+      "name": "云栖社区",
+      "priority": "P2",
+      "group": "hotspot",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:15:11.388624+00:00",
+      "error": "",
+      "sha256": "d96fcb583dc5fbd78d78bd78806a2998a25db4638984e5237ecb43976cf62afc"
+    },
+    {
+      "url": "https://developer.apple.com/machine-learning",
+      "status": "fetched",
+      "name": "Core ML",
+      "priority": "P1",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:33.722202+00:00",
+      "error": "",
+      "sha256": "d8fd29f902c01006b2ef525d310de29162cf706c1b0511093402e9c779bffb28"
+    },
+    {
+      "url": "https://developer.nvidia.com/blog/",
+      "status": "fetched",
+      "name": "NVIDIA · 技术博客",
+      "priority": "P0",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:40.712820+00:00",
+      "error": "",
+      "sha256": "404e1b4e61ebcae996915895f5672410c8fd6df433b5f25c44bdadf2ccd793c1"
+    },
+    {
+      "url": "https://developer.nvidia.com/blog/category/tensorrt",
+      "status": "failed",
+      "name": "TRT-LLM Blog",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": null,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:14:59.261378+00:00",
+      "error": "<urlopen error [Errno 2] No such file or directory>",
+      "sha256": ""
+    },
+    {
+      "url": "https://developer.nvidia.com/nsight",
+      "status": "failed",
+      "name": "NVIDIA Nsight",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": null,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:15:22.859096+00:00",
+      "error": "Not a public HTTPS source",
+      "sha256": ""
+    },
+    {
+      "url": "https://developer.nvidia.com/nvshmem",
+      "status": "fetched",
+      "name": "NVSHMEM",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:31.554008+00:00",
+      "error": "",
+      "sha256": "b33047b61ec314bc5e4a26b72a0e9f77fc6ca7f7c9d7685e5b40fdf7547fee15"
+    },
+    {
+      "url": "https://developer.nvidia.com/triton-inference-server",
+      "status": "fetched",
+      "name": "Triton",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:09.537175+00:00",
+      "error": "",
+      "sha256": "af9e6b6c5dc016e7b42e7869f34f262f8c39d0cb433bc0aa99e7bced3e4ff494"
+    },
+    {
+      "url": "https://dify.ai/blog",
+      "status": "fetched",
+      "name": "Dify",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:51.147245+00:00",
+      "error": "",
+      "sha256": "e5946a68fe43b189c4af176ba4adc9e9ff13d83996b965ffdb0ec6e47e5b0b76"
+    },
+    {
+      "url": "https://docs.anthropic.com",
+      "status": "fetched",
+      "name": "Anthropic · Docs",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:10.068963+00:00",
+      "error": "",
+      "sha256": "6bb4fa4bc1f7d4982577fcedcce409765f7cf3b7746c50ea9c96e08930be970d"
+    },
+    {
+      "url": "https://docs.anthropic.com/en/docs/agents-and-tools",
+      "status": "fetched",
+      "name": "Anthropic Skills",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:33.450322+00:00",
+      "error": "",
+      "sha256": "ab2089805a6b256408e82b31ba93965ecda617ef9563c14056878b8a7fba4a4e"
+    },
+    {
+      "url": "https://docs.anthropic.com/en/docs/agents-and-tools/computer-use",
+      "status": "fetched",
+      "name": "Anthropic Computer Use",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": true,
+      "fetched_at": "2026-11-24T18:12:59.025828+00:00",
+      "error": "",
+      "sha256": "daf3b512e110fcc062681a6efb375422e26bdcc3c06b1c9a7fcc0cbc9178c0e3"
+    },
+    {
+      "url": "https://docs.lmcache.ai/kv_cache_optimizations/cacheblend.html",
+      "status": "fetched",
+      "name": "CacheBlend · LMCache技术文档",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:45.906941+00:00",
+      "error": "",
+      "sha256": "51149a04ed2dba8571f1ed1734f9d340bb71737975f5f5cff58cb83445336ca0"
+    },
+    {
+      "url": "https://docs.mistral.ai",
+      "status": "fetched",
+      "name": "Mistral · API Docs",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:48.221557+00:00",
+      "error": "",
+      "sha256": "904eac678a4064c0c8237d1b98df09454127df78f68eeb1bea5bcfe0a2a32d73"
+    },
+    {
+      "url": "https://docs.pytorch.org/tutorials/recipes/recipes/profiler_recipe.html",
+      "status": "fetched",
+      "name": "PyTorch Profiler",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:31.250634+00:00",
+      "error": "",
+      "sha256": "de647c52259778685baba362788be7c4b17670c9249105353ab20d7e6c3f4423"
+    },
+    {
+      "url": "https://docs.smith.langchain.com",
+      "status": "failed",
+      "name": "LangSmith Case Studies",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": null,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:14:47.324765+00:00",
+      "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1129)>",
+      "sha256": ""
+    },
+    {
+      "url": "https://docs.vllm.ai/en/latest/",
+      "status": "fetched",
+      "name": "vLLM",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:47.999921+00:00",
+      "error": "",
+      "sha256": "1bdd9a8608f0e08f0b483e937323f7b4b29b2987ebca663243e3821ebe5d1cc1"
+    },
+    {
+      "url": "https://docs.vllm.ai/en/latest/features/quantization/",
+      "status": "fetched",
+      "name": "vLLM",
+      "priority": "P0",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:53.714053+00:00",
+      "error": "",
+      "sha256": "ef59edf3aea045a6b8a0fe2d5ee8619d13a229813add4c480a0250d24d2c7ebd"
+    },
+    {
+      "url": "https://docs.vllm.ai/projects/ascend/en/latest/user_guide/release_notes.html",
+      "status": "fetched",
+      "name": "vLLM-Ascend · 昇腾推理适配",
+      "priority": "P0",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:52.667390+00:00",
+      "error": "",
+      "sha256": "e7c7d3bed6d8a6d916f1f6985f27b31671b9eacac0b72a0345b1aa913e443be8"
+    },
+    {
+      "url": "https://e2b.dev",
+      "status": "fetched",
+      "name": "E2B",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:34.366036+00:00",
+      "error": "",
+      "sha256": "1e69163f175427f4f8ecb66deeee62f885fad6f7e257cae99f98cce3da1d6ce5"
+    },
+    {
+      "url": "https://ebpf.io",
+      "status": "fetched",
+      "name": "eBPF AI Observability",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:00.322975+00:00",
+      "error": "",
+      "sha256": "4d134277068e5f8b744c4ae666a7b8b944be0ff375764ea45e4d96ed27824a6d"
+    },
+    {
+      "url": "https://eng.uber.com",
+      "status": "fetched",
+      "name": "Uber Engineering",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:03.040735+00:00",
+      "error": "",
+      "sha256": "1805f69141f6fa37b6d0878b7dbe07d97414beef4a8155fb714f3e73353b3dbe"
+    },
+    {
+      "url": "https://engineering.fb.com",
+      "status": "fetched",
+      "name": "Meta Engineering",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:47.332243+00:00",
+      "error": "",
+      "sha256": "db374baf7eeb2b29d877b27e0b8469c5c6f0c05566bcfe63e9d328c02c3a2d76"
+    },
+    {
+      "url": "https://epoch.ai/",
+      "status": "fetched",
+      "name": "Epoch AI",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:23.258597+00:00",
+      "error": "",
+      "sha256": "83a71b7cef14a597b4fe35468c5845e857d75fcf38f40f5f351e5450527df01a"
+    },
+    {
+      "url": "https://fiddler.ai",
+      "status": "fetched",
+      "name": "Fiddler AI",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:56.053325+00:00",
+      "error": "",
+      "sha256": "315870771d242ea41ebee6952f86e96eef64cf577200e687c3eb248c962068c3"
+    },
+    {
+      "url": "https://firecracker-microvm.io",
+      "status": "failed",
+      "name": "Firecracker",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": null,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:15:11.056700+00:00",
+      "error": "<urlopen error [SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ssl.c:1129)>",
+      "sha256": ""
+    },
+    {
+      "url": "https://fireworks.ai/blog",
+      "status": "fetched",
+      "name": "Fireworks AI · 推理动态",
+      "priority": "P1",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:34.938251+00:00",
+      "error": "",
+      "sha256": "6d44f7c77dcb10eb4d357916b99b45c6048c78be1fb08ee157d0a50f003dfb38"
+    },
+    {
+      "url": "https://flashattention.ai",
+      "status": "failed",
+      "name": "FlashAttention Blog",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": null,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:14:48.063904+00:00",
+      "error": "<urlopen error [Errno 2] No such file or directory>",
+      "sha256": ""
+    },
+    {
+      "url": "https://flashinfer.ai",
+      "status": "fetched",
+      "name": "FlashInfer",
+      "priority": "P0",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:50.743823+00:00",
+      "error": "",
+      "sha256": "adc796781b104f60d4eb27ad115c55d22da239fbcc09ceb697a6837edf258ba6"
+    },
+    {
+      "url": "https://gitcode.com/Ascend/msmodelslim/tree/master",
+      "status": "fetched",
+      "name": "msModelSlim · 昇腾模型压缩",
+      "priority": "P0",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:40.395400+00:00",
+      "error": "",
+      "sha256": "28bf3691db8a6fd49a6e57555825a279c0c0be68ba0ef8fa25a234abb964712f"
+    },
+    {
+      "url": "https://gitcode.com/cann/ops-transformer",
+      "status": "fetched",
+      "name": "ops-transformer · 昇腾 Transformer 算子",
+      "priority": "P0",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:22.703019+00:00",
+      "error": "",
+      "sha256": "ed819af1a2fe240dffbc3670277a3c030525bea7a2fea753888510fe5fc6cb85"
+    },
+    {
+      "url": "https://gitcode.com/cann/ops-transformer/tags/v9.1.1",
+      "status": "fetched",
+      "name": "ops-transformer · 昇腾 Transformer 算子",
+      "priority": "P0",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:24.248601+00:00",
+      "error": "",
+      "sha256": "1aebbab8947bc2ee58d23e48868ec81142531f4d4d7ae8137622d51147d2c5cf"
+    },
+    {
+      "url": "https://gitcode.com/cann/ops-transformer/tree/master/attention/quant_flash_attn",
+      "status": "fetched",
+      "name": "ops-transformer · 昇腾 Transformer 算子",
+      "priority": "P0",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:24.514168+00:00",
+      "error": "",
+      "sha256": "1092bdd49223702c3491dab0639ab0fa35e373145d188f7129e804396e1342d0"
+    },
+    {
+      "url": "https://gitcode.com/cann/release-management",
+      "status": "fetched",
+      "name": "CANN · 发布与兼容性",
+      "priority": "P0",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:24.591847+00:00",
+      "error": "",
+      "sha256": "f872aa4333f9495111ddc58a5b72211d8d01889021ba540e454ef06c8dd70007"
+    },
+    {
+      "url": "https://gitee.com/mindspore",
+      "status": "fetched",
+      "name": "MindSpore",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:41.058564+00:00",
+      "error": "",
+      "sha256": "cc764c893c07c55dd653a760db566ecdf50cb38e45bd383e5695a56a2e0dc843"
+    },
+    {
+      "url": "https://github.com/Ascend/MindIE-LLM",
+      "status": "fetched",
+      "name": "昇腾 MindIE · 实现与适配",
+      "priority": "P0",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:14:47.167721+00:00",
+      "error": "",
+      "sha256": "e13b9e8815dc00dc10bf88f6d9f2aead870df6ebb903c870fe22f03c5a2f294f"
+    },
+    {
+      "url": "https://github.com/CarperAI/trlx",
+      "status": "fetched",
+      "name": "TRLX (Transformer RL)",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:01.776682+00:00",
+      "error": "",
+      "sha256": "ee62051771e6d5eb921bd68a0b17c96c6b4016a08d92e39597394737fc5679e5"
+    },
+    {
+      "url": "https://github.com/Dao-AILab/flash-attention",
+      "status": "fetched",
+      "name": "FlashAttention",
+      "priority": "P0",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:16.393473+00:00",
+      "error": "",
+      "sha256": "e1d16599153075331559d059375e84ab8035fd8299239f2559cc3e9938837ab5"
+    },
+    {
+      "url": "https://github.com/FoundationAgents/MetaGPT",
+      "status": "fetched",
+      "name": "MetaGPT",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:21.500745+00:00",
+      "error": "",
+      "sha256": "6b9c084e79e1b0767aeeb3d23f7ecd7f08c71f5a90d0cc953328c1421dca37f9"
+    },
+    {
+      "url": "https://github.com/HazyResearch/ThunderKittens",
+      "status": "fetched",
+      "name": "ThunderKittens",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:31.141527+00:00",
+      "error": "",
+      "sha256": "56958fda20e5b5ea5f624e73e3431b17ccdfe85b357891726985903d4df7a8d8"
+    },
+    {
+      "url": "https://github.com/IST-DASLab/gptq",
+      "status": "fetched",
+      "name": "GPTQ",
+      "priority": "P0",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:30.609223+00:00",
+      "error": "",
+      "sha256": "4fd1bf437c6f087e301a79a3e6bd8944bf139a6c79ad7a421556499d0bcd841e"
+    },
+    {
+      "url": "https://github.com/LLMServe/DistServe",
+      "status": "fetched",
+      "name": "DistServe · PD分离研究实现",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:22.324974+00:00",
+      "error": "",
+      "sha256": "db80025c668fbe8bef2c183f5e64f2b180fea6b545807ca8b22ed98f934b2e1f"
+    },
+    {
+      "url": "https://github.com/LMCache/LMCache",
+      "status": "fetched",
+      "name": "LMCache",
+      "priority": "P0 / P2",
+      "group": "industry",
+      "channel_count": 2,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:45.401642+00:00",
+      "error": "",
+      "sha256": "a1b89056da66396e499880999ee55f150e5fef49f47133242799ea739ec04c76"
+    },
+    {
+      "url": "https://github.com/MineDojo/Voyager",
+      "status": "fetched",
+      "name": "Voyager",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:46.413025+00:00",
+      "error": "",
+      "sha256": "50afa2afad6b54fd1810d126d0a0e7c358156c04e47ac4d70edcd121f7e20252"
+    },
+    {
+      "url": "https://github.com/NVIDIA/Megatron-LM",
+      "status": "fetched",
+      "name": "Megatron-LM",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:34.388057+00:00",
+      "error": "",
+      "sha256": "97726b652d428e7c56b076045e2a8960129a0bcc3f882e466812a8795910cbf0"
+    },
+    {
+      "url": "https://github.com/NVIDIA/TensorRT-LLM",
+      "status": "fetched",
+      "name": "TensorRT-LLM",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:24.349915+00:00",
+      "error": "",
+      "sha256": "96b605cc835aa109c78edef9b30224ad25505eaae8cb2c6ec9a51311442f92d4"
+    },
+    {
+      "url": "https://github.com/NVIDIA/TensorRT-LLM/releases",
+      "status": "fetched",
+      "name": "TensorRT-LLM",
+      "priority": "P0",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": true,
+      "fetched_at": "2026-11-24T18:13:42.736989+00:00",
+      "error": "",
+      "sha256": "e4b73e39cc210f864d92b69bebcc96ed4354e89fb5ee368ab9840abaed0bf1ba"
+    },
+    {
+      "url": "https://github.com/NVIDIA/nccl",
+      "status": "fetched",
+      "name": "NCCL",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:25.557741+00:00",
+      "error": "",
+      "sha256": "83a8bd86dc03fe5be95b27a302dffdefc0f5f8f27f559972d7f9088f80509174"
+    },
+    {
+      "url": "https://github.com/OAID/Tengine",
+      "status": "fetched",
+      "name": "Tengine",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:53.745472+00:00",
+      "error": "",
+      "sha256": "469ea85812aeed3e18014302c31de1e604bf5f7af42a78718ef170808bb3635f"
+    },
+    {
+      "url": "https://github.com/OSU-NLP-Group/HippoRAG",
+      "status": "fetched",
+      "name": "HippoRAG",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:48.882709+00:00",
+      "error": "",
+      "sha256": "2a00dd5756236bc113ca4859a9c467fa5d28fd7ae8a98b1993257895080dbaeb"
+    },
+    {
+      "url": "https://github.com/OpenRLHF/OpenRLHF",
+      "status": "fetched",
+      "name": "OpenRLHF",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:47.870782+00:00",
+      "error": "",
+      "sha256": "d9e80f028a819df0a0ebf52c4562728a4cc299d4435033505cb159e4407a8eb8"
+    },
+    {
+      "url": "https://github.com/PRM9000/PRM-benchmark",
+      "status": "failed",
+      "name": "PRM Math Benchmark",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": null,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:15:23.210300+00:00",
+      "error": "HTTP Error 404: Not Found",
+      "sha256": ""
+    },
+    {
+      "url": "https://github.com/PaddlePaddle/Paddle",
+      "status": "fetched",
+      "name": "Paddle Inference",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:33.047685+00:00",
+      "error": "",
+      "sha256": "44be9dea33da02562c8a89ebdadc23d6fd4c32d4cac4d2f5f74981193cfa2976"
+    },
+    {
+      "url": "https://github.com/QwenLM",
+      "status": "fetched",
+      "name": "通义千问",
+      "priority": "P0",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:44.927357+00:00",
+      "error": "",
+      "sha256": "ac518859a00e63f18286bcc6a1cf70939b21fc6e625d17ceeb4ed78f85b36252"
+    },
+    {
+      "url": "https://github.com/SWE-bench/SWE-bench",
+      "status": "fetched",
+      "name": "SWE-Bench Verified",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:17.943283+00:00",
+      "error": "",
+      "sha256": "d7b2dd5b91e602d9b4a102cc2fbe342e8f9c2c4e1c29e2cfc7f3c023004ba61a"
+    },
+    {
+      "url": "https://github.com/THUDM",
+      "status": "fetched",
+      "name": "智谱AI（THUDM）",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:05.589003+00:00",
+      "error": "",
+      "sha256": "2f82f0161aec12ce4576c1fcb564e18c4723293826c93a8b08419afd23ae81c1"
+    },
+    {
+      "url": "https://github.com/THUDM/LongBench",
+      "status": "fetched",
+      "name": "LongBench",
+      "priority": "P1",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:30.265463+00:00",
+      "error": "",
+      "sha256": "15c09f5abf67b7369e3a52be4f3e375d2525ea35988fed3efbd386e933be90ef"
+    },
+    {
+      "url": "https://github.com/Tencent/ncnn",
+      "status": "fetched",
+      "name": "NCNN",
+      "priority": "P1",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:53.280519+00:00",
+      "error": "",
+      "sha256": "2348a8dccf8c9b862fda303f478a54ce41d4c4e4eaf6866a3804b4536cb6babc"
+    },
+    {
+      "url": "https://github.com/argilla-io/distilabel",
+      "status": "fetched",
+      "name": "distilabel · 社区维护",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:49.710785+00:00",
+      "error": "",
+      "sha256": "aadf6185f49cbfcc216f816ffcb6c58ca55ad4cf7c52e66e0c32153f030a0ad6"
+    },
+    {
+      "url": "https://github.com/axolotl-ai-cloud/axolotl",
+      "status": "fetched",
+      "name": "Axolotl",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:17.090647+00:00",
+      "error": "",
+      "sha256": "8ef2f92a5e7b30a659fef9187dc5deab44d0bc0386aca29c7891296ee8f414ed"
+    },
+    {
+      "url": "https://github.com/bytedance",
+      "status": "fetched",
+      "name": "ByteDance Engineering",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:34.697878+00:00",
+      "error": "",
+      "sha256": "8ab740159034ec8f6d7e081862d78e5bdc3082c35c36c34a33ebe1562848312f"
+    },
+    {
+      "url": "https://github.com/bytedance/UI-TARS-desktop",
+      "status": "fetched",
+      "name": "UI-TARS Desktop",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:26.810223+00:00",
+      "error": "",
+      "sha256": "597cf890e67c7a334d9431e23a24d2ba250c21439fbbc1da08d4a289b21ee34d"
+    },
+    {
+      "url": "https://github.com/bytedance/lightseq",
+      "status": "fetched",
+      "name": "LightSeq",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:00.847649+00:00",
+      "error": "",
+      "sha256": "0a94df0e2c44be45ab0bcd90cd75c8ed563cb3251cf36ac8e6811809e32423d0"
+    },
+    {
+      "url": "https://github.com/camel-ai/camel",
+      "status": "fetched",
+      "name": "CAMEL",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:40.168124+00:00",
+      "error": "",
+      "sha256": "31e77b392cba67e180834547d1eab6e6fcc1059738c216024ceb734d9224399b"
+    },
+    {
+      "url": "https://github.com/deepseek-ai",
+      "status": "fetched",
+      "name": "DeepSeek",
+      "priority": "P0",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:34.242348+00:00",
+      "error": "",
+      "sha256": "ee32bcadfa26ed581533a8b8374427786607e98b514c90fdfcfd3f8ede9d2ca0"
+    },
+    {
+      "url": "https://github.com/deepseek-ai/DeepEP",
+      "status": "fetched",
+      "name": "DeepEP",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:28.442844+00:00",
+      "error": "",
+      "sha256": "40814c1f47f9991a8e03cfb128ffdb9d2312ed08ba23c056b0c38d191096b84d"
+    },
+    {
+      "url": "https://github.com/deepseek-ai/DeepGEMM",
+      "status": "fetched",
+      "name": "DeepGEMM",
+      "priority": "P0",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:05.007564+00:00",
+      "error": "",
+      "sha256": "9587b62c204ae3458ae6c1480e03305c3daafa986c6bff1e7b7da4bcec903e7e"
+    },
+    {
+      "url": "https://github.com/deepspeedai/DeepSpeed",
+      "status": "fetched",
+      "name": "DeepSpeed",
+      "priority": "P1",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:00.476251+00:00",
+      "error": "",
+      "sha256": "72edf4b213c5cc7d919fec76935031e8827e8291e98a1e3f4b31cd377f73ecda"
+    },
+    {
+      "url": "https://github.com/getzep/graphiti",
+      "status": "fetched",
+      "name": "Graphiti",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:34.929114+00:00",
+      "error": "",
+      "sha256": "6be996c8862943e6eab51a0b4a09e850c60df0d4283fa74ddc83ab260235a1e7"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp",
+      "status": "fetched",
+      "name": "llama.cpp",
+      "priority": "P0",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:31.449585+00:00",
+      "error": "",
+      "sha256": "b3fe295f1c364bfb4ed07d6f8ae53c1cb68b551d7c9df3de5c0f706bbbc4400a"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/discussions",
+      "status": "fetched",
+      "name": "llama.cpp",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:04.436125+00:00",
+      "error": "",
+      "sha256": "a2784086009b239a3cbc2e2bf41d99c96c8e0a878ed567d17b0b2e76d1f99213"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/discussions/categories/quantization",
+      "status": "fetched",
+      "name": "llama.cpp",
+      "priority": "P1",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:20.372856+00:00",
+      "error": "",
+      "sha256": "e68ee46a8fd2dfa3dc490f37a618ce8b32c2ce0614c48b156c256b4f37a234f9"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/releases",
+      "status": "fetched",
+      "name": "llama.cpp",
+      "priority": "P1",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:30.664939+00:00",
+      "error": "",
+      "sha256": "a5b30de79fe9aa955cb1dc77ec3c7bb0f0f9517f4e973d25f1d929b13011f895"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/tags",
+      "status": "fetched",
+      "name": "llama.cpp",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:32.269569+00:00",
+      "error": "",
+      "sha256": "31c11f62ccdca65b4515e107d8c0d4799dd5e1a42bdd0b09d4c4c5b2d33d6933"
+    },
+    {
+      "url": "https://github.com/hpcaitech/ColossalAI",
+      "status": "fetched",
+      "name": "ColossalAI",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:00.385450+00:00",
+      "error": "",
+      "sha256": "1e4900c0c00df94ac0b279600ad70d5097ee4969bced8652075813635b3a771d"
+    },
+    {
+      "url": "https://github.com/huggingface/trl",
+      "status": "fetched",
+      "name": "TRL (HuggingFace)",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:37.435760+00:00",
+      "error": "",
+      "sha256": "0ba28f75fc969e10a794fe2728b358e822d6a9fabd28073ae7725b0a59c81a3e"
+    },
+    {
+      "url": "https://github.com/kuberay-project/kuberay",
+      "status": "fetched",
+      "name": "KubeRay",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:25.055118+00:00",
+      "error": "",
+      "sha256": "a77490cb5c0724346054ee198e2b61be8690510c5f081aee6b172e9d16fe5089"
+    },
+    {
+      "url": "https://github.com/kvcache-ai/Mooncake",
+      "status": "fetched",
+      "name": "Mooncake",
+      "priority": "P0 / P2",
+      "group": "industry",
+      "channel_count": 2,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:37.989838+00:00",
+      "error": "",
+      "sha256": "f2748a9641faab5cf2b92c81cf6fc77e336f15782b0e2a49fc119ec3bc3021ac"
+    },
+    {
+      "url": "https://github.com/langchain-ai/langmem",
+      "status": "fetched",
+      "name": "LangMem",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:34.810242+00:00",
+      "error": "",
+      "sha256": "4b8e39edd37e539d9292fa1a760495e1fee9ac36ce6be65f487dc976c5d934ad"
+    },
+    {
+      "url": "https://github.com/linux-rdma/rdma-core",
+      "status": "fetched",
+      "name": "RDMA Core",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:28.185272+00:00",
+      "error": "",
+      "sha256": "66e4dbbbec1f9f8da0d746e15126b86986c110cef542e58905293b90518dddee"
+    },
+    {
+      "url": "https://github.com/llm-d/llm-d",
+      "status": "fetched",
+      "name": "llm-d · 分布式推理",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:27.688787+00:00",
+      "error": "",
+      "sha256": "8c000b432381f0a7eb556b7d216058b0b34c8502a2b91fc920ee8eb1a9aee291"
+    },
+    {
+      "url": "https://github.com/mastra-ai/mastra",
+      "status": "fetched",
+      "name": "Mastra",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:01.567047+00:00",
+      "error": "",
+      "sha256": "4ccc0e7757af47cca8b6d36fb23640ef96a85ec8ff2364f9711105ee3abc0bd0"
+    },
+    {
+      "url": "https://github.com/microsoft/graphrag",
+      "status": "fetched",
+      "name": "GraphRAG",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:31.661202+00:00",
+      "error": "",
+      "sha256": "f7cb652d20b0a46c717371996a8a682a4366c3b7de7425f25ec83f86872b9e29"
+    },
+    {
+      "url": "https://github.com/microsoft/semantic-kernel",
+      "status": "fetched",
+      "name": "Microsoft Semantic Kernel",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:32.666529+00:00",
+      "error": "",
+      "sha256": "b3303a048e73a8007ffb5aedff89caf6ff24c8500cffc470ee4525386d095dd2"
+    },
+    {
+      "url": "https://github.com/mit-han-lab/llm-awq",
+      "status": "fetched",
+      "name": "AWQ",
+      "priority": "P0",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:23.638299+00:00",
+      "error": "",
+      "sha256": "c3e18454f9f2cf4082208b974ef90c397a4ec70e91f17cc40a6e8b574e35a2ba"
+    },
+    {
+      "url": "https://github.com/nvidia/cutlass",
+      "status": "fetched",
+      "name": "CUTLASS",
+      "priority": "P1",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:56.591114+00:00",
+      "error": "",
+      "sha256": "b40aaa5a921874e5355b24911c14f54f6446c83f97a39372d54912e9b61bcb62"
+    },
+    {
+      "url": "https://github.com/openai/evals",
+      "status": "fetched",
+      "name": "GPQA Diamond",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:41.653122+00:00",
+      "error": "",
+      "sha256": "36cc3f83aee61e31f6de08f189fb3a03a440bc2074411a0be8a4c4d655c92924"
+    },
+    {
+      "url": "https://github.com/openai/human-eval",
+      "status": "fetched",
+      "name": "HumanEval / MBPP",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:48.102739+00:00",
+      "error": "",
+      "sha256": "4f0db903e3fd2ed3da42471539ab481984414cfe65d1e28d8430ec05033ee8e1"
+    },
+    {
+      "url": "https://github.com/openai/openai-agents-python",
+      "status": "fetched",
+      "name": "OpenAI Agents SDK · Python",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:09.450503+00:00",
+      "error": "",
+      "sha256": "f1b4acf6fddbe39d83fe3d7af24ecb3918928d7b661306fad3a0af3d3aea4951"
+    },
+    {
+      "url": "https://github.com/openai/swarm",
+      "status": "fetched",
+      "name": "Swarm",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:23.245794+00:00",
+      "error": "",
+      "sha256": "4ad7bd1a7ef7b172c8e4b93e35072d5e6fbeb54bcd45625603289f1cde19ecf0"
+    },
+    {
+      "url": "https://github.com/papercopilot/paperlists",
+      "status": "fetched",
+      "name": "paperlists repository (legacy discovery)",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:58.538952+00:00",
+      "error": "",
+      "sha256": "a6ef41f923dc3016e496731c585127c5572c291af09d0fca397a8f1a0b107d89"
+    },
+    {
+      "url": "https://github.com/pgvector/pgvector",
+      "status": "fetched",
+      "name": "pgvector",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:01.625252+00:00",
+      "error": "",
+      "sha256": "3135edac5dd5d80c5614d1b78f53109c8ba3ff19b32033f2a7a24cfac6c34830"
+    },
+    {
+      "url": "https://github.com/sgl-project/sglang",
+      "status": "fetched",
+      "name": "SGLang",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:14.511270+00:00",
+      "error": "",
+      "sha256": "cf45f96b9592452bc435d3c66d6811e259f6c5c22b82806fe1491db878d44df1"
+    },
+    {
+      "url": "https://github.com/sgl-project/sglang/releases",
+      "status": "fetched",
+      "name": "SGLang",
+      "priority": "P0",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:15:24.392201+00:00",
+      "error": "",
+      "sha256": "f2c88fcd05138a90653e284dbb7f51cd9309ccf72e4009bc3400d366714ab2b6"
+    },
+    {
+      "url": "https://github.com/sierra-research/tau2-bench",
+      "status": "fetched",
+      "name": "τ-Bench · 当前评测框架",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:07.975216+00:00",
+      "error": "",
+      "sha256": "cd3a71725e676a5900b7d88bd959a69b6233111f10abd201aed10ec87861b903"
+    },
+    {
+      "url": "https://github.com/snu-comparch/InfiniGen",
+      "status": "fetched",
+      "name": "InfiniGen · 论文实现",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:22.016207+00:00",
+      "error": "",
+      "sha256": "f4db347d5e5eb07a1bf545c64da853de79a7f1b76dda8b68be701f094686ae9b"
+    },
+    {
+      "url": "https://github.com/trending/python?since=daily",
+      "status": "fetched",
+      "name": "GitHub Trending AI",
+      "priority": "P1",
+      "group": "hotspot",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:02.347417+00:00",
+      "error": "",
+      "sha256": "2f0a05e084b806d515c782d30d5c29c16212f6a08bdcf81a3a332a69316067d9"
+    },
+    {
+      "url": "https://github.com/turboderp-org/exllamav2",
+      "status": "fetched",
+      "name": "ExLlamaV2",
+      "priority": "P1",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:57.354480+00:00",
+      "error": "",
+      "sha256": "c8dc549582269131f6f2c76b45bb59ecf0609d5452a5bb58850ba2712560f4bc"
+    },
+    {
+      "url": "https://github.com/verl-project/verl",
+      "status": "fetched",
+      "name": "verl",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:47.701309+00:00",
+      "error": "",
+      "sha256": "5c547e55264713eeab507e8a631ae8c472de041bebaac9fbb0afdfdac6dc96f2"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm",
+      "status": "fetched",
+      "name": "vLLM",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:21.618711+00:00",
+      "error": "",
+      "sha256": "29587f2b256e15e11a9df0eac9a58c1aff1d8b441e9aabea06ef631d0be572fc"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm-ascend",
+      "status": "fetched",
+      "name": "vLLM-Ascend · 昇腾推理适配",
+      "priority": "P0",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:53.551234+00:00",
+      "error": "",
+      "sha256": "160ab7663dc9379843a227a9899fa6b05681b705b1f8861f4fd8b2d4c6be5a18"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm-ascend/releases",
+      "status": "fetched",
+      "name": "vLLM-Ascend · 昇腾推理适配",
+      "priority": "P0",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:53.000510+00:00",
+      "error": "",
+      "sha256": "5c1498488a7688b1f4219922a4402d7fb44b49737d8fa31ecd73578a02cf0888"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/releases",
+      "status": "fetched",
+      "name": "vLLM",
+      "priority": "P0",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": true,
+      "fetched_at": "2026-11-24T18:13:53.887768+00:00",
+      "error": "",
+      "sha256": "79451c604413346d3150daefa8f12cd72ae60198079e37f4420f10bc89564c2b"
+    },
+    {
+      "url": "https://github.com/websurfer-models/Amazon-WebVoyager",
+      "status": "failed",
+      "name": "WebVoyager / OSWorld",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": null,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:14:47.168243+00:00",
+      "error": "HTTP Error 404: Not Found",
+      "sha256": ""
+    },
+    {
+      "url": "https://gorilla.cs.berkeley.edu/leaderboard.html",
+      "status": "fetched",
+      "name": "BFCL · 工具调用评测",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:52.181892+00:00",
+      "error": "",
+      "sha256": "ef72a8621b6ea1b8aa1d1b7691f73cc3079fd38e86f599c9a38cb626c911fc29"
+    },
+    {
+      "url": "https://grafana.com/blog",
+      "status": "fetched",
+      "name": "Grafana Labs",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:45.999713+00:00",
+      "error": "",
+      "sha256": "0a05ef7390c09c471d015af6dbc3ed66212f715010ff8ebdc1513b08f55f3a8d"
+    },
+    {
+      "url": "https://grafana.com/docs/tempo",
+      "status": "fetched",
+      "name": "Grafana Tempo",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:49.554868+00:00",
+      "error": "",
+      "sha256": "ad3db9b5eda7bebafe129c071898c1f4472aaf3cd585128ddb9417a209945c08"
+    },
+    {
+      "url": "https://gretel.ai",
+      "status": "fetched",
+      "name": "Gretel AI",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:37.269887+00:00",
+      "error": "",
+      "sha256": "d697dab3ecd29f4d6a5d27405b11156c411f215df45e9b4fbd3f450e40820a03"
+    },
+    {
+      "url": "https://groq.com/blog",
+      "status": "fetched",
+      "name": "Groq",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:53.404526+00:00",
+      "error": "",
+      "sha256": "65693b0cfdcabb10c6d24f1010591c83aa85d2b4553ba0d3d8f2f9a569c1fdb4"
+    },
+    {
+      "url": "https://gvisor.dev",
+      "status": "fetched",
+      "name": "gVisor",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:47.434795+00:00",
+      "error": "",
+      "sha256": "519eb73734b640b1a98e27e2605a110604fd25d65ba140ef3f05a418d56b60ff"
+    },
+    {
+      "url": "https://habana.ai/blog",
+      "status": "fetched",
+      "name": "Intel Gaudi Blog",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:53.122113+00:00",
+      "error": "",
+      "sha256": "3f94412acc7eb2a1a57bb73aaab05b4a525352b62f58078eecd5b1105733b638"
+    },
+    {
+      "url": "https://help.aliyun.com/zh/pai",
+      "status": "fetched",
+      "name": "阿里云PAI",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:33.168667+00:00",
+      "error": "",
+      "sha256": "ece6183016b0927d97fad71349b1614397735c387df24f405faa0af2ddc2b0e5"
+    },
+    {
+      "url": "https://huggingface.co/datasets",
+      "status": "fetched",
+      "name": "HuggingFace Datasets",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:16.714075+00:00",
+      "error": "",
+      "sha256": "9bcdef1d7b24605f1d7fb7ffd144cd94e1ecc0072dc603ea83a6bb23d5b03845"
+    },
+    {
+      "url": "https://huggingface.co/datasets/gaia-benchmark/GAIA",
+      "status": "fetched",
+      "name": "GAIA Benchmark",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:39.103016+00:00",
+      "error": "",
+      "sha256": "6b02db3bd0090208e9f3d0181d7ebb3547afb80eb3db4b3711c1063af49b3c76"
+    },
+    {
+      "url": "https://huggingface.co/papers",
+      "status": "fetched",
+      "name": "Hugging Face · 论文发现",
+      "priority": "P1",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:35.129765+00:00",
+      "error": "",
+      "sha256": "7322b96c03f5acbdd713a67415088c1bfbbdf5a3784c3960b45d6ec5b659ca82"
+    },
+    {
+      "url": "https://huggingface.co/spaces/open-llm-leaderboard",
+      "status": "fetched",
+      "name": "Hugging Face Open LLM Leaderboard (legacy endpoint)",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:34.170040+00:00",
+      "error": "",
+      "sha256": "4471dc0584d2330fb0c3ef1259041209429bda5edd6feb32eac626890e69a75c"
+    },
+    {
+      "url": "https://huggingface.co/spaces/open-llm-leaderboard/open_llm_leaderboard",
+      "status": "fetched",
+      "name": "HuggingFace Open LLM Leaderboard",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:28.077184+00:00",
+      "error": "",
+      "sha256": "031be34a9890977b927bc00910b39b608f0095ba6c50ec95821ee092ec1b7864"
+    },
+    {
+      "url": "https://humanloop.com",
+      "status": "fetched",
+      "name": "HumanLoop",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:34.381431+00:00",
+      "error": "",
+      "sha256": "6dc61dff77dd22ec3781f3e4d6e484f9b912b6682569ead38264275a5d3bcb82"
+    },
+    {
+      "url": "https://iclr.cc/virtual/2026/papers.html",
+      "status": "fetched",
+      "name": "ICLR · 国际学习表征大会",
+      "priority": "P0",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:03.234304+00:00",
+      "error": "",
+      "sha256": "72de0cc8463491395bc8a17a7efdf80d457325fb93ecab12615cebd8f5f46011"
+    },
+    {
+      "url": "https://icml.cc/Downloads/2026",
+      "status": "fetched",
+      "name": "ICML · 国际机器学习大会",
+      "priority": "P0",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:30.051027+00:00",
+      "error": "",
+      "sha256": "60950e58318cbc0511bc61d39602b82cc66bc46b386c4ad43d47da47d6fc9564"
+    },
+    {
+      "url": "https://importai.substack.com/",
+      "status": "fetched",
+      "name": "Import AI · 研究趋势周刊",
+      "priority": "P1",
+      "group": "hotspot",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:35.427435+00:00",
+      "error": "",
+      "sha256": "d74cbaba3c736c43e3ed8303083bb635db03ef1badb416231e758ab2720cf036"
+    },
+    {
+      "url": "https://incident.io/blog",
+      "status": "fetched",
+      "name": "incident.io",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:37.267719+00:00",
+      "error": "",
+      "sha256": "2a1b43eb043199e167b3de17df160afbabeb9aa1d95808a726d5a4988baf3054"
+    },
+    {
+      "url": "https://incidentdatabase.ai",
+      "status": "fetched",
+      "name": "AI Incident Database",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:56.106286+00:00",
+      "error": "",
+      "sha256": "fff403d6c6c34edee6aef95e0da82c0dc47ae9f7a278fbb4d1dfc9546c6320a7"
+    },
+    {
+      "url": "https://istio.io",
+      "status": "fetched",
+      "name": "Istio",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:46.012626+00:00",
+      "error": "",
+      "sha256": "5ce9013548428bccc3508fb68c3d8f9577bedc45117efb8808b1b3821a7a5fdf"
+    },
+    {
+      "url": "https://juejin.cn/ai",
+      "status": "fetched",
+      "name": "稀土掘金",
+      "priority": "P2",
+      "group": "hotspot",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:47.236738+00:00",
+      "error": "",
+      "sha256": "ea8d7387ca9e54e046c04e7dea26437d421b26bfe3407f774104448e036d625b"
+    },
+    {
+      "url": "https://kubernetes.io",
+      "status": "fetched",
+      "name": "Kubernetes",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:49.990620+00:00",
+      "error": "",
+      "sha256": "34a1a9b2a80a0e00d254fc08c256d6fbb2ab76c3a3d4e7c0ac0fdc5ff906c431"
+    },
+    {
+      "url": "https://kuzudb.com",
+      "status": "failed",
+      "name": "Kuzu",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": null,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:14:47.169359+00:00",
+      "error": "[Errno 11001] getaddrinfo failed",
+      "sha256": ""
+    },
+    {
+      "url": "https://langchain-ai.github.io/langgraph",
+      "status": "fetched",
+      "name": "LangGraph",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:32.847037+00:00",
+      "error": "",
+      "sha256": "69f08b5fe2ad25fecac14566280e1e791958a05cad4c6c29f2cdf7bd9ee27340"
+    },
+    {
+      "url": "https://langfuse.com/docs",
+      "status": "fetched",
+      "name": "Langfuse",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:33.451096+00:00",
+      "error": "",
+      "sha256": "61b655c3fc6ab0dca160912a00f3425f27ccb6364af57ca9fd5497797e3bbe6e"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/dotnet/orleans/overview",
+      "status": "fetched",
+      "name": "Orleans",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:49.341080+00:00",
+      "error": "",
+      "sha256": "ca4eaa77c9613cbd7223e3ef3d37da4726371411695755b1c87b15bc917ca1af"
+    },
+    {
+      "url": "https://livepaperhub.github.io",
+      "status": "failed",
+      "name": "LiveBench",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": null,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:14:47.909616+00:00",
+      "error": "HTTP Error 404: Not Found",
+      "sha256": ""
+    },
+    {
+      "url": "https://llmperf.com",
+      "status": "failed",
+      "name": "LLM-Perf",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": null,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:15:11.534449+00:00",
+      "error": "[Errno 11001] getaddrinfo failed",
+      "sha256": ""
+    },
+    {
+      "url": "https://lobste.rs/t/ai",
+      "status": "fetched",
+      "name": "Lobsters AI",
+      "priority": "P1",
+      "group": "hotspot",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:29.346371+00:00",
+      "error": "",
+      "sha256": "70ebf5744aae90db7f4478e88fc6ad43a2749c4e7072162a6083fddac7153753"
+    },
+    {
+      "url": "https://machinelearning.apple.com",
+      "status": "fetched",
+      "name": "苹果 · ML Blog",
+      "priority": "P1",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:09.109661+00:00",
+      "error": "",
+      "sha256": "20a0675548078176cb87867545e3510112138aeaeaf444d26599b068323dd2b3"
+    },
+    {
+      "url": "https://mem0.ai",
+      "status": "fetched",
+      "name": "Mem0",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:06.391094+00:00",
+      "error": "",
+      "sha256": "859537ab38cbb0a94f77ad5508662c81f25de81979104a241d0adf06bb09c88e"
+    },
+    {
+      "url": "https://memgpt.ai",
+      "status": "fetched",
+      "name": "MemGPT",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:33.483436+00:00",
+      "error": "",
+      "sha256": "55792bb408236d75200e4459c44341e4315c39f783d09fde10165a53930b6779"
+    },
+    {
+      "url": "https://menlovc.com/ai",
+      "status": "fetched",
+      "name": "Menlo Ventures AI",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:18.189274+00:00",
+      "error": "",
+      "sha256": "9ddd0f3a9821f9d6035e7394e91419dfdb5992b9cd85e8709f3a732bd0ad0133"
+    },
+    {
+      "url": "https://microsoft.github.io/autogen",
+      "status": "fetched",
+      "name": "AutoGen Docs",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:48.950837+00:00",
+      "error": "",
+      "sha256": "34183e09639320768cc27c87e3bd9cf726713f1c4ff3770e79073f5467003145"
+    },
+    {
+      "url": "https://milvus.io",
+      "status": "fetched",
+      "name": "Milvus",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:25.404442+00:00",
+      "error": "",
+      "sha256": "0d0de4485b5d0f7ff42c8040b381c8fa24b3b60ffa049206e83f6f6e152b335f"
+    },
+    {
+      "url": "https://mistral.ai/news",
+      "status": "fetched",
+      "name": "Mistral · Official",
+      "priority": "P1",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": true,
+      "fetched_at": "2026-11-24T18:11:36.268755+00:00",
+      "error": "",
+      "sha256": "2ba7ef0cf7fb33b6062d2985c9313c95ef4e76a2eacf0309490705867a64a0a7"
+    },
+    {
+      "url": "https://mlcommons.org/benchmarks/inference-datacenter/",
+      "status": "fetched",
+      "name": "MLPerf Inference",
+      "priority": "P0",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:37.548077+00:00",
+      "error": "",
+      "sha256": "85c7bff57ee8667dc8738d531f52b42b3fb79da8aae628509d37f024664671a9"
+    },
+    {
+      "url": "https://mlcommons.org/working-groups/benchmarks/inference/",
+      "status": "fetched",
+      "name": "MLPerf Inference",
+      "priority": "P1",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:10.315432+00:00",
+      "error": "",
+      "sha256": "5c418c14aced3a46ead0a974d9a4a8599ff153a9146761877b35723205f52f63"
+    },
+    {
+      "url": "https://mlsys.org/",
+      "status": "fetched",
+      "name": "MLSys",
+      "priority": "P0",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:38.056876+00:00",
+      "error": "",
+      "sha256": "a569b30a12c4ad3f97c8fcf1f8753af068551f85aaceed16dfeabca7c39e5d90"
+    },
+    {
+      "url": "https://modal.com",
+      "status": "fetched",
+      "name": "Modal Sandbox",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:00.207561+00:00",
+      "error": "",
+      "sha256": "5c802c925f363da18a9047f1f4615e78762b819ad703f80e2dc77e9eed1242d9"
+    },
+    {
+      "url": "https://modal.com/docs",
+      "status": "fetched",
+      "name": "Modal",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:28.359675+00:00",
+      "error": "",
+      "sha256": "a201c5ebca7cd138c86b5a5fa8055385696059ec403fbf05afde19dde4690838"
+    },
+    {
+      "url": "https://modelcontextprotocol.io",
+      "status": "fetched",
+      "name": "MCP Protocol",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:07.076164+00:00",
+      "error": "",
+      "sha256": "475f288335c8c2763d11de9bc41b3dbdba14d1d04bd03801dffeccbccca0ea69"
+    },
+    {
+      "url": "https://modelscope.cn/blogs",
+      "status": "fetched",
+      "name": "ModelScope博客",
+      "priority": "P2",
+      "group": "hotspot",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:53.046280+00:00",
+      "error": "",
+      "sha256": "feaf2bde76eade98fbc26cf20494d526eb2ca6333d3d23fa47f416bd963fbe76"
+    },
+    {
+      "url": "https://msmodelslim.readthedocs.io/zh-cn/latest/zh/knowledge_base/model/",
+      "status": "fetched",
+      "name": "msModelSlim · 昇腾模型压缩",
+      "priority": "P0",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:39.788614+00:00",
+      "error": "",
+      "sha256": "4db14b8dee00381e3b9fbb9f863b5afeb6879a28b8778d6e9c3aea6f3af30b25"
+    },
+    {
+      "url": "https://msmodelslim.readthedocs.io/zh-cn/latest/zh/knowledge_base/quantization_algorithms/",
+      "status": "fetched",
+      "name": "msModelSlim · 昇腾模型压缩",
+      "priority": "P0",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:38.495388+00:00",
+      "error": "",
+      "sha256": "bfd44dc02f0141a8ba7f68e6120d1036815f6a01d882f764e727dfda49c2fc99"
+    },
+    {
+      "url": "https://msmodelslim.readthedocs.io/zh-cn/latest/zh/release_notes/release_notes/",
+      "status": "fetched",
+      "name": "msModelSlim · 昇腾模型压缩",
+      "priority": "P0",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:40.634945+00:00",
+      "error": "",
+      "sha256": "96607a47eec9889b62370ac4aa4b7a958ecf3cdad4612b556b476f6aca7dbcaf"
+    },
+    {
+      "url": "https://nats.io",
+      "status": "fetched",
+      "name": "NATS",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:15.118980+00:00",
+      "error": "",
+      "sha256": "5b1487a7c1815d7ee24c27d400c15d9292ee8952b57bdefbfb058893deb1bfb6"
+    },
+    {
+      "url": "https://neo4j.com",
+      "status": "fetched",
+      "name": "Neo4j",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:12.977291+00:00",
+      "error": "",
+      "sha256": "1e642afddea365a3809bfb1858b8ff01af970de9e317a9eb60861e1eacb58919"
+    },
+    {
+      "url": "https://netflixtechblog.com",
+      "status": "failed",
+      "name": "Netflix TechBlog",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": null,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:14:47.657827+00:00",
+      "error": "HTTP Error 403: Forbidden",
+      "sha256": ""
+    },
+    {
+      "url": "https://news.ycombinator.com",
+      "status": "fetched",
+      "name": "Hacker News",
+      "priority": "P1",
+      "group": "hotspot",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:30.893149+00:00",
+      "error": "",
+      "sha256": "daa5721fe36881387bd6b78cb4bbfac417e509d7c6b6e50799e044d2578a6fde"
+    },
+    {
+      "url": "https://nvidia.github.io/TensorRT-LLM/",
+      "status": "fetched",
+      "name": "TensorRT-LLM",
+      "priority": "P1",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:17.571121+00:00",
+      "error": "",
+      "sha256": "13f82d6594c541d5fbac253ccef937c41fca02bbb5cca576ee5bd33a0d250e26"
+    },
+    {
+      "url": "https://openai.com/blog",
+      "status": "fetched",
+      "name": "OpenAI · Blog",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:31.997236+00:00",
+      "error": "",
+      "sha256": "e6d5bb96a4e7f64ea35b25b90cbac0509c978d9da812f23387fcc17ca36d2c20"
+    },
+    {
+      "url": "https://openai.com/index/learning-to-reason-with-llms",
+      "status": "fetched",
+      "name": "OpenAI o1 Research",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": true,
+      "fetched_at": "2026-11-24T18:13:08.981708+00:00",
+      "error": "",
+      "sha256": "ef0e1bc6bea83822c0806ef7b4e3e6afe9d0011237b1994e796cbfedd950e805"
+    },
+    {
+      "url": "https://openai.com/security",
+      "status": "fetched",
+      "name": "OpenAI 安全博客",
+      "priority": "P2",
+      "group": "hotspot",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:10.879898+00:00",
+      "error": "",
+      "sha256": "bef913f7f8c3b2097abef393ab9b58fc8c953306007badb63ad8d44eac670a80"
+    },
+    {
+      "url": "https://openreview.net/",
+      "status": "fetched",
+      "name": "OpenReview · 论文评审与版本",
+      "priority": "P0",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:40.873175+00:00",
+      "error": "",
+      "sha256": "451d7bfed3ee20a3ebf11a62fc5b6ed7c5b18af8baaf19638277edcc6919abd6"
+    },
+    {
+      "url": "https://openrouter.ai/rankings",
+      "status": "fetched",
+      "name": "OpenRouter Rankings",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:20.500383+00:00",
+      "error": "",
+      "sha256": "a03919bc4a719f6bcb1337b5b2b02728172c55fb9ceb87406fb34f7e617845e4"
+    },
+    {
+      "url": "https://opentelemetry.io",
+      "status": "fetched",
+      "name": "OpenTelemetry",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:45.608148+00:00",
+      "error": "",
+      "sha256": "41c6f21b8eb415d977176b278abf92235089935fedb8ccfe7b8305ccb7d26c44"
+    },
+    {
+      "url": "https://papers.nips.cc/",
+      "status": "fetched",
+      "name": "NeurIPS · 神经信息处理系统大会",
+      "priority": "P0",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:17.231946+00:00",
+      "error": "",
+      "sha256": "c3bd4a4fd93a352393985c9e3ae3806ca34d7026c99d73e798910496babaad37"
+    },
+    {
+      "url": "https://pekko.apache.org",
+      "status": "fetched",
+      "name": "Apache Pekko",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:07.221711+00:00",
+      "error": "",
+      "sha256": "f05666646ca6daa53d1a564e20d9e08b48447b5688f8effd638b6562c636fc63"
+    },
+    {
+      "url": "https://perfetto.dev",
+      "status": "fetched",
+      "name": "Perfetto",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:59.359380+00:00",
+      "error": "",
+      "sha256": "239c3393aa2c1f5ae63631ae2f2b54000728359aa03e91fb1df19ff5f7be2df7"
+    },
+    {
+      "url": "https://platform.openai.com/docs",
+      "status": "fetched",
+      "name": "Platform Docs",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:14.026178+00:00",
+      "error": "",
+      "sha256": "3bbaa240a08c1076c72864fbaf3ae75a2eca4eef7f672f988f19c1f96ca2d95d"
+    },
+    {
+      "url": "https://platform.openai.com/docs/guides/agents-sdk",
+      "status": "fetched",
+      "name": "OpenAI Agents SDK",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:16.923279+00:00",
+      "error": "",
+      "sha256": "8623c8e6c7dacca5d06ff2fbd6c86f88463d98a639feba17e9de529e8a51c14b"
+    },
+    {
+      "url": "https://platform.openai.com/docs/guides/function-calling",
+      "status": "fetched",
+      "name": "OpenAI Function Calling",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": true,
+      "fetched_at": "2026-11-24T18:13:22.513538+00:00",
+      "error": "",
+      "sha256": "3f76d6ff262ec1d4147ddeb88a7b00c3de399180009a14e4e15c86a5357fdb7b"
+    },
+    {
+      "url": "https://platform.openai.com/docs/guides/tools-computer-use",
+      "status": "fetched",
+      "name": "OpenAI Computer Use",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": true,
+      "fetched_at": "2026-11-24T18:13:12.115500+00:00",
+      "error": "",
+      "sha256": "a0e5f757e8ead3a158844b7b0bbc97c05968ae954ce748268ef989805c8c574e"
+    },
+    {
+      "url": "https://proceedings.mlsys.org/paper_files/paper/2026",
+      "status": "fetched",
+      "name": "MLSys",
+      "priority": "P2",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:15.225526+00:00",
+      "error": "",
+      "sha256": "9acb8ea391c4730036f745ab4c6dbdcd1ed65c2e5bd6354caabb8d3c90ae83fd"
+    },
+    {
+      "url": "https://pytorch.org/blog/",
+      "status": "fetched",
+      "name": "PyTorch · 低精度与部署",
+      "priority": "P0",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:40.915309+00:00",
+      "error": "",
+      "sha256": "8ee9164ff2b9ce25825d56a715b74ed45bda2c5b7257ef365a8b2459b728d503"
+    },
+    {
+      "url": "https://qdrant.tech",
+      "status": "fetched",
+      "name": "Qdrant",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:36.243017+00:00",
+      "error": "",
+      "sha256": "fcc8e44857f109017d008adad6aa247f2fca7ad6314068ae8eb36e6b75d622ce"
+    },
+    {
+      "url": "https://redis.io/docs/data-streams",
+      "status": "failed",
+      "name": "Redis Streams",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": null,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:15:11.478897+00:00",
+      "error": "HTTP Error 404: Not Found",
+      "sha256": ""
+    },
+    {
+      "url": "https://redpanda.com",
+      "status": "fetched",
+      "name": "Kafka / Redpanda",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:29.829674+00:00",
+      "error": "",
+      "sha256": "829aeb1bd346daa9ff6d10c29106adf533322c6e1f672333f31b97ee66acc077"
+    },
+    {
+      "url": "https://research.google",
+      "status": "fetched",
+      "name": "Google Research",
+      "priority": "P1",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:23.637767+00:00",
+      "error": "",
+      "sha256": "f786daae3562bd4038b9f27db332a58551a03898f40ce60ff15af110b8a62178"
+    },
+    {
+      "url": "https://rocm.blogs.amd.com",
+      "status": "fetched",
+      "name": "AMD ROCm",
+      "priority": "P0",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:21.979085+00:00",
+      "error": "",
+      "sha256": "6058a23d7b589afc3c8f7ed25cad8eb8ab55c13e82a27c8d7a0ac5017ba8be16"
+    },
+    {
+      "url": "https://rss.arxiv.org/rss/cs.AI",
+      "status": "fetched",
+      "name": "arXiv",
+      "priority": "P2",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": true,
+      "fetched_at": "2026-11-24T18:12:23.287530+00:00",
+      "error": "",
+      "sha256": "e92eeebeaf5392edd2b7c8daf8c1e70bd2b87485c197ecb5d90e6b32cd0f69b5"
+    },
+    {
+      "url": "https://rss.arxiv.org/rss/cs.CL",
+      "status": "fetched",
+      "name": "arXiv",
+      "priority": "P2",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:26.835208+00:00",
+      "error": "",
+      "sha256": "d2c718a803f39e955761ff085dc50ec934379980b10401fdee73d0d1499cbb62"
+    },
+    {
+      "url": "https://rss.arxiv.org/rss/cs.CV",
+      "status": "fetched",
+      "name": "arXiv",
+      "priority": "P2",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": true,
+      "fetched_at": "2026-11-24T18:13:29.535030+00:00",
+      "error": "",
+      "sha256": "5187879483ffe2e2e4284968d7e0bfe41de3e6320e609da7c81f69640fe875b5"
+    },
+    {
+      "url": "https://rss.arxiv.org/rss/cs.DC",
+      "status": "fetched",
+      "name": "arXiv",
+      "priority": "P2",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:22.993868+00:00",
+      "error": "",
+      "sha256": "28595416917f2da23c27b3c16125a2de74825871d66500899bef616a1ba533dc"
+    },
+    {
+      "url": "https://rss.arxiv.org/rss/cs.LG",
+      "status": "fetched",
+      "name": "arXiv",
+      "priority": "P2",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": true,
+      "fetched_at": "2026-11-24T18:12:21.759949+00:00",
+      "error": "",
+      "sha256": "519f79bbbc211fbd8f3c6e2bd49913ed3a78b776fdd403e7a3f81202c2cc82b9"
+    },
+    {
+      "url": "https://sambanova.ai/blog",
+      "status": "fetched",
+      "name": "SambaNova",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:56.343407+00:00",
+      "error": "",
+      "sha256": "8cab7d272e75b64125e5a1e792398efda030cb1fc3bd059541d24faca46a3bd6"
+    },
+    {
+      "url": "https://scale.com",
+      "status": "fetched",
+      "name": "Scale AI",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:41.093585+00:00",
+      "error": "",
+      "sha256": "46822c176ca3f276d43276c1438ea433b6d27815fc12eb1450232b0be206af28"
+    },
+    {
+      "url": "https://security.bytedance.com",
+      "status": "fetched",
+      "name": "字节安全研究",
+      "priority": "P2",
+      "group": "hotspot",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:25.296713+00:00",
+      "error": "",
+      "sha256": "e507ec04a380822e4be14f89a71694e467062e0f6bd39a8079cdec74654659e0"
+    },
+    {
+      "url": "https://segmentfault.com/t/ai",
+      "status": "failed",
+      "name": "思否",
+      "priority": "P2",
+      "group": "hotspot",
+      "channel_count": 1,
+      "http_status": null,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:14:47.169945+00:00",
+      "error": "HTTP Error 468: ",
+      "sha256": ""
+    },
+    {
+      "url": "https://semianalysis.com",
+      "status": "fetched",
+      "name": "SemiAnalysis",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:40.839551+00:00",
+      "error": "",
+      "sha256": "1945994ee757c7cf7326b1179056e4e6ad92523c426f66f7202972e440557469"
+    },
+    {
+      "url": "https://sentry.io/blog",
+      "status": "fetched",
+      "name": "Sentry",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:49.245842+00:00",
+      "error": "",
+      "sha256": "64679ab49816c678c627febb79cbcbba5dfc490e77e3ea25650d284576157698"
+    },
+    {
+      "url": "https://snorkel.ai",
+      "status": "fetched",
+      "name": "Snorkel AI",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:20.562491+00:00",
+      "error": "",
+      "sha256": "4f8bb0617f3a7f5658cb383517a16e72f12806570898ca0293ff77a50bf8c487"
+    },
+    {
+      "url": "https://status.openai.com",
+      "status": "fetched",
+      "name": "OpenAI Status",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:27.050269+00:00",
+      "error": "",
+      "sha256": "468bb8a49132175c434fb6ae3b2502eddbe53184521ed03b43215014277aa5c4"
+    },
+    {
+      "url": "https://techcrunch.com/category/artificial-intelligence/",
+      "status": "fetched",
+      "name": "TechCrunch AI · 产业快讯",
+      "priority": "P1",
+      "group": "hotspot",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:42.056283+00:00",
+      "error": "",
+      "sha256": "fc28be89961b72cc59b5e8ad3c2599a2d36576ec0f8d27a4f445864c2571bcd1"
+    },
+    {
+      "url": "https://temporal.io",
+      "status": "fetched",
+      "name": "Temporal",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:55.212979+00:00",
+      "error": "",
+      "sha256": "2e45e31ad1d51c6a64df3ca00d50a758880cb3c7a8529990640d06a1fdcbed9b"
+    },
+    {
+      "url": "https://tenstorrent.com/blog",
+      "status": "failed",
+      "name": "Tenstorrent",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": null,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:14:47.696500+00:00",
+      "error": "HTTP Error 404: Not Found",
+      "sha256": ""
+    },
+    {
+      "url": "https://thegradient.pub",
+      "status": "fetched",
+      "name": "The Gradient",
+      "priority": "P2",
+      "group": "hotspot",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:43.885703+00:00",
+      "error": "",
+      "sha256": "8258774c4701be0f42646bd94e05870ef3e9e9f9533d0f0a9f544f8d772d45f4"
+    },
+    {
+      "url": "https://triton-lang.org",
+      "status": "fetched",
+      "name": "Triton Language",
+      "priority": "P1",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:43.015663+00:00",
+      "error": "",
+      "sha256": "f0b21e14e48ae066499afaa8f10da4479d1eaf35d7003b68c37435d446224a27"
+    },
+    {
+      "url": "https://trulens.org",
+      "status": "fetched",
+      "name": "TruLens",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:44.309208+00:00",
+      "error": "",
+      "sha256": "a6d9379b92e4ba68b1c868a7882f42a9381bef4036cbfdc96ebc26593f7d5d1d"
+    },
+    {
+      "url": "https://tvm.apache.org",
+      "status": "fetched",
+      "name": "TVM / MLC-LLM",
+      "priority": "P1",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:40.273369+00:00",
+      "error": "",
+      "sha256": "1df53029ca7ac84629c60a0e4e4a8f364b5b8e38e383d9df7a63bc483ab078eb"
+    },
+    {
+      "url": "https://venturebeat.com/category/ai",
+      "status": "failed",
+      "name": "VentureBeat AI",
+      "priority": "P2",
+      "group": "hotspot",
+      "channel_count": 1,
+      "http_status": null,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:15:10.407345+00:00",
+      "error": "HTTP Error 429: Too Many Requests",
+      "sha256": ""
+    },
+    {
+      "url": "https://vllm.ai",
+      "status": "fetched",
+      "name": "vLLM",
+      "priority": "P0",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:26.558497+00:00",
+      "error": "",
+      "sha256": "46a237381d2c77ea7e76d865769314996a5b9f9b9bbf214bc246ef70087b586a"
+    },
+    {
+      "url": "https://wandb.ai/site/articles",
+      "status": "fetched",
+      "name": "Weights & Biases",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:32.604463+00:00",
+      "error": "",
+      "sha256": "425938c952f64e6525dd939175135c16ba7a38af65668d6536d9ba6557c75ada"
+    },
+    {
+      "url": "https://wandb.ai/site/prompts",
+      "status": "fetched",
+      "name": "Weights & Biases Prompts",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:22.299440+00:00",
+      "error": "",
+      "sha256": "089abc0a3bba73b3ce1eb87b7ae79b174fe9426debd6b8fd52a075c68dcb9deb"
+    },
+    {
+      "url": "https://wasmcloud.com",
+      "status": "fetched",
+      "name": "wasmCloud",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:34.042733+00:00",
+      "error": "",
+      "sha256": "53854024eaebc8345b4e82f4b6b4f3382cd7154d007bf31b87302fafbdade4b8"
+    },
+    {
+      "url": "https://weaviate.io",
+      "status": "fetched",
+      "name": "Weaviate",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:33.549766+00:00",
+      "error": "",
+      "sha256": "90046fa7b2355d0fca7abc0491d29da7ce84eb26e61b88df423bb289694a485c"
+    },
+    {
+      "url": "https://whylabs.ai",
+      "status": "fetched",
+      "name": "WhyLabs",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:09.100582+00:00",
+      "error": "",
+      "sha256": "cfebbcbbebfb6907dd9207d2861fdd65c5bd9a812d19424f847263ab9fa5611e"
+    },
+    {
+      "url": "https://www.agentops.ai",
+      "status": "fetched",
+      "name": "AgentOps",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:50.956676+00:00",
+      "error": "",
+      "sha256": "bca24a17c6244d5d0b5e13b1d3e89a37301b967bb45521c8660b75b60657632c"
+    },
+    {
+      "url": "https://www.aios.foundation",
+      "status": "fetched",
+      "name": "AIOS Foundation",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:18.005088+00:00",
+      "error": "",
+      "sha256": "d2f17cf418195cfe29009ef5056a9ad8d30e7f4d642bbfcc9b49787248a12dfa"
+    },
+    {
+      "url": "https://www.aitom.com",
+      "status": "failed",
+      "name": "AI科技媒体",
+      "priority": "P2",
+      "group": "hotspot",
+      "channel_count": 1,
+      "http_status": null,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:15:10.945792+00:00",
+      "error": "<urlopen error [SSL: TLSV1_UNRECOGNIZED_NAME] tlsv1 unrecognized name (_ssl.c:1129)>",
+      "sha256": ""
+    },
+    {
+      "url": "https://www.anthropic.com/news",
+      "status": "fetched",
+      "name": "Anthropic · Blog",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:32.482550+00:00",
+      "error": "",
+      "sha256": "8a3da3906a3147ef68f44131a23ab3d744865c06331d78c77af2db0410e7a096"
+    },
+    {
+      "url": "https://www.anthropic.com/research",
+      "status": "fetched",
+      "name": "Anthropic 安全研究",
+      "priority": "P2",
+      "group": "hotspot",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:33.263708+00:00",
+      "error": "",
+      "sha256": "8c6748d6f72277431c44ff2263095e486f9c03dfabda209d6386c2b8d029a790"
+    },
+    {
+      "url": "https://www.anyscale.com",
+      "status": "fetched",
+      "name": "Anyscale",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:33.353025+00:00",
+      "error": "",
+      "sha256": "878c981231e8c8240fef398061423e62484368f1d75efe0e180214918d84b4e3"
+    },
+    {
+      "url": "https://www.baseten.co",
+      "status": "fetched",
+      "name": "Baseten",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:10.368015+00:00",
+      "error": "",
+      "sha256": "eaca0cf145ce3bf860c67455f9aadc95a18244d7c6d8b43b7e8b9d3b238d7dca"
+    },
+    {
+      "url": "https://www.bilibili.com/v/popular/history?tab=科技",
+      "status": "fetched",
+      "name": "B站AI技术区",
+      "priority": "P2",
+      "group": "hotspot",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:15:11.486857+00:00",
+      "error": "",
+      "sha256": "f66c3f1f54e8172e138aba4d7e2eacd1659e3eacd5a9d70455484baffafd3d46"
+    },
+    {
+      "url": "https://www.braintrust.dev",
+      "status": "fetched",
+      "name": "Braintrust",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:34.472228+00:00",
+      "error": "",
+      "sha256": "efe63c75a3169e400dcfc08e69717006c80d76790f5d3466ff3345e7cdc5dfe3"
+    },
+    {
+      "url": "https://www.cac.gov.cn",
+      "status": "fetched",
+      "name": "网络安全审查办公室",
+      "priority": "P2",
+      "group": "hotspot",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:23.705968+00:00",
+      "error": "",
+      "sha256": "11726f94be9f21684d26260aef1d7ad01c9b3af75610da172616c98ab794d74d"
+    },
+    {
+      "url": "https://www.caict.ac.cn",
+      "status": "failed",
+      "name": "中国信通院AI安全",
+      "priority": "P2",
+      "group": "hotspot",
+      "channel_count": 1,
+      "http_status": null,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:15:23.902008+00:00",
+      "error": "HTTP Error 412: Precondition Failed",
+      "sha256": ""
+    },
+    {
+      "url": "https://www.cerebras.ai/blog",
+      "status": "fetched",
+      "name": "Cerebras",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": true,
+      "fetched_at": "2026-11-24T18:13:18.969783+00:00",
+      "error": "",
+      "sha256": "19f591a4a0e812bcc73666380ef010191b7cd040f820ae91453e0a2e265df5e2"
+    },
+    {
+      "url": "https://www.cognition.ai",
+      "status": "fetched",
+      "name": "Cognition AI",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:01.859588+00:00",
+      "error": "",
+      "sha256": "e9694e422938c015cb7953fff41de0d8e89904faec5e5580ca95c61e03578354"
+    },
+    {
+      "url": "https://www.corl.org/",
+      "status": "fetched",
+      "name": "CoRL · 官方论文入口",
+      "priority": "P2",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:27.651113+00:00",
+      "error": "",
+      "sha256": "b94e01c35c55f007d2a938ceaa737a1a75a61128c17bdd1f47a789e92782df01"
+    },
+    {
+      "url": "https://www.crewai.io",
+      "status": "failed",
+      "name": "CrewAI Blog",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": null,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:15:11.143331+00:00",
+      "error": "HTTP Error 403: Forbidden",
+      "sha256": ""
+    },
+    {
+      "url": "https://www.databricks.com/blog",
+      "status": "fetched",
+      "name": "Databricks Blog",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:15.814631+00:00",
+      "error": "",
+      "sha256": "d4c59cb35f4aeba12e7292142c722b794c3a22c1e8d28b992162be1a12953faf"
+    },
+    {
+      "url": "https://www.deeplearning.ai/the-batch/",
+      "status": "fetched",
+      "name": "The Batch · AI周刊",
+      "priority": "P1",
+      "group": "hotspot",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:44.266979+00:00",
+      "error": "",
+      "sha256": "143bc0ab57251a705899d0009ed704aa3919db80a44972afaa0293f16bb597f5"
+    },
+    {
+      "url": "https://www.deepseek.com",
+      "status": "fetched",
+      "name": "DeepSeek · Official",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:08.964208+00:00",
+      "error": "",
+      "sha256": "3b248d5babf52e4ab2606b8e6fae8208dc9f5a65a0e0a39735fb83333586e8b9"
+    },
+    {
+      "url": "https://www.glean.com",
+      "status": "fetched",
+      "name": "Glean",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:03.918380+00:00",
+      "error": "",
+      "sha256": "03ea13f3cc32baf83b258b9a0dab3da45bdd264ae8643e5c937924c395148cb9"
+    },
+    {
+      "url": "https://www.gremlin.com",
+      "status": "fetched",
+      "name": "Gremlin",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:29.684272+00:00",
+      "error": "",
+      "sha256": "94e3db7fdf0049de948952b26380d599e3c9f0f7e57c4e247d5919f85ab073dd"
+    },
+    {
+      "url": "https://www.harvey.ai",
+      "status": "fetched",
+      "name": "Harvey AI",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:35.348985+00:00",
+      "error": "",
+      "sha256": "94f4b1ad7d5b67bec5cf96671d56dd2c5268fce2621c77ba2c34f4d60fb68cc5"
+    },
+    {
+      "url": "https://www.helicone.ai",
+      "status": "fetched",
+      "name": "Helicone",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:20.675792+00:00",
+      "error": "",
+      "sha256": "6b0f0e640fbaf86c67c4e38bd4ae3c42bbe60d26e80b23cad156ce4898a2c3fc"
+    },
+    {
+      "url": "https://www.hiascend.com/",
+      "status": "fetched",
+      "name": "昇腾社区 · 平台与官方动态",
+      "priority": "P0",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:22.703019+00:00",
+      "error": "",
+      "sha256": "c4cc9029381bdac16221cad28e5f98241478e1ec32289c15727f15bfdd5d6f2b"
+    },
+    {
+      "url": "https://www.hisilicon.com",
+      "status": "fetched",
+      "name": "华为海思AI算力",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:59.675088+00:00",
+      "error": "",
+      "sha256": "d962445f93d4c6894a90718e2d8736f7e2728c952ab5844a13988a4e40ff6c77"
+    },
+    {
+      "url": "https://www.honeycomb.io/blog",
+      "status": "fetched",
+      "name": "Honeycomb",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": true,
+      "fetched_at": "2026-11-24T18:13:21.648295+00:00",
+      "error": "",
+      "sha256": "5e8bf26f7f0f18e37cd7fd66ab0d91171add75f7c593ed44f5a8421fbfd37757"
+    },
+    {
+      "url": "https://www.huaweicloud.com/product/pangu.html",
+      "status": "fetched",
+      "name": "华为云盘古",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:29.505639+00:00",
+      "error": "",
+      "sha256": "7449124592cd34e8989a9e3bc8e8db59f8da1dd0d9325bdd0452ece48c01c415"
+    },
+    {
+      "url": "https://www.ieee-security.org",
+      "status": "fetched",
+      "name": "IEEE S&P",
+      "priority": "P2",
+      "group": "hotspot",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:16.709023+00:00",
+      "error": "",
+      "sha256": "e35592345f2cbef281d2f4bdaf8ea088f707f5b005aaf844244c31d2411789b7"
+    },
+    {
+      "url": "https://www.jaegertracing.io",
+      "status": "fetched",
+      "name": "Jaeger",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:46.542021+00:00",
+      "error": "",
+      "sha256": "f25aef25149600d73fd4f5247e4a4e1f417ddf41d6ecd94fce6c2497cb11e2a0"
+    },
+    {
+      "url": "https://www.jiaziguangnian.com",
+      "status": "failed",
+      "name": "甲子光年",
+      "priority": "P2",
+      "group": "hotspot",
+      "channel_count": 1,
+      "http_status": null,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:14:48.106249+00:00",
+      "error": "[Errno 11001] getaddrinfo failed",
+      "sha256": ""
+    },
+    {
+      "url": "https://www.jiqizhixin.com/",
+      "status": "fetched",
+      "name": "机器之心 · 中文技术资讯",
+      "priority": "P1",
+      "group": "hotspot",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:37.397194+00:00",
+      "error": "",
+      "sha256": "9573d4787fc6ae3bc90a26531de26313131e0001aa2d269a4461ce70f0a079d1"
+    },
+    {
+      "url": "https://www.kubeflow.org",
+      "status": "fetched",
+      "name": "Kubeflow",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:32.590545+00:00",
+      "error": "",
+      "sha256": "836122802ee78ced9c42c7a970e4bfc7d01b5e0afa7f745618c23467567944ba"
+    },
+    {
+      "url": "https://www.langchain.com/blog",
+      "status": "fetched",
+      "name": "LangChain Blog",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:28.646985+00:00",
+      "error": "",
+      "sha256": "2f737194e341f1246ceb7e4c8d451a96cf3a9138aff69b0f38174062e2abefd8"
+    },
+    {
+      "url": "https://www.langchain.com/langsmith",
+      "status": "fetched",
+      "name": "LangSmith",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:32.318597+00:00",
+      "error": "",
+      "sha256": "e89fce71b6313566a448326f8982878be3c53e2a77b92356bc74629a4c1a4278"
+    },
+    {
+      "url": "https://www.latent.space",
+      "status": "fetched",
+      "name": "Latent Space",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:18.513912+00:00",
+      "error": "",
+      "sha256": "5682c3471ee5eddd0e92003ef233c6637d625043a527e3ec57b323d489a5e281"
+    },
+    {
+      "url": "https://www.lesswrong.com",
+      "status": "fetched",
+      "name": "LessWrong / 对齐论坛",
+      "priority": "P2",
+      "group": "hotspot",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:59.574144+00:00",
+      "error": "",
+      "sha256": "fc298206a8c3a72ad3f7c20ad36d917ede7e76a3cc32669641dd125b13eaa585"
+    },
+    {
+      "url": "https://www.letta.com",
+      "status": "fetched",
+      "name": "Letta",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:24.632786+00:00",
+      "error": "",
+      "sha256": "55792bb408236d75200e4459c44341e4315c39f783d09fde10165a53930b6779"
+    },
+    {
+      "url": "https://www.microsoft.com/en-us/microsoft-copilot/microsoft-copilot-studio",
+      "status": "fetched",
+      "name": "Microsoft Copilot Studio",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:29.550133+00:00",
+      "error": "",
+      "sha256": "5fe79c5ff27ac04b6bf0817a249c2dc5514c5cae33103c97b12eee22502ad1d1"
+    },
+    {
+      "url": "https://www.mindspore.cn",
+      "status": "fetched",
+      "name": "MindSpore",
+      "priority": "P0",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:54.649548+00:00",
+      "error": "",
+      "sha256": "7b684aa35bdd6ddcf7bd6e2b6ac4aecdf90e2588e470ccdc8d482262f5905f4f"
+    },
+    {
+      "url": "https://www.ndss-symposium.org",
+      "status": "fetched",
+      "name": "NDSS",
+      "priority": "P2",
+      "group": "hotspot",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:17.479257+00:00",
+      "error": "",
+      "sha256": "4ffa8bcdd2ba9fe365e804c23725366aee0696ed313c5428365397d2e988f89b"
+    },
+    {
+      "url": "https://www.nvidia.com/gtc",
+      "status": "fetched",
+      "name": "GTC (NVIDIA)",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:47.523018+00:00",
+      "error": "",
+      "sha256": "d015b82a85a075ab08ce6742e15599e0e93f9e031839d0de68d7926cd29e514b"
+    },
+    {
+      "url": "https://www.openucx.org",
+      "status": "failed",
+      "name": "UCX",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": null,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:14:48.372540+00:00",
+      "error": "[Errno 11001] getaddrinfo failed",
+      "sha256": ""
+    },
+    {
+      "url": "https://www.patronus.ai",
+      "status": "fetched",
+      "name": "Patronus AI",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:34.911737+00:00",
+      "error": "",
+      "sha256": "a41271dea6b37f8285692a9689ab8626e01a6235d68b9ed42481866ffadaf0db"
+    },
+    {
+      "url": "https://www.prefect.io",
+      "status": "fetched",
+      "name": "Prefect",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:03.285528+00:00",
+      "error": "",
+      "sha256": "20f9af713783034c772e4b63f6018ebddf1808e58d2080be8cd91af681bdfc58"
+    },
+    {
+      "url": "https://www.qbitai.com",
+      "status": "fetched",
+      "name": "量子位",
+      "priority": "P1",
+      "group": "hotspot",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:27.722149+00:00",
+      "error": "",
+      "sha256": "d5130c814a386e41cd03c9741a753a24be2ae6067d2dec62a3992605fc959c5b"
+    },
+    {
+      "url": "https://www.ray.io",
+      "status": "fetched",
+      "name": "Ray",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:46.379294+00:00",
+      "error": "",
+      "sha256": "f1b0c9fca7cb679781a9f1de3293d7cf82cac96fcdd0dff07d4206b3defe8512"
+    },
+    {
+      "url": "https://www.reddit.com/r/MachineLearning",
+      "status": "failed",
+      "name": "Reddit r/MachineLearning",
+      "priority": "P2",
+      "group": "hotspot",
+      "channel_count": 1,
+      "http_status": null,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:14:47.168759+00:00",
+      "error": "HTTP Error 403: Blocked",
+      "sha256": ""
+    },
+    {
+      "url": "https://www.sequoiacap.com/ai",
+      "status": "failed",
+      "name": "Sequoia AI",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": null,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:15:23.861424+00:00",
+      "error": "HTTP Error 404: Not Found",
+      "sha256": ""
+    },
+    {
+      "url": "https://www.servicenow.com/products/ai.html",
+      "status": "failed",
+      "name": "ServiceNow AI",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": null,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:15:11.487426+00:00",
+      "error": "HTTP Error 404: Not Found",
+      "sha256": ""
+    },
+    {
+      "url": "https://www.sigsac.org/ccs",
+      "status": "fetched",
+      "name": "CCS",
+      "priority": "P2",
+      "group": "hotspot",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:45.432953+00:00",
+      "error": "",
+      "sha256": "4d632db211c15d61a2e9af1fad2193e67e2c2fe5ba7ca8513398f9ec95228de3"
+    },
+    {
+      "url": "https://www.together.ai/blog",
+      "status": "fetched",
+      "name": "Together AI · 推理工程",
+      "priority": "P1",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:45.345789+00:00",
+      "error": "",
+      "sha256": "1ff94b7f3eb2b41da0bf302593cbb74f9ab22e560cf788d5e6df1dcc506a4ef7"
+    },
+    {
+      "url": "https://www.uipath.com/product/ai",
+      "status": "failed",
+      "name": "UiPath AI",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": null,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:15:23.793789+00:00",
+      "error": "HTTP Error 404: Not Found",
+      "sha256": ""
+    },
+    {
+      "url": "https://www.usenix.org/conference/osdi25/technical-sessions",
+      "status": "fetched",
+      "name": "OSDI / SOSP",
+      "priority": "P2",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:42.441037+00:00",
+      "error": "",
+      "sha256": "fb813e680c73ba6f6959b42907b606fe1365cab07110c8249ce624235d588a50"
+    },
+    {
+      "url": "https://www.usenix.org/conference/osdi26/technical-sessions",
+      "status": "fetched",
+      "name": "OSDI / SOSP",
+      "priority": "P1",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:32.311110+00:00",
+      "error": "",
+      "sha256": "89ca34c8f05f1d569e21df9e2cfbfd9c6eb453552f77ced732f74da177f699b7"
+    },
+    {
+      "url": "https://www.usenix.org/conferences/atc",
+      "status": "fetched",
+      "name": "USENIX ATC",
+      "priority": "P1",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:33.633683+00:00",
+      "error": "",
+      "sha256": "52c24dd58e6fd2093823c3cf20772264f220a858f8090b0f17ef3613b318856a"
+    },
+    {
+      "url": "https://www.usenix.org/osdi",
+      "status": "fetched",
+      "name": "OSDI / SOSP",
+      "priority": "P2",
+      "group": "academic",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:15:23.578525+00:00",
+      "error": "",
+      "sha256": "8355e48b3c4b8b0995535585c7a0b460655e13855bf5054e53c797593d508551"
+    },
+    {
+      "url": "https://www.usenix.org/security",
+      "status": "fetched",
+      "name": "USENIX Security",
+      "priority": "P2",
+      "group": "hotspot",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:17.299242+00:00",
+      "error": "",
+      "sha256": "2497cd6dd21e3c1c7fa62ee9848a403a7fa3fa5e25d1201e8a1151871138a1ae"
+    },
+    {
+      "url": "https://www.volcengine.com",
+      "status": "fetched",
+      "name": "火山引擎",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:21.138830+00:00",
+      "error": "",
+      "sha256": "4df4bdaed89a258a3c2beb6b7a97236b3acb869bb95336cdbcf74be1e57af777"
+    },
+    {
+      "url": "https://www.volcengine.com/product/doubao",
+      "status": "fetched",
+      "name": "豆包大模型",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:18.987221+00:00",
+      "error": "",
+      "sha256": "be760003940f94526025cc20bff49659ae90e2ed77de5f70c5b0453c00799b60"
+    },
+    {
+      "url": "https://www.w3.org/TR/vc-data-model",
+      "status": "fetched",
+      "name": "Verifiable Credentials",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:13:08.087954+00:00",
+      "error": "",
+      "sha256": "a9196a3d0b6601356c4e127bad24f8c7f2c17f6ed22e41b35755a910104156f8"
+    },
+    {
+      "url": "https://www.zep.com",
+      "status": "fetched",
+      "name": "Zep",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:03.004179+00:00",
+      "error": "",
+      "sha256": "ab0f5be64437f9dfb2f0f920232f9ba539561fb92f775ca9b89a3939d9a79772"
+    },
+    {
+      "url": "https://www.zhihu.com/topic/AI",
+      "status": "failed",
+      "name": "知乎AI专栏",
+      "priority": "P2",
+      "group": "hotspot",
+      "channel_count": 1,
+      "http_status": null,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:15:23.976503+00:00",
+      "error": "HTTP Error 404: Not Found",
+      "sha256": ""
+    },
+    {
+      "url": "https://x.com/_akhaliq",
+      "status": "fetched",
+      "name": "X @_akhaliq",
+      "priority": "P2",
+      "group": "hotspot",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:57.930946+00:00",
+      "error": "",
+      "sha256": "44711379c59773bc50900d94a56fe8d5d16068a2cd2ee3711b273285e9d10215"
+    },
+    {
+      "url": "https://x.com/swyx",
+      "status": "fetched",
+      "name": "X @swyx",
+      "priority": "P2",
+      "group": "hotspot",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:12:31.215622+00:00",
+      "error": "",
+      "sha256": "cda9c5af56aedea932e801f933cf993866b49018f44fe3afffdab877a6faef6d"
+    },
+    {
+      "url": "https://zapier.com/ai",
+      "status": "fetched",
+      "name": "Zapier AI",
+      "priority": "P2",
+      "group": "industry",
+      "channel_count": 1,
+      "http_status": 200,
+      "truncated": false,
+      "fetched_at": "2026-11-24T18:11:46.879492+00:00",
+      "error": "",
+      "sha256": "2865effe7a11081a7df31dea2fa8cdd0e0d16e95f0f5947f1d05a353a1aa7a05"
+    }
+  ],
+  "candidates": [
+    {
+      "paper_id": "2610.27815",
+      "title": "ProVe: Proposer-Verifier Decoding",
+      "canonical_url": "https://arxiv.org/abs/2610.27815",
+      "community_dates": [
+        "2026-11-03"
+      ],
+      "matched_topics": {
+        "iteration-3": [
+          {
+            "field": "abstract",
+            "match": "Speculative decod"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2610.35850",
+      "title": "OSWAM: An Effective World Action Model with One-Step Action Generation",
+      "canonical_url": "https://arxiv.org/abs/2610.35850",
+      "community_dates": [
+        "2026-11-02"
+      ],
+      "matched_topics": {
+        "iteration-3": [
+          {
+            "field": "abstract",
+            "match": "diffusion step"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2610.36896",
+      "title": "PREEN: Exemplar-Based Color Style Transfer with Smartphone Editor Presets",
+      "canonical_url": "https://arxiv.org/abs/2610.36896",
+      "community_dates": [
+        "2026-11-09"
+      ],
+      "matched_topics": {
+        "evaluation-1": [
+          {
+            "field": "abstract",
+            "match": "benchmark, PREEN applies the reference's color while preserving"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2610.37919",
+      "title": "SciGame: Let Agents Play the Scientific Discovery Games in the Real and Counterfactual World",
+      "canonical_url": "https://arxiv.org/abs/2610.37919",
+      "community_dates": [
+        "2026-11-02"
+      ],
+      "matched_topics": {
+        "evaluation-1": [
+          {
+            "field": "abstract",
+            "match": "benchmarks mix law inference"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2610.38623",
+      "title": "Cross-Primitive Consistency in Jev",
+      "canonical_url": "https://arxiv.org/abs/2610.38623",
+      "community_dates": [
+        "2026-11-03"
+      ],
+      "matched_topics": {
+        "evaluation-1": [
+          {
+            "field": "abstract",
+            "match": "benchmark for assessing cross-primitive consistency while preserving"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2610.40293",
+      "title": "MAServeBench: Benchmarking Multi-Agent LLM Serving Systems with Hierarchical Collaboration Workloads",
+      "canonical_url": "https://arxiv.org/abs/2610.40293",
+      "community_dates": [
+        "2026-11-03"
+      ],
+      "matched_topics": {
+        "evaluation-1": [
+          {
+            "field": "title",
+            "match": "Benchmarking Multi-Agent LLM Serving"
+          },
+          {
+            "field": "abstract",
+            "match": "benchmarking these effects requires capturing the collaboration rules that generate serving"
+          },
+          {
+            "field": "abstract",
+            "match": "benchmark that treats multi-agent collaboration as a configurable dimension of serving workloads for LLM serving"
+          }
+        ],
+        "hardware-1": [
+          {
+            "field": "abstract",
+            "match": "NPU"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.01182",
+      "title": "Fast and Exact Relative-Position Attention via Structure-Aware Kernels",
+      "canonical_url": "https://arxiv.org/abs/2611.01182",
+      "community_dates": [
+        "2026-11-09"
+      ],
+      "matched_topics": {
+        "operators-1": [
+          {
+            "field": "abstract",
+            "match": "Triton"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.02501",
+      "title": "SpecPilot: Autonomous Algorithm Discovery and Systems Optimization for Speculative Decoding",
+      "canonical_url": "https://arxiv.org/abs/2611.02501",
+      "community_dates": [
+        "2026-11-04"
+      ],
+      "matched_topics": {
+        "evaluation-1": [
+          {
+            "field": "abstract",
+            "match": "GPU platforms and five benchmark"
+          }
+        ],
+        "iteration-3": [
+          {
+            "field": "title",
+            "match": "Speculative Decod"
+          },
+          {
+            "field": "abstract",
+            "match": "Speculative decod"
+          },
+          {
+            "field": "abstract",
+            "match": "speculative decod"
+          }
+        ],
+        "scheduling-3": [
+          {
+            "field": "abstract",
+            "match": "batching"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.02846",
+      "title": "SpecOPD: Branch-Parallel On-Policy Distillation for Speculative Decoding",
+      "canonical_url": "https://arxiv.org/abs/2611.02846",
+      "community_dates": [
+        "2026-11-05"
+      ],
+      "matched_topics": {
+        "iteration-2": [
+          {
+            "field": "abstract",
+            "match": "sparse attention"
+          }
+        ],
+        "iteration-3": [
+          {
+            "field": "title",
+            "match": "Speculative Decod"
+          },
+          {
+            "field": "abstract",
+            "match": "Speculative decod"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.03142",
+      "title": "DepthGraft: Structural Regularization through Hierarchical Cross-Layer KV Reconstruction",
+      "canonical_url": "https://arxiv.org/abs/2611.03142",
+      "community_dates": [
+        "2026-11-11"
+      ],
+      "matched_topics": {
+        "iteration-1": [
+          {
+            "field": "abstract",
+            "match": "KV cach"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.03330",
+      "title": "The SIMPLE Law for Energy Cost of LLM Inference",
+      "canonical_url": "https://arxiv.org/abs/2611.03330",
+      "community_dates": [
+        "2026-11-05"
+      ],
+      "matched_topics": {
+        "iteration-1": [
+          {
+            "field": "abstract",
+            "match": "KV-cach"
+          },
+          {
+            "field": "abstract",
+            "match": "prefix cach"
+          }
+        ],
+        "scheduling-3": [
+          {
+            "field": "abstract",
+            "match": "prefill from decode"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.03344",
+      "title": "FLAMIA: FLAsh MIcroscaling Attention for Fast and Causally Safe Training on Blackwell",
+      "canonical_url": "https://arxiv.org/abs/2611.03344",
+      "community_dates": [
+        "2026-11-03"
+      ],
+      "matched_topics": {
+        "operators-1": [
+          {
+            "field": "abstract",
+            "match": "matrix multipli"
+          },
+          {
+            "field": "abstract",
+            "match": "kernel optimiz"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.03517",
+      "title": "Ask, Don't Equip: Question-Driven Coding Agents for Deep Kernel Optimization",
+      "canonical_url": "https://arxiv.org/abs/2611.03517",
+      "community_dates": [
+        "2026-11-05"
+      ],
+      "matched_topics": {
+        "operators-1": [
+          {
+            "field": "title",
+            "match": "Kernel Optimiz"
+          },
+          {
+            "field": "abstract",
+            "match": "kernel optimiz"
+          },
+          {
+            "field": "abstract",
+            "match": "CUDA kernel"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.03768",
+      "title": "Multi-layer Indexer: Overlapping Selection and Attention in DeepSeek Sparse Attention",
+      "canonical_url": "https://arxiv.org/abs/2611.03768",
+      "community_dates": [
+        "2026-11-05"
+      ],
+      "matched_topics": {
+        "iteration-2": [
+          {
+            "field": "title",
+            "match": "Sparse Attention"
+          },
+          {
+            "field": "abstract",
+            "match": "Sparse attention"
+          },
+          {
+            "field": "abstract",
+            "match": "Sparse Attention"
+          },
+          {
+            "field": "abstract",
+            "match": "sparse attention"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.03998",
+      "title": "Dory1.0-4B: A Looped Normalized-GPT",
+      "canonical_url": "https://arxiv.org/abs/2611.03998",
+      "community_dates": [
+        "2026-11-04"
+      ],
+      "matched_topics": {
+        "iteration-1": [
+          {
+            "field": "abstract",
+            "match": "KV-cach"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.04449",
+      "title": "Near-Zero Token Embeddings Silently Stall Training in Gated Sequence Models",
+      "canonical_url": "https://arxiv.org/abs/2611.04449",
+      "community_dates": [
+        "2026-11-04"
+      ],
+      "matched_topics": {
+        "operators-1": [
+          {
+            "field": "abstract",
+            "match": "RMSNorm"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.05304",
+      "title": "LoopVQ: Sub 1-bit KV Cache Quantization for Looped Transformers",
+      "canonical_url": "https://arxiv.org/abs/2611.05304",
+      "community_dates": [
+        "2026-11-05"
+      ],
+      "matched_topics": {
+        "iteration-1": [
+          {
+            "field": "title",
+            "match": "KV Cach"
+          },
+          {
+            "field": "abstract",
+            "match": "KV cach"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.05345",
+      "title": "Adversarial Speculative Reasoning Improves Long Horizon Agents",
+      "canonical_url": "https://arxiv.org/abs/2611.05345",
+      "community_dates": [
+        "2026-11-04"
+      ],
+      "matched_topics": {
+        "iteration-3": [
+          {
+            "field": "abstract",
+            "match": "Speculative decod"
+          },
+          {
+            "field": "abstract",
+            "match": "draft model"
+          },
+          {
+            "field": "abstract",
+            "match": "speculative decod"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.06425",
+      "title": "D3D: Decoupled Diffusion Drafting for Asynchronous Speculative Decoding",
+      "canonical_url": "https://arxiv.org/abs/2611.06425",
+      "community_dates": [
+        "2026-11-05"
+      ],
+      "matched_topics": {
+        "iteration-3": [
+          {
+            "field": "title",
+            "match": "Speculative Decod"
+          },
+          {
+            "field": "abstract",
+            "match": "speculative decod"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.06500",
+      "title": "Tools Need Not Speak in Text: Latent Context Compression for Agents",
+      "canonical_url": "https://arxiv.org/abs/2611.06500",
+      "community_dates": [
+        "2026-11-06"
+      ],
+      "matched_topics": {
+        "iteration-2": [
+          {
+            "field": "abstract",
+            "match": "token prun"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.06741",
+      "title": "TailSteer: Trajectory-Tail Steering for Drift-Resistant Multi-turn Image Editing",
+      "canonical_url": "https://arxiv.org/abs/2611.06741",
+      "community_dates": [
+        "2026-11-06"
+      ],
+      "matched_topics": {
+        "evaluation-1": [
+          {
+            "field": "abstract",
+            "match": "serving base-model performance on extensive text-to-image and single-image editing benchmark"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.06844",
+      "title": "Where to Connect? Boosting MLLMs via Dynamic Gated Pathways across ALL ViT and LLM Layers",
+      "canonical_url": "https://arxiv.org/abs/2611.06844",
+      "community_dates": [
+        "2026-11-09"
+      ],
+      "matched_topics": {
+        "operators-2": [
+          {
+            "field": "abstract",
+            "match": "all-to-all"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.06982",
+      "title": "Decode Before You Hear: Speculative Listening for Chunk-Interleaved Full-Duplex Speech Language Models",
+      "canonical_url": "https://arxiv.org/abs/2611.06982",
+      "community_dates": [
+        "2026-11-06"
+      ],
+      "matched_topics": {
+        "iteration-3": [
+          {
+            "field": "abstract",
+            "match": "speculative decod"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.07025",
+      "title": "LowRAM: Low-Rank Keys and Amortised Values for Composable KV Cache Compression at Test-Time",
+      "canonical_url": "https://arxiv.org/abs/2611.07025",
+      "community_dates": [
+        "2026-11-09"
+      ],
+      "matched_topics": {
+        "iteration-1": [
+          {
+            "field": "title",
+            "match": "KV Cach"
+          },
+          {
+            "field": "abstract",
+            "match": "KV cach"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.07613",
+      "title": "Towards Real-Time Full-Waveform LiDAR Transformers via Intensity-Guided Token Reduction and Physics-Aware Augmentation",
+      "canonical_url": "https://arxiv.org/abs/2611.07613",
+      "community_dates": [
+        "2026-11-06"
+      ],
+      "matched_topics": {
+        "evaluation-1": [
+          {
+            "field": "abstract",
+            "match": "benchmark, FWL-ToPM achieves over 8 times speedup at real-time throughput"
+          }
+        ],
+        "iteration-2": [
+          {
+            "field": "abstract",
+            "match": "token prun"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.07723",
+      "title": "Static Recovery Is Not Dynamic Stability: Dynamics-Aware Benchmarking of Protein Motif Scaffolding",
+      "canonical_url": "https://arxiv.org/abs/2611.07723",
+      "community_dates": [
+        "2026-11-09"
+      ],
+      "matched_topics": {
+        "evaluation-1": [
+          {
+            "field": "abstract",
+            "match": "benchmark, it compares motif drift, scaffold drift, motif-contact preservation, and motif-dihedral free-energy"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.08290",
+      "title": "AutoCompress: Automated Hardware-Guided Model Compression",
+      "canonical_url": "https://arxiv.org/abs/2611.08290",
+      "community_dates": [
+        "2026-11-09"
+      ],
+      "matched_topics": {
+        "evaluation-1": [
+          {
+            "field": "abstract",
+            "match": "serving at 128K context, retaining 95% of its mean benchmark"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.08483",
+      "title": "SwarmEvolve: Latent Agent Swarms for Evolutionary Discovery and Optimization",
+      "canonical_url": "https://arxiv.org/abs/2611.08483",
+      "community_dates": [
+        "2026-11-06"
+      ],
+      "matched_topics": {
+        "iteration-1": [
+          {
+            "field": "abstract",
+            "match": "KV cach"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.09195",
+      "title": "InstantHMR : Real-Time Human Mesh Recovery on Your Phone",
+      "canonical_url": "https://arxiv.org/abs/2611.09195",
+      "community_dates": [
+        "2026-11-10"
+      ],
+      "matched_topics": {
+        "hardware-1": [
+          {
+            "field": "abstract",
+            "match": "NPU"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.09825",
+      "title": "BitDecoding-FP4: Native FP4 KV Cache Decoding via Algorithm-System Co-Design",
+      "canonical_url": "https://arxiv.org/abs/2611.09825",
+      "community_dates": [
+        "2026-11-17"
+      ],
+      "matched_topics": {
+        "iteration-1": [
+          {
+            "field": "title",
+            "match": "KV Cach"
+          },
+          {
+            "field": "abstract",
+            "match": "KV cach"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.09987",
+      "title": "Stochastic Deep Supervision for Gallery-Consistent Early-Exit Face Recognition",
+      "canonical_url": "https://arxiv.org/abs/2611.09987",
+      "community_dates": [
+        "2026-11-10"
+      ],
+      "matched_topics": {
+        "iteration-3": [
+          {
+            "field": "abstract",
+            "match": "early exit"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.11450",
+      "title": "How Much Training-Inference Mismatch Can On-Policy Distillation Tolerate?",
+      "canonical_url": "https://arxiv.org/abs/2611.11450",
+      "community_dates": [
+        "2026-11-10"
+      ],
+      "matched_topics": {
+        "iteration-1": [
+          {
+            "field": "abstract",
+            "match": "KV-cach"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.11995",
+      "title": "Infrathon: Benchmarking Language Agents for Real-World, Long-Horizon AI Infra Optimization",
+      "canonical_url": "https://arxiv.org/abs/2611.11995",
+      "community_dates": [
+        "2026-11-10"
+      ],
+      "matched_topics": {
+        "iteration-1": [
+          {
+            "field": "abstract",
+            "match": "KV-cach"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.12304",
+      "title": "Evolving Infra: Agent-Adaptive LLM Serving at Scale",
+      "canonical_url": "https://arxiv.org/abs/2611.12304",
+      "community_dates": [
+        "2026-11-12"
+      ],
+      "matched_topics": {
+        "iteration-1": [
+          {
+            "field": "abstract",
+            "match": "KV cach"
+          }
+        ],
+        "scheduling-3": [
+          {
+            "field": "abstract",
+            "match": "prefill--decode"
+          },
+          {
+            "field": "abstract",
+            "match": "prefill and decode"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.13766",
+      "title": "FAME-QP: A GPU-Accelerated Quadratic-Programming Solver for Real-Time Model Predictive Control",
+      "canonical_url": "https://arxiv.org/abs/2611.13766",
+      "community_dates": [
+        "2026-11-12"
+      ],
+      "matched_topics": {
+        "evaluation-1": [
+          {
+            "field": "abstract",
+            "match": "benchmarks and simulated humanoid and quadrotor control experiments demonstrate reduced latency"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.14848",
+      "title": "Tideway: Phase-Aware Tiered Memory Management for MoE Inference on Consumer Devices",
+      "canonical_url": "https://arxiv.org/abs/2611.14848",
+      "community_dates": [
+        "2026-11-19"
+      ],
+      "matched_topics": {
+        "scheduling-3": [
+          {
+            "field": "abstract",
+            "match": "prefill and decode"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.16661",
+      "title": "Reducing Batch Makespan for LLM Agent Workloads through Inference-Environment Coordination",
+      "canonical_url": "https://arxiv.org/abs/2611.16661",
+      "community_dates": [
+        "2026-11-16"
+      ],
+      "matched_topics": {
+        "iteration-1": [
+          {
+            "field": "abstract",
+            "match": "cache reuse"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.17331",
+      "title": "TTB: Test-time Baking for Efficient Rendering of Decoder-only View Synthesis Models",
+      "canonical_url": "https://arxiv.org/abs/2611.17331",
+      "community_dates": [
+        "2026-11-13"
+      ],
+      "matched_topics": {
+        "iteration-1": [
+          {
+            "field": "abstract",
+            "match": "KV-cach"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.17621",
+      "title": "AscendGYM: A Cost-Aware Kernel Optimization Benchmark for Real-World Workloads on Ascend NPUs",
+      "canonical_url": "https://arxiv.org/abs/2611.17621",
+      "community_dates": [
+        "2026-11-18"
+      ],
+      "matched_topics": {
+        "operators-1": [
+          {
+            "field": "title",
+            "match": "Kernel Optimiz"
+          },
+          {
+            "field": "abstract",
+            "match": "Kernel optimiz"
+          },
+          {
+            "field": "abstract",
+            "match": "kernel generat"
+          },
+          {
+            "field": "abstract",
+            "match": "kernel optimiz"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.17780",
+      "title": "LuthorSQL: A One-Pass Text-to-SQL Model as System 1 for a Slower LLM Agent",
+      "canonical_url": "https://arxiv.org/abs/2611.17780",
+      "community_dates": [
+        "2026-11-16"
+      ],
+      "matched_topics": {
+        "iteration-1": [
+          {
+            "field": "abstract",
+            "match": "offload"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.18482",
+      "title": "MMFlash: Faster Speculative Decoding for Vision-Language Models",
+      "canonical_url": "https://arxiv.org/abs/2611.18482",
+      "community_dates": [
+        "2026-11-16"
+      ],
+      "matched_topics": {
+        "iteration-2": [
+          {
+            "field": "abstract",
+            "match": "sparse attention"
+          }
+        ],
+        "iteration-3": [
+          {
+            "field": "title",
+            "match": "Speculative Decod"
+          },
+          {
+            "field": "abstract",
+            "match": "Speculative decod"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.18550",
+      "title": "Restoring Diversity in Distilled Image and Video Generators by Probing Activations",
+      "canonical_url": "https://arxiv.org/abs/2611.18550",
+      "community_dates": [
+        "2026-11-16"
+      ],
+      "matched_topics": {
+        "evaluation-1": [
+          {
+            "field": "abstract",
+            "match": "benchmarks, ReDiverse consistently restores sample diversity while preserving"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.19649",
+      "title": "LoopFill: Pipelined Multi-Token Speculative Decoding for Looped Transformers",
+      "canonical_url": "https://arxiv.org/abs/2611.19649",
+      "community_dates": [
+        "2026-11-17"
+      ],
+      "matched_topics": {
+        "iteration-3": [
+          {
+            "field": "title",
+            "match": "Speculative Decod"
+          },
+          {
+            "field": "abstract",
+            "match": "speculative decod"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.19800",
+      "title": "Multi-Branch Transformer",
+      "canonical_url": "https://arxiv.org/abs/2611.19800",
+      "community_dates": [
+        "2026-11-18"
+      ],
+      "matched_topics": {
+        "iteration-1": [
+          {
+            "field": "abstract",
+            "match": "KV cach"
+          },
+          {
+            "field": "abstract",
+            "match": "cache reuse"
+          },
+          {
+            "field": "abstract",
+            "match": "KV-cach"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.21003",
+      "title": "K2-Horizon: A Frontier Fleet of Open Source Language Models",
+      "canonical_url": "https://arxiv.org/abs/2611.21003",
+      "community_dates": [
+        "2026-11-17"
+      ],
+      "matched_topics": {
+        "iteration-3": [
+          {
+            "field": "abstract",
+            "match": "draft model"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.21339",
+      "title": "MovieRoll: A Systematic Framework for Rolling Out Long-Form Videos",
+      "canonical_url": "https://arxiv.org/abs/2611.21339",
+      "community_dates": [
+        "2026-11-17"
+      ],
+      "matched_topics": {
+        "iteration-1": [
+          {
+            "field": "abstract",
+            "match": "KV-cach"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.21925",
+      "title": "DNeo: Your Parallel Draft Model Needs Better Target Feature Encoding",
+      "canonical_url": "https://arxiv.org/abs/2611.21925",
+      "community_dates": [
+        "2026-11-18"
+      ],
+      "matched_topics": {
+        "iteration-3": [
+          {
+            "field": "title",
+            "match": "Draft Model"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.22115",
+      "title": "TeleChat to Xing4: Advancing Frontier Agentic Models on Domestic Chips and Frameworks",
+      "canonical_url": "https://arxiv.org/abs/2611.22115",
+      "community_dates": [
+        "2026-11-18"
+      ],
+      "matched_topics": {
+        "iteration-3": [
+          {
+            "field": "abstract",
+            "match": "speculative decod"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.22666",
+      "title": "VSpark: Speculative Decoding for Autoregressive Vision-Language-Action Models",
+      "canonical_url": "https://arxiv.org/abs/2611.22666",
+      "community_dates": [
+        "2026-11-20"
+      ],
+      "matched_topics": {
+        "iteration-3": [
+          {
+            "field": "title",
+            "match": "Speculative Decod"
+          },
+          {
+            "field": "abstract",
+            "match": "Speculative decod"
+          },
+          {
+            "field": "abstract",
+            "match": "draft model"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.23219",
+      "title": "Do LLM Agents Still Need to Be Told How to Self-Improve?",
+      "canonical_url": "https://arxiv.org/abs/2611.23219",
+      "community_dates": [
+        "2026-11-18"
+      ],
+      "matched_topics": {
+        "evaluation-1": [
+          {
+            "field": "abstract",
+            "match": "benchmarks, observing"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.23226",
+      "title": "FastFrames: Video Generation at Interactive Latency",
+      "canonical_url": "https://arxiv.org/abs/2611.23226",
+      "community_dates": [
+        "2026-11-18"
+      ],
+      "matched_topics": {
+        "iteration-1": [
+          {
+            "field": "abstract",
+            "match": "KV cach"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.23751",
+      "title": "Thinking Fast, Anywhere: One System-1 for the Decision Points of Any Agent Workflow",
+      "canonical_url": "https://arxiv.org/abs/2611.23751",
+      "community_dates": [
+        "2026-11-19"
+      ],
+      "matched_topics": {
+        "iteration-1": [
+          {
+            "field": "abstract",
+            "match": "offload"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.23835",
+      "title": "NarrowSpec: Draft Hidden Width Need Not Match the Target in Speculative Decoding",
+      "canonical_url": "https://arxiv.org/abs/2611.23835",
+      "community_dates": [
+        "2026-11-20"
+      ],
+      "matched_topics": {
+        "iteration-3": [
+          {
+            "field": "title",
+            "match": "Speculative Decod"
+          },
+          {
+            "field": "abstract",
+            "match": "Speculative decod"
+          },
+          {
+            "field": "abstract",
+            "match": "draft model"
+          },
+          {
+            "field": "abstract",
+            "match": "Draft model"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.24576",
+      "title": "Late Entry in Looped Language Models",
+      "canonical_url": "https://arxiv.org/abs/2611.24576",
+      "community_dates": [
+        "2026-11-19"
+      ],
+      "matched_topics": {
+        "iteration-3": [
+          {
+            "field": "abstract",
+            "match": "early exit"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.24733",
+      "title": "Mechanistic Critics for Sample-Efficient NPU Design-Space Exploration",
+      "canonical_url": "https://arxiv.org/abs/2611.24733",
+      "community_dates": [
+        "2026-11-19"
+      ],
+      "matched_topics": {
+        "evaluation-1": [
+          {
+            "field": "abstract",
+            "match": "Roofline"
+          }
+        ],
+        "hardware-1": [
+          {
+            "field": "title",
+            "match": "NPU"
+          },
+          {
+            "field": "abstract",
+            "match": "NPU"
+          },
+          {
+            "field": "abstract",
+            "match": "HBM"
+          }
+        ],
+        "scheduling-3": [
+          {
+            "field": "abstract",
+            "match": "prefill and decode"
+          },
+          {
+            "field": "abstract",
+            "match": "prefill/decode"
+          },
+          {
+            "field": "abstract",
+            "match": "prefill and 87.5% of decode"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.26103",
+      "title": "UniVEP: Unifying Velocity and Endpoint Prediction for Robot Manipulation",
+      "canonical_url": "https://arxiv.org/abs/2611.26103",
+      "community_dates": [
+        "2026-11-24"
+      ],
+      "matched_topics": {
+        "evaluation-1": [
+          {
+            "field": "abstract",
+            "match": "benchmarks, and inference"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.26414",
+      "title": "ZeroVLN: Learning to Navigate without Supervised Fine-Tuning of the VLM Brain",
+      "canonical_url": "https://arxiv.org/abs/2611.26414",
+      "community_dates": [
+        "2026-11-20"
+      ],
+      "matched_topics": {
+        "evaluation-1": [
+          {
+            "field": "abstract",
+            "match": "benchmarks, while inducing only minor changes to the brain's weights and largely preserving"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.26450",
+      "title": "A CPU Inside an LLM: Zero-Gradient Compilation of Exact Circuits into Pretrained Weights",
+      "canonical_url": "https://arxiv.org/abs/2611.26450",
+      "community_dates": [
+        "2026-11-20"
+      ],
+      "matched_topics": {
+        "operators-1": [
+          {
+            "field": "abstract",
+            "match": "RMSNorm"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.26540",
+      "title": "AURA: AUdio-dRiven streaming Avatar",
+      "canonical_url": "https://arxiv.org/abs/2611.26540",
+      "community_dates": [
+        "2026-11-20"
+      ],
+      "matched_topics": {
+        "iteration-1": [
+          {
+            "field": "abstract",
+            "match": "KV cach"
+          }
+        ],
+        "iteration-3": [
+          {
+            "field": "abstract",
+            "match": "diffusion step"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.27973",
+      "title": "MemOnce: A Scalable Memory Architecture for Large Language Models",
+      "canonical_url": "https://arxiv.org/abs/2611.27973",
+      "community_dates": [
+        "2026-11-23"
+      ],
+      "matched_topics": {
+        "iteration-1": [
+          {
+            "field": "abstract",
+            "match": "KV cach"
+          }
+        ],
+        "iteration-2": [
+          {
+            "field": "abstract",
+            "match": "sparse attention"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.29361",
+      "title": "Beyond Attention Maps: Understanding and Improving Medical MLLMs via Visual Values",
+      "canonical_url": "https://arxiv.org/abs/2611.29361",
+      "community_dates": [
+        "2026-11-24"
+      ],
+      "matched_topics": {
+        "evaluation-1": [
+          {
+            "field": "abstract",
+            "match": "inference, and maintains strong zero-shot performance on general-domain VQA benchmark"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    },
+    {
+      "paper_id": "2611.30013",
+      "title": "3AGameFactory-Motion: Agentic Rigging and Reliable Complex Motion Generation for Diverse 3D Assets",
+      "canonical_url": "https://arxiv.org/abs/2611.30013",
+      "community_dates": [
+        "2026-11-24"
+      ],
+      "matched_topics": {
+        "evaluation-1": [
+          {
+            "field": "abstract",
+            "match": "inference and motion control, yet existing motion benchmark"
+          }
+        ]
+      },
+      "review_status": "keyword_discovery_only"
+    }
+  ]
+}

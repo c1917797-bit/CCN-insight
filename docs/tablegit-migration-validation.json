@@ -1,6 +1,6 @@
 {
   "revision": "a3bc462ac420682111533e6877cb600f6d727b1a",
-  "content_version": "compression-2cd22a54d5aefdb636f4",
+  "content_version": "compression-8e8342132a3eadab2f37",
   "changed_since_import": [
     "ic_ascend_route_assessments",
     "cloud_core_documents",
@@ -88,10 +88,12 @@
     "topic_workbench_items",
     "topic_workbench_profiles",
     "ic_monthly_paper_corpus",
-    "ic_monthly_corpus_snapshots"
+    "ic_monthly_corpus_snapshots",
+    "ic_paper_experiments",
+    "ic_monthly_materials"
   ],
   "tables": 95,
-  "rows": 67882,
+  "rows": 69572,
   "checked_relationships": 24,
   "errors": [],
   "deferred_content": [],

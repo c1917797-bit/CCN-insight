@@ -45,7 +45,23 @@ def verify():
         assert (OUT / topic).is_file(), row['topic']
         assert row['topic'] in page.links
         if anchor: assert anchor in Page(OUT / topic).ids, row['topic']
+        links = [(row['topic'], row['topic_label'])] + [
+            (rel['url'], rel['label']) for rel in row.get('related_topics', [])
+        ]
+        assert len({url.split('#', 1)[0] for url, _ in links}) == len(links), row['id']
+        for url, label in links:
+            assert label.strip() and not urlsplit(url).scheme and not url.startswith('//')
+            target, _, target_anchor = url.partition('#')
+            target_page = Page(OUT / target)
+            assert url in page.links, (row['id'], url)
+            assert target_page.links.count('operators.html#nov-event-' + row['id']) == 1, (row['id'], url)
+            if target_anchor: assert target_anchor in target_page.ids, (row['id'], url)
+            assert '本期资料核对至'+data['reviewed_at'] in (OUT / target).read_text(encoding='utf-8')
         if row.get('date_source'): assert urlsplit(row['date_source']).scheme == 'https'
+    # These mechanisms do not have a directly reviewed event in this monthly set.
+    # An empty state is preferable to implying that an unrelated paper covers them.
+    for target in ['operators-collectives-topology.html', 'operators-compute-communication-overlap.html']:
+        assert not any(link.startswith('operators.html#nov-event-') for link in Page(OUT / target).links), target
     assert len(data['experiments']) >= 4
     for x in data['experiments']:
         assert all(x.get(k,'').strip() for k in ['title','compare','reason','success'])
