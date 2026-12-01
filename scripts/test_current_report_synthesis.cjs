@@ -66,7 +66,7 @@ const context={
 };
 vm.createContext(context);
 const source=fs.readFileSync(path.join(base,'current-synthesis.js'),'utf8');
-const instrumented=source.replace('globalThis.LRICompressionSynthesis=Object.freeze({refresh});','globalThis.currentReportTest={read,renderAnalysis,renderReports,restoreReportAnchor,setCurrent(value){current=value},setReader(reader){mountReportReader=reader}};');
+const instrumented=source.replace('globalThis.LRICompressionSynthesis=Object.freeze({refresh});','globalThis.currentReportTest={read,renderAnalysis,renderReports,renderMonthlyDigest,restoreReportAnchor,setCurrent(value){current=value},setReader(reader){mountReportReader=reader}};');
 assert.notEqual(instrumented,source);vm.runInContext(instrumented,context);
 const api=context.currentReportTest,mounts=[];
 api.setReader((...args)=>{mounts.push(args);const dispose=()=>{};dispose.goTo=()=>{};return dispose;});
@@ -122,5 +122,75 @@ function assertFactsLink(link,summaryId){const href=new URL(link.href,context.lo
  mutateBatch=batch=>{batch.groups.monthly_route_insights[0].boundary_en='';};await assert.rejects(()=>api.read(current('zh')),/Incomplete editorial insight/);
  mutateBatch=batch=>{batch.groups.monthly_route_insights[0].claim_status='primary_text_checked';};await assert.rejects(()=>api.read(current('zh')),/Insight narrative scope mismatch/);
  mutateBatch=batch=>{batch.groups.monthly_route_evidence[0].observed_version='v999';};await assert.rejects(()=>api.read(current('zh')),/Paper probe version\/source mismatch/);
+ const monthMount=element('section');monthMount.id='monthly';roots.set(monthMount.id,monthMount);
+ const november=rows('ic_monthly_scopes').filter(r=>r.period_id==='2026-11'&&r.digest_json);
+ for(const row of november)for(const locale of ['zh','en']){
+  monthMount.replaceChildren();
+  const digest=JSON.parse(row.digest_json),sources=new Map(tables.cloud_core_sources.map(r=>[r.source_id,r]));
+  const state={...current(locale),period:row.period_id,scope:row.scope_id,windowEnd:row.window_end,view:'updates'};
+  const refs=tables.ic_monthly_route_evidence.filter(ref=>ref.scope_id===row.scope_id);
+  const paperSummaries=new Map(tables.ic_paper_summaries.map(summary=>[summary.summary_id,summary]));
+  api.setCurrent(state);
+  api.renderMonthlyDigest({digest,sources,insight_reports:[],monthly_route_evidence:refs,paperSummaries});
+  const overview=nodes().find(n=>n.id==='monthly-digest-overview');
+  const date=all(overview).find(n=>n.className==='monthly-digest-date').textContent;
+  assert(date.includes(row.window_start)&&date.includes(row.window_end));
+  const defaultEdition=row.window_end==='2026-11-30'?(locale==='zh'?'月末审阅版':'Month-end review'):'';
+  const edition=digest['edition_'+locale]||defaultEdition;
+  assert.equal(date, (locale==='zh'?'证据窗口':'Evidence window')+' · '+row.window_start+' — '+row.window_end+(edition?' · '+edition:''));
+  const highlights=all(overview).find(n=>n.className.includes('monthly-digest-highlights')).children;
+  assert.equal(highlights.length,3);
+  const ids=digest.overview_theme_ids||digest.themes.filter(t=>t.status==='reviewed_evidence').slice(0,3).map(t=>t.id);
+  ids.forEach((id,index)=>{
+   const theme=digest.themes.find(t=>t.id===id),card=highlights[index],notes=card.children.find(n=>n.tagName==='DETAILS');
+   assert(card.children.some(n=>n.textContent===theme['change_'+locale]),'Primary evidence is visible before expanding the interpretation');
+   assert(text(notes).includes(theme['judgment_'+locale])&&text(notes).includes(theme['boundary_'+locale]));
+   for(const sourceId of theme.source_ids)assert(all(card).some(n=>n.href===digest.citations.find(c=>c.source_id===sourceId).evidence_url),'Composite claims retain their actual source links');
+  });
+  const matrix=all(overview).find(n=>n.className.includes('monthly-topic-coverage'));
+  if(digest.topic_coverage!==true){
+   assert.equal(matrix,undefined,'Archived editions keep their original report layout');
+   continue;
+  }
+  assert(matrix,'Editions opting into the matrix show the entire maintained topic list');
+  const topicRows=all(matrix).filter(n=>n.dataset.coverageTopic);
+  assert.equal(topicRows.length,state.topics.length);
+  assert.equal(all(matrix).filter(n=>n.getAttribute('scope')==='rowgroup').length,new Set(state.topics.map(t=>t.target_term_id)).size);
+  for(const entry of topicRows){
+   const id=entry.dataset.coverageTopic,matching=refs.filter(ref=>ref.compression_topic_id===id);
+   const coveredSources=new Set(matching.map(ref=>ref.source_id));
+   const deepSources=new Set(matching.filter(ref=>paperSummaries.get(ref.summary_id).review_status==='method_results_checked').map(ref=>ref.source_id));
+   assert.deepEqual(entry.children.filter(n=>n.tagName==='TD').map(n=>n.textContent),[String(deepSources.size),String(coveredSources.size-deepSources.size)]);
+   const topicLink=new URL(all(entry).find(n=>n.tagName==='A').href,context.location.href);
+   assert(topicLink.pathname.endsWith('/topic.html'));
+   assert.equal(topicLink.searchParams.get('topic'),id);
+   assert.equal(topicLink.searchParams.get('month'),row.period_id);
+   assert.equal(topicLink.searchParams.get('scope'),row.scope_id);
+  }
+ }
+ // Opt-in regression using the real topic catalog plus two references to one source at different depths.
+ const row=november.find(r=>JSON.parse(r.digest_json).topic_coverage!==true);
+ const digest={...JSON.parse(row.digest_json),topic_coverage:true};
+ const sources=new Map(tables.cloud_core_sources.map(r=>[r.source_id,r]));
+ const chosen='parameters-precision',exampleSources=[
+  {compression_topic_id:chosen,source_id:'example-one',summary_id:'example-method'},
+  {compression_topic_id:chosen,source_id:'example-one',summary_id:'example-abstract'},
+  {compression_topic_id:chosen,source_id:'example-two',summary_id:'example-abstract'}
+ ];
+ const exampleSummaries=new Map([
+  ['example-method',{review_status:'method_results_checked'}],
+  ['example-abstract',{review_status:'primary_abstract_checked'}]
+ ]);
+ monthMount.replaceChildren();
+ api.setCurrent({...current('en'),period:row.period_id,scope:row.scope_id,windowEnd:row.window_end,view:'updates'});
+ api.renderMonthlyDigest({digest,sources,insight_reports:[],monthly_route_evidence:exampleSources,paperSummaries:exampleSummaries});
+ const coverage=nodes().find(n=>n.className.includes('monthly-topic-coverage'));
+ const chosenRow=all(coverage).find(n=>n.dataset.coverageTopic===chosen);
+ const emptyRow=all(coverage).find(n=>n.dataset.coverageTopic&&n.dataset.coverageTopic!==chosen);
+ const counts=entry=>entry.children.filter(n=>n.tagName==='TD').map(n=>n.textContent);
+ assert.deepEqual(counts(chosenRow),['1','1'],'One source counts only at the deepest review level');
+ assert.deepEqual(counts(emptyRow),['0','0'],'Uncovered topics show explicit zero counts');
+ console.log('PASS: all November editions show their own evidence window, visible primary changes and separate judgment boundaries (zh/en)');
+ console.log('PASS: topic evidence coverage preserves historical layouts, deduplicates each paper at its deepest review and shows zero-count topics');
  console.log('PASS: current selection reads and renders 16 unique papers as 6 key / 9 watch / 1 boundary; exact judgments, dynamically counted abstract / section reviews, versioned facts, working deep links, and six archived versions isolated from the current web report (zh/en)');
 })().catch(error=>{console.error(error);process.exitCode=1;});

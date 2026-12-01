@@ -113,14 +113,14 @@
     {
       "id": "compression",
       "title": "推理压缩",
-      "intro": "按低比特量化、稀疏化与剪枝、知识蒸馏、低秩分解查看既有研究。",
-      "topic_url": "/business_insight/cloud_core/index.html?month=2026-11&scope=ic-2026-11-reviewed-20261130-v3#view-updates",
+      "intro": "查看 11 月全月洞察，沿低比特量化、稀疏化与剪枝、知识蒸馏、低秩分解追查原文和应用边界。",
+      "topic_url": "/business_insight/cloud_core/index.html?month=2026-11&scope=ic-2026-11-reviewed-20261201-v5#view-updates",
       "status": "canonical",
       "subtopics": [
         {
           "id": "quantization",
           "title": "低比特量化",
-          "topic_url": "/business_insight/cloud_core/topic.html?topic=parameters-precision&month=2026-11&scope=ic-2026-11-reviewed-20261130-v3",
+          "topic_url": "/business_insight/cloud_core/topic.html?topic=parameters-precision&month=2026-11&scope=ic-2026-11-reviewed-20261201-v5",
           "status": "canonical",
           "coverage_note": "11月论文与产业动态见推理压缩唯一维护源；长期专题从技术地图进入。",
           "events": []
@@ -128,7 +128,7 @@
         {
           "id": "sparsity",
           "title": "稀疏化与剪枝",
-          "topic_url": "/business_insight/cloud_core/topic.html?topic=parameters-selection&month=2026-11&scope=ic-2026-11-reviewed-20261130-v3",
+          "topic_url": "/business_insight/cloud_core/topic.html?topic=parameters-selection&month=2026-11&scope=ic-2026-11-reviewed-20261201-v5",
           "status": "canonical",
           "coverage_note": "11月论文与产业动态见推理压缩唯一维护源；长期专题从技术地图进入。",
           "events": []
@@ -136,7 +136,7 @@
         {
           "id": "distillation",
           "title": "知识蒸馏",
-          "topic_url": "/business_insight/cloud_core/topic.html?topic=parameters-distillation&month=2026-11&scope=ic-2026-11-reviewed-20261130-v3",
+          "topic_url": "/business_insight/cloud_core/topic.html?topic=parameters-distillation&month=2026-11&scope=ic-2026-11-reviewed-20261201-v5",
           "status": "canonical",
           "coverage_note": "11月论文与产业动态见推理压缩唯一维护源；长期专题从技术地图进入。",
           "events": []
@@ -144,7 +144,7 @@
         {
           "id": "factorization",
           "title": "低秩分解",
-          "topic_url": "/business_insight/cloud_core/topic.html?topic=parameters-factorization&month=2026-11&scope=ic-2026-11-reviewed-20261130-v3",
+          "topic_url": "/business_insight/cloud_core/topic.html?topic=parameters-factorization&month=2026-11&scope=ic-2026-11-reviewed-20261201-v5",
           "status": "canonical",
           "coverage_note": "11月论文与产业动态见推理压缩唯一维护源；长期专题从技术地图进入。",
           "events": []

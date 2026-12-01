@@ -51,11 +51,60 @@ class MonthlyDigestContracts(unittest.TestCase):
             citation['evidence_url'] = 'https://arxiv.org/abs/2611.23388'
         self.check_mutation(mutate)
 
+    def test_equal_counts_cannot_hide_a_wrong_topic_placement(self):
+        def mutate(d, tables):
+            ref = next(r for r in tables['ic_monthly_route_evidence'] if r['scope_id'] == d['scope_id'])
+            ref['compression_topic_id'] = 'kv_cache-kv_eviction'
+        self.check_mutation(mutate)
+
+    def test_scoped_paper_must_have_a_primary_version_binding(self):
+        def mutate(d, tables):
+            ref = next(r for r in tables['ic_monthly_route_evidence'] if r['scope_id'] == d['scope_id'])
+            binding = next(r for r in tables['ic_paper_summary_events'] if r['evidence_id'] == ref['evidence_id'])
+            binding['observed_version'] = 'v9'
+        self.check_mutation(mutate)
+
+    def test_digest_citation_cannot_be_newer_than_its_cutoff(self):
+        self.check_mutation(lambda d, _: d['citations'][0].update(publication_date='2026-11-25'))
+
+    def test_december_editorial_review_keeps_the_november_cutoff(self):
+        editions = {r['scope_id']: r for r in self.tables['ic_monthly_scopes'] if r.get('digest_json')}
+        older = editions['ic-2026-11-reviewed-20261130-v3']
+        corrected = editions['ic-2026-11-reviewed-20261201-v4']
+        self.assertEqual(corrected['window_end'], older['window_end'])
+        self.assertEqual(validate_digest(older, self.tables)['curated_papers'], 23)
+        self.assertEqual(validate_digest(corrected, self.tables)['curated_papers'], 22)
+        record = json.loads(corrected['digest_json'])
+        self.assertIn('证据截止 11 月 30 日', record['limits_zh'])
+        self.assertNotIn('月底补采', record['follow_up'][0]['text_zh'])
+        routes = [r for r in self.tables['ic_monthly_route_evidence'] if r['scope_id'] == corrected['scope_id']]
+        topics = {r['compression_topic_id'] for r in routes}
+        self.assertEqual(len(topics), 10)
+        self.assertNotIn('kv_cache-selection', topics)
+        self.assertEqual({r['compression_topic_id'] for r in routes if '2611.37419' in r['evidence_id']}, {'kv_cache-kv_eviction'})
+        self.assertEqual({r['compression_topic_id'] for r in routes if '2611.27973' in r['evidence_id']}, {'kv_cache-compact_architecture'})
+        self.assertFalse(any('2611.25433' in r['evidence_id'] for r in routes))
+        ledger = next(r for r in self.tables['ic_monthly_materials'] if r['scope_id'] == corrected['scope_id'] and r['paper_id'] == '2611.25433')
+        self.assertEqual(ledger['selection_status'], 'adjacent_reviewed')
+
     def test_missing_weight_factorization_is_an_explicit_gap(self):
         d = json.loads(self.scope['digest_json'])
         lowrank = next(r for r in d['themes'] if r['id'] == 'factorization')
         self.assertEqual(lowrank['status'], 'coverage_gap')
         self.assertIn('权重', lowrank['title_zh'])
+
+    def test_december_discovery_keeps_november_publication_window(self):
+        merged = next(r for r in self.tables['ic_monthly_scopes'] if r['scope_id'] == 'ic-2026-11-reviewed-20261201-v5')
+        counts = validate_digest(merged, self.tables)
+        self.assertEqual((counts['discovered'], counts['primary_checked'], counts['section_checked'], counts['curated_papers']),
+                         (838, 39, 30, 32))
+        tables = copy.deepcopy(self.tables)
+        llift = next(r for r in tables['ic_monthly_materials'] if r['scope_id'] == merged['scope_id'] and r['paper_id'] == '2611.34667')
+        self.assertEqual((json.loads(llift['discovery_dates_json']), llift['verified_first_published']),
+                         (['2026-12-01'], '2026-11-25'))
+        llift['discovery_dates_json'] = '["2026-12-02"]'
+        with self.assertRaisesRegex(ValueError, 'outside the recorded collection dates'):
+            validate_digest(merged, tables)
 
     def test_public_csv_keeps_external_titles_literal(self):
         self.assertIn("'=external()", csv_text([['=external()', 'ordinary title']]))

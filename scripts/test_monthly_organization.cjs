@@ -25,6 +25,13 @@ assert(cards.some(n=>n.dataset.industryKey==='reviewed-pool'),'A reviewed deploy
 assert(!cards.some(n=>n.dataset.industryKey==='unreviewed'),'Removing a forced topic must not weaken source-review gating');
 sandbox.current.topicId='b';render();cards=flatten(elements.get('current-industry-cards')).filter(n=>n.dataset.industryKey);
 assert.deepEqual(cards.map(n=>n.dataset.industryKey),['new'],'An unmapped event does not enter an unrelated topic-filtered stream');
+snapshot.updates.push(
+ {...updates[2],update_id:'verified-documentation',review_status:'primary_text_checked',release_kind:'version_documentation',checked_at:'2026-10-08'},
+ {...updates[2],update_id:'documentation-after-cutoff',review_status:'primary_text_checked',release_kind:'version_documentation',checked_at:'2026-10-20'});
+sandbox.current.topicId='';sandbox.current.windowStart='2026-10-01';sandbox.current.windowEnd='2026-10-10';render();
+cards=flatten(elements.get('current-industry-cards')).filter(n=>n.dataset.industryKey);
+assert.deepEqual(cards.filter(n=>n.dataset.releaseBucket==='reviewed-existing').map(n=>n.dataset.industryKey),['verified-documentation'],'Show explicitly reviewed documentation through the edition cutoff');
+assert.equal(elements.get('monthly-release-metric').textContent,'2','Checking existing documentation must not inflate new publication counts');
 const html=fs.readFileSync(path.join(base,'index.html'),'utf8');
 const order=['id="current-streams"','id="monthly-route-report"','id="current-industry"','id="current-hotspots"','id="monthly-appendix"'].map(id=>html.indexOf('<section '+(id==='id="current-streams"'?'class="section current-month-overview" ':'')+id));
 assert(order.every(n=>n>=0)&&order.every((n,i)=>!i||n>order[i-1]),'Keep one stable reading path');
@@ -95,7 +102,7 @@ assert.match(words(notice),/“阅读深度”来自该版本的原文核对记�
 collection.priorCollection=false;collectionRoot.replaceChildren();vm.runInContext(collectionCode,collection);assert.equal(collectionRoot.children.length,0,'Do not mislabel other scopes as the prior collection');
 console.log('PASS: prior editorial collection, independent curation stages and revision/first-submission boundary');
 
-const scopeSorting={};vm.createContext(scopeSorting);
+const scopeSorting={URL};vm.createContext(scopeSorting);
 vm.runInContext(reader.slice(reader.indexOf('function preferredMonthlyScopes('),reader.indexOf('async function reviewRows(')),scopeSorting);
 const batch=(scope_id,window_end,position,digest_json,status='reviewed_sample')=>({scope_id,window_end,collected_at:window_end,position,digest_json,status});
 const first=batch('original','2026-11-24',0,'{}'),followup=batch('follow-up','2026-11-24',1,'{}');
@@ -106,3 +113,11 @@ assert.equal(scopeSorting.preferredMonthlyScopes(scopes.slice(0,3))[0].scope_id,
 assert.equal(scopeSorting.preferredMonthlyScopes([candidate])[0].scope_id,'metadata');
 assert.equal(scopes[0],first,'Choosing the default must not mutate the loaded scope list');
 console.log('PASS: Prefer the latest reviewed digest and preserve legacy scopes');
+const readerUrl='https://ccn.example/business_insight/cloud_core/?month=2026-11&scope=original&topic=kv_cache-precision#monthly-route-report';
+assert.equal(scopeSorting.monthlyEditionJump(scopes,'original','2026-11','updates',readerUrl).href,
+ '/business_insight/cloud_core/?month=2026-11&scope=late-month&topic=kv_cache-precision#view-updates');
+assert.equal(scopeSorting.monthlyEditionJump(scopes,'original','2026-11','home',readerUrl).href.split('#')[1],'view-home');
+assert.equal(scopeSorting.monthlyEditionJump(scopes,'late-month','2026-11','updates',readerUrl),null);
+assert.equal(scopeSorting.monthlyEditionJump(scopes,'original','2026-11','sources',readerUrl),null);
+assert.equal(scopeSorting.monthlyEditionJump([{...candidate,digest_json:'{}'}, {...first,status:'draft'}],'original','2026-11','updates',readerUrl),null);
+console.log('PASS: an older edition links directly to the latest reviewed edition in the same view and topic');

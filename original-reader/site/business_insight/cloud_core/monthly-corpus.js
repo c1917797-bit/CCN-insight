@@ -119,11 +119,20 @@ function list(label,ids){
  input.addEventListener('input',()=>{page=0;draw();});draw();h.focus({preventScroll:true});host.scrollIntoView({block:'nearest',behavior:'auto'});
 }
 function render(host,m){
- model=m;host.replaceChildren();const head=el('header','','corpus-heading'),eyebrow=el('p',text('月内首发 · 按证据确认技术关联','First published this month · evidence-based map relevance'),'corpus-eyebrow'),h=el('h2',context.period+text(' · 论文数量矩阵',' · Paper-count matrix'));h.tabIndex=-1;head.append(eyebrow,h);host.append(head);
+ model=m;host.replaceChildren();
+ host.dataset.sectionLabel=m?'论文数量矩阵':'论文统计口径';
+ host.dataset.sectionLabelEn=m?'Paper-count matrix':'Paper-count coverage';
+ host.dataset.corpusAvailability=m?'ready':'missing';
  if(!m){
-  const isNovember=context.period==='2026-11';
-  host.append(el('p',isNovember?text('11月尚无可核对的 arXiv 首发论文数量矩阵，批量检索受到限流。原版发现台账记录649条 Hugging Face 推荐；另有补查版增加5条定向线索。两类发现均不能当作本月论文总量，当前版的具体范围见下方说明。','No auditable November arXiv first-publication matrix exists: the batch query was rate limited. The original discovery ledger records 649 Hugging Face recommendations; a supplemental review adds five targeted leads. Neither is a monthly paper census; see the current scope below.'):text('此月份尚未建立可核对的月内论文快照。下方精选数量不能代替本月论文总量。','No auditable monthly corpus snapshot is available for this month. Selected papers below are not a substitute for a monthly count.')));return;
+  const h=el('h2',context.period+text(' · 论文统计口径',' · Paper-count coverage'));
+  h.tabIndex=-1;
+  const scopeLink=el('a',text('查看当前版收录范围','See coverage for this edition'));
+  scopeLink.href='#scope-disclosure';
+  scopeLink.addEventListener('click',()=>{const scope=document.getElementById('scope-disclosure');if(scope)scope.open=true;});
+  host.append(h,el('p',text('当月首发快照尚待核对。发现和研读数量仅对应当前版样本。','The month’s first-publication snapshot awaits verification. Discovery and review counts refer to this edition’s sample.')),scopeLink);
+  document.dispatchEvent(new Event('lri:sections-changed'));return;
  }
+ const head=el('header','','corpus-heading'),eyebrow=el('p',text('月内首发 · 按证据确认技术关联','First published this month · evidence-based map relevance'),'corpus-eyebrow'),h=el('h2',context.period+text(' · 论文数量矩阵',' · Paper-count matrix'));h.tabIndex=-1;head.append(eyebrow,h);host.append(head);
  const s=m.snapshot;head.append(el('p',`${s.window_start}—${s.cutoff} · `+text('已登记来源：arXiv；暂不含扩散模型。','Registered source: arXiv; generative diffusion models excluded.')));
  if(s.acquisition_latest_publication)head.append(el('p',text(`保存记录最新首发日期：${s.acquisition_latest_publication.slice(0,10)}。以上为请求范围，不代表本月全领域完整覆盖。`,`Latest first publication in saved records: ${s.acquisition_latest_publication.slice(0,10)}. The dates above describe the requested window, not a complete monthly field census.`),'meta'));
  if(s.acquired_unique_count!=null){
@@ -175,7 +184,7 @@ function render(host,m){
 }
 async function refresh(c){
  const host=document.getElementById('monthly-paper-matrix');if(!host)return;
- const key=[c.revision,c.period,c.locale].join('|');if(key===active)return;const run=++epoch;active=key;context=c;model=null;host.hidden=false;host.replaceChildren(el('p',text('正在核对本月论文统计…','Checking the monthly paper corpus…'),'meta'));
+ const key=[c.revision,c.period,c.locale].join('|');if(key===active)return;const run=++epoch;active=key;context=c;model=null;host.hidden=false;delete host.dataset.corpusAvailability;host.replaceChildren(el('p',text('正在核对本月论文统计…','Checking the monthly paper corpus…'),'meta'));
  try{const readKey=[c.revision,c.period].join('|');if(!cache.has(readKey)){const promise=read(c).catch(e=>{cache.delete(readKey);throw e;});cache.set(readKey,promise);if(cache.size>4)cache.delete(cache.keys().next().value);}const m=await cache.get(readKey);if(run!==epoch)return;render(host,m);}
  catch(error){if(run!==epoch)return;active='';host.replaceChildren(el('h2',text('本月论文统计暂不可用','Monthly counts unavailable')),el('p',text('没有把读取失败显示为零篇，请重试。','A failed read is not shown as zero papers. Please retry.'),'meta'),button(text('重试统计','Retry counts'),()=>refresh(c)));console.error('Monthly corpus:',error);}
 }

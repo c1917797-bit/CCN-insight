@@ -18,6 +18,7 @@ from compression_store import rows, manifest
 
 MATERIAL_TABLE = 'ic_monthly_materials'
 ROOT_IDS = {'precision', 'selection', 'distillation', 'factorization'}
+SELECTION_TIERS = {'key_progress', 'technical_watch', 'boundary_case'}
 
 
 def date(value):
@@ -26,11 +27,61 @@ def date(value):
     return value
 
 
+def validate_editorial_chain(scope_id, period, cutoff, tables, materials):
+    """Reconcile the published story, its paper/version, and each topic placement."""
+    stories = {r['story_id']: r for r in tables['ic_monthly_route_insights'] if r['scope_id'] == scope_id}
+    material = {r['source_id']: r for r in materials if r['selection_status'] in SELECTION_TIERS}
+    refs = [r for r in tables['ic_monthly_route_evidence'] if r['scope_id'] == scope_id]
+    summaries = {r['summary_id']: r for r in tables['ic_paper_summaries']}
+    events = {r['evidence_id']: r for r in tables['ic_evidence_items']}
+    summary_events = {r['evidence_id']: r for r in tables['ic_paper_summary_events']}
+    mapped = {(r['evidence_id'], r['source_id'], r['compression_topic_id'])
+              for r in tables['ic_compression_topic_events']
+              if r['scope_id'] == scope_id and r['period_id'] == period and r['review_status'] == 'primary_review'}
+    sources_by_story = {}
+    placements = set()
+    for ref in refs:
+        story_id, source_id = ref['story_id'], ref['source_id']
+        evidence_id, version = ref['evidence_id'], ref['observed_version']
+        placement = (evidence_id, source_id, ref['compression_topic_id'])
+        if ref['period_id'] != period or story_id not in stories or source_id not in material:
+            raise ValueError('Monthly route is outside its editorial selection')
+        if placement in placements or placement not in mapped:
+            raise ValueError('Missing or duplicate reviewed topic placement')
+        placements.add(placement)
+        story, picked = stories[story_id], material[source_id]
+        if story['period_id'] != period or story['selection_tier'] != picked['selection_status']:
+            raise ValueError('Story and discovery ledger disagree on selection tier')
+        sources_by_story.setdefault(story_id, set()).add(source_id)
+        summary_id = ref['summary_id']
+        summary, event, binding = summaries.get(summary_id), events.get(evidence_id), summary_events.get(evidence_id)
+        identity = (source_id, version)
+        if not (summary and event and binding and
+                all((r['source_id'], r['observed_version']) == identity for r in (summary, event, binding, picked)) and
+                binding['summary_id'] == summary_id and binding['period_id'] == period and
+                summary['review_status'] == picked['review_status']):
+            raise ValueError('Missing or inconsistent primary-evidence version for a monthly route')
+        event_date = date(event['event_date'])
+        if not period + '-01' <= event_date <= cutoff:
+            raise ValueError('Selected paper event is outside the edition window')
+        if event['date_kind'] == 'first_submission' and event_date != picked['verified_first_published']:
+            raise ValueError('Ledger first-publication date disagrees with primary evidence')
+    if set(stories) != sources_by_story.keys() or any(len(ids) != 1 for ids in sources_by_story.values()):
+        raise ValueError('Every monthly story must link to exactly one reviewed paper')
+    selected = set().union(*sources_by_story.values())
+    if selected != material.keys() or len(stories) != len(selected):
+        raise ValueError('The monthly selection must retain one story per reviewed paper')
+    return selected
+
+
 def validate_digest(scope, tables):
     d = json.loads(scope['digest_json'])
     if d.get('schema') != 'ccn.monthly-digest.v1':
         raise ValueError('Unknown monthly digest contract')
     period, cutoff = scope['period_id'], date(d['cutoff'])
+    collected_at = date(scope['collected_at'])
+    if collected_at < cutoff:
+        raise ValueError('Collection cutoff cannot precede the evidence window')
     if d['period_id'] != period or d['scope_id'] != scope['scope_id']:
         raise ValueError('Digest does not belong to the scope')
     if d['window_start'] != period + '-01' or cutoff != scope['window_end'] or not cutoff.startswith(period):
@@ -38,6 +89,14 @@ def validate_digest(scope, tables):
     year, month = map(int, period.split('-'))
     if cutoff > f'{period}-{calendar.monthrange(year, month)[1]:02d}':
         raise ValueError('Digest extends outside its month')
+    if 'recommendation_backfill' in d:
+        days = set()
+        for row in d['recommendation_backfill']:
+            list_date = date(row['list_date'])
+            count = row['count']
+            if list_date in days or not d['window_start'] <= list_date <= cutoff or type(count) is not int or count < 0:
+                raise ValueError('Invalid dated recommendation list receipt')
+            days.add(list_date)
     source_ids = set(d['source_ids'])
     if len(source_ids) != len(d['source_ids']):
         raise ValueError('Duplicate digest source')
@@ -53,6 +112,9 @@ def validate_digest(scope, tables):
         sid = citation['source_id']
         if sid not in source_ids or sid in citation_ids or not citation['locator']:
             raise ValueError('Missing or duplicate citation provenance')
+        publication = citation['publication_date']
+        if publication and date(publication) > cutoff:
+            raise ValueError('Digest citation is newer than its edition cutoff')
         citation_ids.add(sid)
         if 'arxiv.org/abs/' in sources[sid]['canonical_url']:
             summary = next((r for r in tables['ic_paper_summaries'] if r['summary_id'] == sid + '__' + citation['observed_version']), None)
@@ -97,20 +159,20 @@ def validate_digest(scope, tables):
         if row['period_id'] != period or row['run_id'] != d['run_id']:
             raise ValueError('Material scope mismatch')
         dates = json.loads(row['discovery_dates_json'])
-        if not dates or any(not period + '-01' <= date(x) <= cutoff for x in dates):
-            raise ValueError('Material not discovered within the recorded window')
+        # A month-end review can discover a November publication retrospectively.
+        # validate_editorial_chain still binds every selected event to November.
+        if not dates or any(not period + '-01' <= date(x) <= collected_at for x in dates):
+            raise ValueError('Material discovered outside the recorded collection dates')
         if row['review_status'] not in ['discovery_only', 'primary_abstract_checked', 'method_results_checked']:
             raise ValueError('Unknown reading depth')
         if row['review_status'] != 'discovery_only':
             date(row['verified_first_published'])
             if not row['source_id'] or row['source_id'] not in sources or not row['review_locator']:
                 raise ValueError('Reviewed material lacks original evidence')
-        if row['selection_status'] in ['key_progress', 'technical_watch', 'boundary_case']:
+        if row['selection_status'] in SELECTION_TIERS:
             if row['review_status'] == 'discovery_only' or not row['verified_first_published'].startswith(period):
                 raise ValueError('Unverified or earlier paper promoted to this month')
-    stories = [r for r in tables['ic_monthly_route_insights'] if r['scope_id'] == scope['scope_id']]
-    bindings = [r for r in tables['ic_monthly_route_evidence'] if r['scope_id'] == scope['scope_id']]
-    selected = {r['source_id'] for r in bindings}
+    selected = validate_editorial_chain(scope['scope_id'], period, cutoff, tables, materials)
     eligible = [r for r in tables['ic_industry_updates'] if r['release_date'].startswith(period) and r['release_date'] <= cutoff]
     # Counts are independently recomputed; observations within one release do not
     # become additional publications, and list acquisition is not paper reading.
@@ -123,18 +185,19 @@ def validate_digest(scope, tables):
         'industry_events': len({r['source_id'] for r in eligible}),
     }
     metrics = {m['key']: m['count'] for m in d['metrics']}
+    if len(metrics) != len(d['metrics']):
+        raise ValueError('Duplicate digest metric')
     for key, count in metrics.items():
         if key not in expected or type(count) is not int or count != expected[key]:
             raise ValueError(f'Unreconciled digest count: {key} = {count}, actual {expected.get(key)}')
-    if len(stories) != len(selected):
-        raise ValueError('The monthly selection must retain one story per reviewed paper')
     return {'period': period, 'scope': scope['scope_id'], **expected}
 
 
 def canonical_tables():
     names = ['ic_monthly_scopes', 'cloud_core_sources', 'ic_compression_topics',
              'ic_monthly_route_insights', 'ic_monthly_route_evidence',
-             'ic_industry_updates', 'ic_channel_retrievals', 'ic_paper_summaries']
+             'ic_industry_updates', 'ic_channel_retrievals', 'ic_paper_summaries',
+             'ic_compression_topic_events', 'ic_evidence_items', 'ic_paper_summary_events']
     if any(t['name'] == MATERIAL_TABLE for t in manifest()['tables']):
         names.append(MATERIAL_TABLE)
     return {name: rows(name) for name in names}
@@ -169,6 +232,10 @@ def export_ledgers(output):
         sources = {r['source_id']: r for r in tables['cloud_core_sources']}
         for r in sorted((r for r in tables['ic_channel_retrievals'] if r['run_id'] == digest['run_id']), key=lambda r: r['position']):
             coverage.append([sources[r['source_id']]['canonical_url'], r['status'], r['http_status'], r['method'], r['received_count'], r['checked_at'], r['boundary_zh']])
+        for r in digest.get('recommendation_backfill', []):
+            coverage.append(['https://huggingface.co/api/daily_papers?date=' + r['list_date'], 'success', 200,
+                             'dated_recommendation_list', r['count'], scope['collected_at'],
+                             '按推荐列表日期登记，返回条数含 0 条。不能用于判断当天 arXiv 首发总量。'])
         output = Path(output)
         output.mkdir(parents=True, exist_ok=True)
         for name, data in [('materials', matrix), ('coverage', coverage)]:

@@ -15,6 +15,13 @@ with tempfile.TemporaryDirectory() as directory:
     old='ic-2026-11-reviewed-20261124-v1-materials.csv'
     new='ic-2026-11-reviewed-20261124-v2-materials.csv'
     close='ic-2026-11-reviewed-20261130-v3-materials.csv'
-    assert count(old)==649 and count(new)==654 and count(close)==658
+    revision='ic-2026-11-reviewed-20261201-v4-materials.csv'
+    assert count(old)==649 and count(new)==654 and count(close)==count(revision)==658
+    merged='ic-2026-11-reviewed-20261201-v5'
+    assert count(merged+'-materials.csv')==838
+    with (path/(merged+'-coverage.csv')).open(encoding='utf-8-sig',newline='') as stream:
+        backfill=[row for row in csv.reader(stream) if row[3]=='dated_recommendation_list']
+    assert [row[4] for row in backfill]==['50','50','22','0','0','50']
+    assert all(row[0].endswith(f'2026-11-{day}') for day,row in enumerate(backfill,start=25))
     assert (path/'2026-11-materials.csv').read_bytes()==(path/old).read_bytes()
     print('PASS: original and supplemental scope ledgers remain separate; historical path remains v1')

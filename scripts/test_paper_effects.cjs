@@ -152,6 +152,18 @@ check('KV compare filters preserve the matched FP8 and NVFP4 service records', (
   const all = expected(f.current.topic);
   f.render(all);
   const {model, kind, clear} = controls(f.host);
+  const query = walk(f.host).find(node => node.tagName === 'INPUT' && node.type === 'search');
+  const search = text => {
+    query.value = text;
+    query.emit('input');
+    return tableRows(f.host).map(node => node.dataset.paperExperiment).sort();
+  };
+  const bySpace = search('B300 256K vLLM');
+  assert.equal(bySpace.length, 4);
+  assert.deepEqual(search('Ｂ３００、２５６Ｋ，ｖＬＬＭ'), bySpace);
+  assert.deepEqual(search('B300; 256K；vLLM'), bySpace);
+  assert.equal(search('B300、910B').length, 0, 'Search still requires each term in the same experiment');
+  search('');
   model.value = 'Qwen3-4B-Thinking-2507'; model.emit('change');
   kind.value = 'system'; kind.emit('change');
   assert.deepEqual(tableRows(f.host).map(node => node.dataset.paperExperiment).sort(),
@@ -272,6 +284,33 @@ check('Search, model and exact-format filters work together and clear/no-match s
   assert(tableRows(f.host).some(node => node.dataset.paperExperiment === selected.experiment_id), 'Search includes canonical paper titles');
 });
 
+check('The narrow filter disclosure remembers active selections and announces their count', () => {
+  const f = fixture({topic: 'kv_cache-precision'}), all = expected(f.current.topic);
+  f.render(all);
+  const toggleFor = () => walk(f.host).find(node => node.classList.contains('paper-effect-filter-toggle'));
+  let toggle = toggleFor(), fields = controls(f.host);
+  const panel = f.box.$(toggle.getAttribute('aria-controls'));
+  assert(panel && panel.classList.contains('paper-effect-filter-panel'));
+  assert(!walk(panel).includes(fields.query), 'Search remains outside the collapsed panel');
+  assert.equal(toggle.textContent, '筛选');
+  assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+  toggle.click();
+  assert.equal(toggle.getAttribute('aria-expanded'), 'true');
+  fields.model.value = 'Qwen3-4B-Thinking-2507'; fields.model.emit('change');
+  fields.kind.value = 'system'; fields.kind.emit('change');
+  assert.equal(toggle.textContent, '筛选 (2)');
+  assert.equal(tableRows(f.host).length, 2);
+  toggle.click(); f.render();
+  toggle = toggleFor(); fields = controls(f.host);
+  assert.equal(toggle.textContent, '筛选 (2)');
+  assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+  assert.equal(fields.kind.value, 'system');
+  assert.equal(tableRows(f.host).length, 2);
+  toggle.click(); fields.clear.click();
+  assert.equal(toggle.textContent, '筛选');
+  assert.equal(tableRows(f.host).length, all.length);
+});
+
 check('Missing experiment data and all missing-metric statuses are distinct from zero-valued results', () => {
   for (const locale of ['zh', 'en']) {
     const f = fixture({locale, topic: 'parameters-distillation'}); f.render([]);
@@ -281,6 +320,13 @@ check('Missing experiment data and all missing-metric statuses are distinct from
     const row = {...experiments[0], quality_status: 'not_checked', quality_metrics_json: '[]', memory_status: 'not_applicable'};
     metricFixture.render([row]); const missing = walk(metricFixture.host).filter(node => node.classList.contains('paper-effect-missing')).map(node => node.textContent);
     assert.deepEqual(missing, locale === 'zh' ? ['尚未核对', '本实验未报告', '不适用'] : ['Not checked', 'Not reported for this experiment', 'Not applicable']);
+    const summary = walk(metricFixture.host).find(node => node.classList.contains('paper-effect-mobile-status'));
+    assert.equal(summary.getAttribute('aria-hidden'), 'true', 'The original accessible cells provide the same statuses');
+    assert(missing.every(status => summary.textContent.includes(status)), 'Mobile keeps all independent missing statuses');
+    const system = {...row, quality_status: 'not_reported', memory_status: 'not_reported'};
+    metricFixture.render([system]);
+    const grouped = walk(metricFixture.host).find(node => node.classList.contains('paper-effect-mobile-status'));
+    assert.equal(grouped.textContent, locale === 'zh' ? '质量变化、性能、内存 · 本实验未报告' : 'Quality, Performance, Memory · Not reported for this experiment');
   }
 });
 

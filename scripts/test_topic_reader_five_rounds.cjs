@@ -104,6 +104,7 @@ vm.createContext(context);
 vm.runInContext([
   extract('function researchBlock(', 'function renderValidationPlan('),
   extract('function expertEvidenceScope(', 'function expertCardTools('),
+  extract('function expertCaseRows(', 'function renderExpertTopicEntry('),
   extract('function reviewedSourceUrl(', 'function renderDossierCards('),
   extract('function renderTopicOverview(', 'function renderTopicReportOutline('),
   extract('let topicMechanismDisposer=', 'function renderResearchFraming('),
@@ -324,11 +325,12 @@ check('Evidence scope is card-local and never borrows a neighbour full review', 
   assert.equal(context.expertEvidenceScope(neighbour, dossier).section, 1);
 });
 
-check('Visible case source strips bind their own source, version and review depth', () => {
+check('Visible case source strips bind their own source, version, review depth and passage', () => {
   const kivi={canonical_url:'https://arxiv.org/abs/2402.02750'};
   assert.equal(context.reviewedSourceUrl(kivi,{observed_version:'2402.02750v2'}),'https://arxiv.org/html/2402.02750v2');
   assert.equal(context.reviewedSourceUrl(kivi,{observed_version:'v2'}),'https://arxiv.org/html/2402.02750v2');
   assert.equal(context.reviewedSourceUrl(kivi,{observed_version:'current_abstract'}),kivi.canonical_url);
+  assert.equal(context.reviewedSourceUrl(kivi,{observed_version:'2611.09825v1'}),kivi.canonical_url,'A mistyped citation version must not redirect to another paper');
   const sourceById = new Map(sources.map(source => [source.source_id, source]));
   for (const row of cards.filter(card => card.card_kind === 'case')) {
     const ownRefs = refs.filter(ref => ref.card_id === row.card_id), card = element('article');
@@ -345,15 +347,34 @@ check('Visible case source strips bind their own source, version and review dept
       assert.equal(link.href, pinned ? 'https://arxiv.org/html/' + pinned[1] : bare ? 'https://arxiv.org/html/' + bare : source.canonical_url,
         'Primary link must match its reviewed version when pinned');
       assert.equal(link.textContent, source.title);
-      assert(line.textContent.includes(ref.observed_version === 'current_abstract' ? '摘要记录' : ref.observed_version));
+      if(ref.observed_version!=='current_abstract')assert(line.textContent.includes(ref.observed_version));
       assert(line.textContent.includes(ref.checked_at));
       assert(line.textContent.includes(ref.review_depth === 'section_review' ? '指定章节核对' : '摘要级记录'));
+      assert.equal(line.querySelector('.topic-source-locator').textContent,'原文定位 '+ref.locator_zh);
     });
     assert.equal(card.querySelectorAll('details').length, 0);
   }
   const notCase = element('article');
   context.renderTopicSourceStrip(notCase, {card_id: 'not-a-case', card_kind: 'analysis'}, {refs, sources});
   assert.equal(notCase.childElementCount, 0, 'Do not add a primary-case banner to editorial analysis');
+});
+
+check('Topic shortcut reaches the evidence navigator and preserves the selected scope from a route subpage', () => {
+  const topic='kv_cache-precision', dossier={topic,cards:cards.filter(card=>card.compression_topic_id===topic)};
+  const originalHref=context.researchHref, originalSearch=context.location.search;
+  try{
+    assert.equal(context.topicEvidenceShortcut(null),null);
+    assert.equal(context.topicEvidenceShortcut({topic,cards:[]}),null);
+    assert.equal(context.topicEvidenceShortcut(dossier).href,'#expert-evidence-index');
+    context.researchHref=view=>'/business_insight/cloud_core/topic.html?topic='+topic+'&month=2026-11&scope=ic-2026-11-reviewed-20261130-v3&view='+view;
+    context.location.search='?topic='+topic+'&view=mechanism&route=example';
+    const link=new URL(context.topicEvidenceShortcut(dossier).href,context.location.href);
+    assert.equal(link.hash,'#expert-evidence-index');
+    assert.equal(link.searchParams.get('month'),'2026-11');
+    assert.equal(link.searchParams.get('scope'),'ic-2026-11-reviewed-20261130-v3');
+    assert.equal(link.searchParams.get('view'),'overview');
+    assert.equal(link.searchParams.has('route'),false);
+  }finally{context.researchHref=originalHref;context.location.search=originalSearch;}
 });
 
 check('Mechanism walkthrough keeps every canonical step readable before playback', () => {

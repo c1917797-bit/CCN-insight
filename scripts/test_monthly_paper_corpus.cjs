@@ -4,7 +4,7 @@ const root=path.resolve(__dirname,'..'),base=path.join(root,'original-reader/sit
 const source=fs.readFileSync(path.join(base,'monthly-corpus.js'),'utf8');
 class Node{constructor(tag='',text=''){this.tagName=tag;this.textContent=text;this.children=[];this.dataset={};this.hidden=false;this.value='';this.listeners={};}append(...n){this.children.push(...n);}replaceChildren(...n){this.children=n;}setAttribute(){}addEventListener(event,action){this.listeners[event]=action;}click(){this.listeners.click?.();}focus(){}scrollIntoView(){}}
 const flatten=n=>[n,...n.children.flatMap(flatten)];
-const host=new Node('section'),sandbox={document:{createElement:tag=>new Node(tag),createTextNode:t=>new Node('',t),getElementById:id=>id==='monthly-paper-matrix'?host:flatten(host).find(n=>n.id===id),dispatchEvent(){},querySelector(){return null;}},location:{hash:''},Event:class{},console:{error(){}},LRITableGit:{}};
+const host=new Node('section'),scopeDisclosure=new Node('details'),sandbox={document:{createElement:tag=>new Node(tag),createTextNode:t=>new Node('',t),getElementById:id=>id==='monthly-paper-matrix'?host:id==='scope-disclosure'?scopeDisclosure:flatten(host).find(n=>n.id===id),dispatchEvent(){},querySelector(){return null;}},location:{hash:''},Event:class{},console:{error(){}},LRITableGit:{}};
 vm.createContext(sandbox);vm.runInContext(source,sandbox);const api=sandbox.LRICompressionMonthlyCorpus;
 const snapshot={snapshot_id:'s',business_id:'cloud-core',topic_id:'cloud_core',period_id:'2026-10',window_start:'2026-10-01',cutoff:'2026-10-29',month_basis:'first_publication',diffusion_policy:'excluded',source_family_ids_json:'["registered-arxiv"]',candidate_count:7,query:'saved query',acquired_at:'2026-10-29T08:15:13Z',reviewed_at:'2026-10-30',abstract_snapshot_sha256:'b'.repeat(64),decisions_sha256:'c'.repeat(64)};
 const make=(id,topics=[],status=topics.length?'classified':'pending')=>({snapshot_id:'s',period_id:'2026-10',business_id:'cloud-core',topic_id:'cloud_core',paper_id:id,canonical_url:'https://arxiv.org/abs/'+id,versioned_id:id+'v1',first_published:'2026-10-10T00:00:00Z',source_family_id:'registered-arxiv',review_basis:'original_abstract',reviewed_at:'2026-10-29',abstract_sha256:'a'.repeat(64),classification_status:status,topic_ids_json:JSON.stringify(topics),basis_zh:'摘要明确的实际贡献',title:'Paper '+id,reason_code:'',uncertainties_zh:''});
@@ -39,13 +39,16 @@ const waits=new Map();sandbox.LRITableGit.loadTablePage=(_,args)=>new Promise(re
 (async()=>{
  const old=api.refresh({period:'2026-09',revision:'r',locale:'zh'}),next=api.refresh({period:'2026-11',revision:'r',locale:'zh'});
  waits.get('2026-11')();await next;waits.get('2026-09')();await old;
- assert(flatten(host).some(n=>n.textContent==='2026-11 · 论文数量矩阵'));assert(!flatten(host).some(n=>n.textContent==='2026-09 · 论文数量矩阵'));
- assert(flatten(host).some(n=>n.textContent.includes('649条 Hugging Face 推荐')&&n.textContent.includes('补查版增加5条')&&n.textContent.includes('不能当作本月论文总量')),'November without an arXiv census must explain the distinct discovery pools');
+ assert.equal(host.dataset.corpusAvailability,'missing');
+ assert(flatten(host).some(n=>n.textContent==='2026-11 · 论文统计口径'));assert(!flatten(host).some(n=>n.textContent.startsWith('2026-09')));
+ assert(flatten(host).some(n=>n.textContent.includes('发现和研读数量仅对应当前版样本')),'Without a corpus snapshot, leave edition-specific counts to the selected scope');
+ const coverageLink=flatten(host).find(n=>n.href==='#scope-disclosure');assert(coverageLink);coverageLink.click();assert.equal(scopeDisclosure.open,true);
  api.reset();assert(host.hidden&&host.children.length===0,'Reader reset removes stale corpus results');
  // Exercise the reconciliation controls and the evidence shown after a reader clicks.
  sandbox.LRITableGit.loadTablePage=async(table,args)=>{const rows=table==='ic_monthly_corpus_snapshots'?[snapshot]:records;return {revision:args.expectedRevision,records:rows,page:{offset:0,total:rows.length,truncated:false}};};
  sandbox.LRITableGit.loadRowsByKeys=async(_table,_ids,revision)=>({revision,records:[{family_id:'registered-arxiv',business_id:'cloud-core',topic_id:'cloud_core',ui_group:'academic'}]});
  await api.refresh({period:'2026-10',revision:'render-fixture',locale:'zh'});
+ assert.equal(host.dataset.corpusAvailability,'ready');
  let nodes=flatten(host);assert(nodes.some(n=>n.textContent==='四类根技术去重'));assert(!nodes.some(n=>n.textContent==='全矩阵去重'||n.textContent==='已归入专题'));
  assert(nodes.some(n=>n.textContent.includes('本快照尚未单独核对推理压缩领域归属')),'An older snapshot without domain decisions must show unknown domain coverage, not a zero or the map count');
  assert(!nodes.some(n=>n.dataset.funnelStage),'Do not fabricate a domain funnel from legacy map classifications');

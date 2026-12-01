@@ -88,6 +88,7 @@ vm.runInContext([
   extract('function openResearchTarget(', 'function revealHashTarget('),
   extract('function revealHashTarget(', 'function disclosure('),
   extract('function bindResearchJump(', '// Topic facts stay'),
+  extract('function expertCaseRows(', 'function renderExpertTopicEntry('),
   extract('function configureWeightCase(', 'function weightTopicCards('),
   extract('function renderCompressionTopic(', 'function validateTopicEvent('),
 ].join('\n'), context);
@@ -214,7 +215,7 @@ const viewContext = {
   $: id => viewNodes.get(id),
   document: {documentElement:{dataset:{}}, body: {dataset: {}}, querySelector: () => null, querySelectorAll: () => [], dispatchEvent() {}},
   location: {hash: '#view-updates'}, Event: function Event() {},
-  refreshSynthesis() {}, refreshImportedPapers() {}, renderViewPurpose() {},
+  refreshSynthesis() {}, refreshImportedPapers() {}, renderViewPurpose() {}, renderMonthlyEditionJump() {},
   mapText: (zh, en) => zh,
   renderScientificMap() { mapRenderCount++; hasLibrary = true; },
   start() { throw Error('Already loaded full reader should not restart'); },

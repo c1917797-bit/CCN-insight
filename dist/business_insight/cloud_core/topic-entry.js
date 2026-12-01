@@ -1547,7 +1547,15 @@ const ui=k=>current.strings[k]||k;
 const el=(tag,text='',cls='')=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n;};
 function url(value){const u=new URL(value,location.href);check(u.protocol==='https:'&&!u.username&&!u.password,'Unsafe insight reference');return u.href;}
 function primary(parent,source,label){const a=el('a',label||source.title);a.href=url(source.canonical_url);a.target='_blank';a.rel='noopener noreferrer';parent.append(a);}
-function topics(parent,ids,relations=[]){const group=el('div','','monthly-route-topics');for(const id of [...new Set(ids)]){const t=current.topics.find(x=>x.compression_topic_id===id);check(t,'Unresolved map topic');const relation=relations.find(r=>r.compression_topic_id===id),relationText=relation?(current.locale==='en'?(relation.relation_kind==='research_context'?' · Research context':' · Implementation example'):(relation.relation_kind==='research_context'?' · 研究背景':' · 实现示例')):'';const a=el('a',pick(t,'title')+relationText);const target=new URL('topic.html',location.href);target.searchParams.set('topic',id);target.searchParams.set('month',current.period);target.searchParams.set('scope',current.scope);a.href=target.pathname+target.search;group.append(a);}parent.append(group);}
+function monthlyTopicLink(topic,label=pick(topic,'title')){
+ const link=el('a',label),target=new URL('topic.html',location.href);
+ target.searchParams.set('topic',topic.compression_topic_id);
+ target.searchParams.set('month',current.period);
+ target.searchParams.set('scope',current.scope);
+ link.href=target.pathname+target.search;
+ return link;
+}
+function topics(parent,ids,relations=[]){const group=el('div','','monthly-route-topics');for(const id of [...new Set(ids)]){const t=current.topics.find(x=>x.compression_topic_id===id);check(t,'Unresolved map topic');const relation=relations.find(r=>r.compression_topic_id===id),relationText=relation?(current.locale==='en'?(relation.relation_kind==='research_context'?' · Research context':' · Implementation example'):(relation.relation_kind==='research_context'?' · 研究背景':' · 实现示例')):'';group.append(monthlyTopicLink(t,pick(t,'title')+relationText));}parent.append(group);}
 function mapHeading(tag,title,ids,contextOnly=false){const h=el(tag,title),labels=[...new Set(ids)].map(id=>{const topic=current.topics.find(x=>x.compression_topic_id===id);check(topic,'Unresolved map topic');return pick(topic,'title');});if(labels.length)h.append(el('span',(current.locale==='en'?' (':'（')+(contextOnly?(current.locale==='en'?'Context: ':'相关背景：'):'')+labels.join(' · ')+(current.locale==='en'?')':'）'),'monthly-route-map-label'));return h;}
 function field(parent,key,value){const p=el('p');p.append(el('strong',ui(key)+': '),document.createTextNode(value));parent.append(p);}
 function owned(rows){check(rows.every(r=>r.business_id==='cloud-core'&&r.topic_id==='cloud_core'),'Insight scope mismatch');return rows;}
@@ -1596,6 +1604,50 @@ async function read(context){
  }
  return {...g,digest,reportScope,reportFallback,sources:new Map(sourceRows.map(r=>[r.source_id,r])),paperSummaries:new Map(summaries.records.map(r=>[r.summary_id,r])),stories};
 }
+function renderMonthlyTopicCoverage(model,word){
+ const topicsById=[...current.topics].sort((a,b)=>a.position-b.position);
+ const reviewsByTopic=new Map(topicsById.map(topic=>[topic.compression_topic_id,new Map()]));
+ for(const ref of model.monthly_route_evidence){
+  const reviews=reviewsByTopic.get(ref.compression_topic_id);
+  const status=model.paperSummaries.get(ref.summary_id).review_status;
+  if(!reviews.has(ref.source_id)||status==='method_results_checked')reviews.set(ref.source_id,status);
+ }
+ const covered=[...reviewsByTopic.values()].filter(reviews=>reviews.size).length;
+ const details=el('details','','monthly-digest-audit monthly-topic-coverage');
+ details.append(el('summary',word(`专题证据覆盖 · ${covered}/${topicsById.length}`,`Topic evidence coverage · ${covered}/${topicsById.length}`)));
+ details.append(el('p',word(
+  '同一论文可以关联多个专题，在每个专题内按最高研读深度计一次。0 表示本期该专题没有达到这一研读深度的入选论文。',
+  'A paper can appear under multiple topics. Within each topic it is counted once at its deepest review level. Zero means no selected paper at that review depth for this edition.'
+ )));
+ const table=el('table');
+ table.append(el('caption',word('本期入选论文数','Papers selected in this edition')));
+ const head=el('thead'),headers=el('tr');
+ for(const label of [word('技术专题','Research topic'),word('核对方法与结果','Methods and results checked'),word('仅核对摘要','Abstract only')]){
+  const header=el('th',label);header.setAttribute('scope','col');headers.append(header);
+ }
+ head.append(headers);
+ table.append(head);
+ const groups=new Map();
+ const names={parameters:word('权重','Weights'),activations:word('激活','Activations'),kv_cache:word('KV Cache','KV cache')};
+ for(const topic of topicsById){
+  const groupId=topic.target_term_id;
+  if(!groups.has(groupId)){
+   const group=el('tbody'),groupRow=el('tr'),heading=el('th',names[groupId]||groupId);
+   groupRow.className='monthly-topic-object';
+   heading.setAttribute('scope','rowgroup');heading.setAttribute('colspan','3');
+   groupRow.append(heading);group.append(groupRow);table.append(group);groups.set(groupId,group);
+  }
+  const reviews=reviewsByTopic.get(topic.compression_topic_id);
+  const deep=[...reviews.values()].filter(status=>status==='method_results_checked').length;
+  const row=el('tr'),heading=el('th');
+  row.dataset.coverageTopic=topic.compression_topic_id;
+  heading.setAttribute('scope','row');heading.append(monthlyTopicLink(topic));row.append(heading);
+  for(const count of [deep,reviews.size-deep])row.append(el('td',String(count),count===0?'monthly-topic-zero':''));
+  groups.get(groupId).append(row);
+ }
+ details.append(table);
+ return details;
+}
 function renderMonthlyDigest(model){
  const ids=['monthly-digest-overview','monthly-digest-report','monthly-digest-archive'];
  for(const id of ids)document.getElementById(id)?.remove();
@@ -1610,9 +1662,17 @@ function renderMonthlyDigest(model){
  check(d.period_id===current.period&&d.scope_id===current.scope&&d.cutoff===current.windowEnd,'Monthly digest date drift');
  const word=(zh,en)=>current.locale==='en'?en:zh;
  const target=hash=>{const u=new URL('index.html',location.href);u.searchParams.set('month',current.period);u.searchParams.set('scope',current.scope);u.hash=hash;return u.pathname+u.search+u.hash;};
- const referenceLinks=(parent,sourceIds)=>{
+ const referenceLinks=(parent,sourceIds,compact=false)=>{
   const links=el('div','','monthly-digest-sources');
-  for(const id of [...new Set(sourceIds||[])]){const source=model.sources.get(id),citation=d.citations.find(r=>r.source_id===id);check(source&&citation,'Missing monthly digest source');const label=source.title.includes(citation.observed_version)?source.title:source.title+' · '+citation.observed_version;const a=el('a',label);a.href=url(citation.evidence_url);a.title=citation.locator;a.target='_blank';a.rel='noopener noreferrer';links.append(a);}
+  for(const id of [...new Set(sourceIds||[])]){
+   const source=model.sources.get(id),citation=d.citations.find(r=>r.source_id===id);
+   check(source&&citation,'Missing monthly digest source');
+   const label=source.title.includes(citation.observed_version)?source.title:source.title+' · '+citation.observed_version;
+   const action=word('查看原文','View primary source');
+   const a=el('a',compact?action+' ↗':label);
+   if(compact)a.setAttribute('aria-label',action+' · '+label);
+   a.href=url(citation.evidence_url);a.title=citation.locator;a.target='_blank';a.rel='noopener noreferrer';links.append(a);
+  }
   parent.append(links);
  };
  const metrics=()=>{
@@ -1636,19 +1696,30 @@ function renderMonthlyDigest(model){
  }
  const home=current.view==='home',root=el('section','','monthly-digest'+(home?' monthly-digest-full':''));root.id=home?ids[1]:ids[0];root.dataset.sectionLabel=home?'本月综合洞察':'本月重点判断';root.dataset.sectionLabelEn=home?'Monthly synthesis':'Key monthly judgments';root.dataset.sectionLevel='3';
  const header=el('header','','monthly-digest-hero');
- const edition=pick(d,'edition')||word('月内更新版','Month-to-date edition');
- header.append(el('p',word('推理压缩 · 月度洞察','Inference compression · Monthly insight'),'monthly-digest-eyebrow'),el(home?'h3':'h2',home?word('核心判断','Central assessment'):pick(d,'title')),el('p',word('证据窗口：','Evidence window: ')+d.window_start+' — '+d.cutoff+' · '+edition,'monthly-digest-date'),el('p',pick(d,'thesis'),'monthly-digest-thesis'));
+ const [year,month,day]=d.cutoff.split('-').map(Number);
+ const monthEnd=day===new Date(Date.UTC(year,month,0)).getUTCDate();
+ const edition=pick(d,'edition')||(monthEnd?word('月末审阅版','Month-end review'):'');
+ const windowLabel=word('证据窗口','Evidence window')+' · '+d.window_start+' — '+d.cutoff+(edition?' · '+edition:'');
+ header.append(el('p',word('推理压缩 · 月度洞察','Inference compression · Monthly insight'),'monthly-digest-eyebrow'),el(home?'h3':'h2',home?word('核心判断','Central assessment'):pick(d,'title')),el('p',windowLabel,'monthly-digest-date'));
+ if(home||!d.overview_theme_ids)header.append(el('p',pick(d,'thesis'),'monthly-digest-thesis'));
  root.append(header);
  if(!home){
   const evidenceThemes=d.themes.filter(theme=>theme.status==='reviewed_evidence'&&theme.source_ids.length);
   const priorityIds=d.overview_theme_ids||evidenceThemes.slice(0,3).map(theme=>theme.id);
-  root.append(el('h3',word('哪些证据改变了判断','What changed the assessment')));
+  root.append(el('h3',word('值得关注的证据','Evidence worth watching')));
   const grid=el('div','','monthly-digest-themes monthly-digest-highlights');
   for(const id of priorityIds){
    const theme=evidenceThemes.find(row=>row.id===id);check(theme,'Unresolved monthly highlight');
    const card=el('article','','monthly-digest-theme');card.dataset.sectionOutline='false';
-   card.append(el('h4',pick(theme,'title')),el('p',pick(theme,'judgment')));
-   referenceLinks(card,[theme.overview_source_id||theme.source_ids[0]]);
+   card.append(el('h4',pick(theme,'title')),el('p',pick(theme,'change')));
+   const notes=el('details','','monthly-digest-highlight-notes');
+   notes.append(el('summary',word('判断与适用边界','Assessment and limitations')));
+   for(const [key,zh,en] of [['judgment','如何改变判断','Assessment'],['boundary','适用边界','Limitations']]){
+    const section=el('section');section.append(el('h5',word(zh,en)),el('p',pick(theme,key)));notes.append(section);
+   }
+   const sources=theme.overview_source_id?[theme.overview_source_id,...theme.source_ids]:theme.source_ids;
+   referenceLinks(card,sources,theme.source_ids.length===1);
+   card.append(notes);
    grid.append(card);
   }
   root.append(grid);
@@ -1668,6 +1739,7 @@ function renderMonthlyDigest(model){
   const list=el('dl');for(const item of d.comparisons){const block=el('div');block.append(el('dt',pick(item,'question')),el('dd',pick(item,'answer')));referenceLinks(block,item.source_ids);list.append(block);}comparisons.append(list);root.append(comparisons);
   if(d.adjacent?.length){const adjacent=el('details','','monthly-digest-audit');adjacent.append(el('summary',word('邻接观察：保留线索，不强行归图','Adjacent observations outside the maintained map')));for(const item of d.adjacent){const note=el('article');note.dataset.sectionOutline='false';note.append(el('h4',pick(item,'title')),el('p',pick(item,'summary')));referenceLinks(note,item.source_ids);adjacent.append(note);}root.append(adjacent);}
  }
+ if(d.topic_coverage===true)root.append(renderMonthlyTopicCoverage(model,word));
  const coverage=el('details','','monthly-digest-audit');coverage.append(el('summary',word('信息源、研读范围与统计','Sources, review scope and counts')),metrics(),el('p',pick(d,'coverage'),'monthly-digest-coverage'),el('p',pick(d,'method')),el('p',pick(d,'limits')));
  const steps=el('ol');for(const item of d.follow_up)steps.append(el('li',pick(item,'text')));coverage.append(steps);downloads(coverage);root.append(coverage);
  const mount=home?document.getElementById('insight-overview'):document.getElementById('monthly');
@@ -1993,7 +2065,7 @@ function renderMonthlyFrame(m){
  const set=(selector,zh,en)=>{const n=document.querySelector(selector);if(n)n.textContent=word(zh,en);};
  set('#monthly>h3',current.period+' · 本期动态',current.period+' · Current updates');
  set('.monthly-overview-intro','先看新方法与实验结果，再看实现条件和需求变化。论文按首投或修订日期归入本月；既有产业能力另列。','Read new methods and results, implementation conditions, then demand signals. Papers follow submission or revision dates; existing capabilities are listed separately.');
- const labels=[[m.digest?'本期研读论文':'既有研读论文',m.digest?'Papers reviewed this edition':'Previously reviewed papers'],['已收录的本月产业发布','Monthly releases included'],['热点信号','Market signals']];
+ const labels=[[m.digest?'本期研读论文':'既有研读论文',m.digest?'Papers reviewed this edition':'Previously reviewed papers'],['本月有日期的产业事件','Dated industry events'],['热点信号','Market signals']];
  document.querySelectorAll('.monthly-stream-metrics>a>span').forEach((n,i)=>{n.textContent=word(...labels[i]);});
  set('.current-updates-navigation a[href="#current-streams"]','本月速览','Month at a glance');
  set('.current-updates-navigation a[href="#monthly-appendix"]','补充资料','Further reading');
@@ -2015,15 +2087,18 @@ function renderIndustry(reader){
  root.replaceChildren();const {snapshot,directory}=reader;
  const verified=new Set(snapshot.assessments.filter(r=>r.review_status==='verified').map(r=>r.link_id));
  const links=snapshot.links.filter(r=>verified.has(r.link_id)&&(!current.topicId||r.compression_topic_id===current.topicId)),ids=new Set(links.map(r=>r.update_id));
- const rows=snapshot.updates.filter(r=>(ids.has(r.update_id)||(!current.topicId&&r.review_status==='primary_text_checked'))&&r.release_date.startsWith(current.period)&&(!current.windowStart||r.release_date>=current.windowStart)&&(!current.windowEnd||r.release_date<=current.windowEnd)).sort((a,b)=>b.release_date.localeCompare(a.release_date)||a.update_id.localeCompare(b.update_id));
- const published=rows.filter(r=>r.release_date.startsWith(current.period)),existing=rows.filter(r=>!r.release_date.startsWith(current.period));
+ const inWindow=date=>date?.startsWith(current.period)&&(!current.windowStart||date>=current.windowStart)&&(!current.windowEnd||date<=current.windowEnd);
+ const rows=snapshot.updates.filter(r=>ids.has(r.update_id)||(!current.topicId&&r.review_status==='primary_text_checked'));
+ const newest=field=>(a,b)=>b[field].localeCompare(a[field])||a.update_id.localeCompare(b.update_id);
+ const published=rows.filter(r=>inWindow(r.release_date)).sort(newest('release_date'));
+ const existing=rows.filter(r=>r.review_status==='primary_text_checked'&&r.release_kind==='version_documentation'&&(!r.release_date||r.release_date<(current.windowStart||current.period+'-01'))&&inWindow(r.checked_at)).sort(newest('checked_at'));
  const metric=document.getElementById('monthly-release-metric');if(metric)metric.textContent=String(published.length);
  const word=(zh,en)=>current.locale==='en'?en:zh;
- root.append(el('p',word('发布日期与核对日期分开记录；文档核对不计为本月新发布。','Publication and review dates are separate; checking documentation is not a new release.'),'reader-note'));
- if(!published.length)root.append(el('p',word('当前收录范围内，尚无已核实发布日期的本月产业发布。','No industry release with a verified date in this month is recorded in the current scope.'),'monthly-empty-state'));
+ root.append(el('p',word('有日期的产业事件含正式版、候选版与项目进展。既有能力按核对日期单独呈现。','Dated events include releases, pre-releases and project updates. Existing capabilities are listed separately by review date.'),'reader-note'));
+ if(!published.length)root.append(el('p',word('本期收录范围内暂无已核实日期的产业事件。','No industry event with a verified date is recorded for this edition.'),'monthly-empty-state'));
  const build=(entries,isNew)=>{
   if(!entries.length)return;const group=el('section','','monthly-industry-group');
-  group.append(el('h3',word(isNew?'本月新发布':'本月复核的既有能力',isNew?'Released this month':'Existing capabilities reviewed this month')));
+  group.append(el('h3',word(isNew?'本月有日期的产业事件':'本月复核的既有能力',isNew?'Dated industry events this month':'Existing capabilities reviewed this month')));
   for(const r of entries){
    const family=directory.source_families.find(x=>x.family_id===r.family_id);check(family,'Unresolved industry source family');
    const card=el('article','','current-industry-entry monthly-industry-brief');card.dataset.industryKey=r.update_id;card.dataset.releaseBucket=isNew?'published':'reviewed-existing';
@@ -2039,7 +2114,7 @@ function renderIndustry(reader){
   }root.append(group);
  };
  build(published,true);build(existing,false);
- const count=document.getElementById('current-industry-count');if(count)count.textContent=word(`${published.length} 条本月发布 · ${existing.length} 条既有能力复核`,`${published.length} monthly releases · ${existing.length} existing capabilities reviewed`);notify();
+ const count=document.getElementById('current-industry-count');if(count)count.textContent=word(`${published.length} 条本月有日期事件 · ${existing.length} 条既有能力复核`,`${published.length} dated events this month · ${existing.length} existing capabilities reviewed`);notify();
 }
 function notify(){document.dispatchEvent(new Event('lri:sections-changed'));}
 function failure(id,error){const root=document.getElementById(id);if(!root)return;root.replaceChildren(el('p',ui('synthesis_read_failed')+' · '+error.message));const b=el('button',ui('retry'),'btn');b.type='button';b.addEventListener('click',()=>refresh(current,true));root.append(b);}
@@ -2176,11 +2251,20 @@ function list(label,ids){
  input.addEventListener('input',()=>{page=0;draw();});draw();h.focus({preventScroll:true});host.scrollIntoView({block:'nearest',behavior:'auto'});
 }
 function render(host,m){
- model=m;host.replaceChildren();const head=el('header','','corpus-heading'),eyebrow=el('p',text('月内首发 · 按证据确认技术关联','First published this month · evidence-based map relevance'),'corpus-eyebrow'),h=el('h2',context.period+text(' · 论文数量矩阵',' · Paper-count matrix'));h.tabIndex=-1;head.append(eyebrow,h);host.append(head);
+ model=m;host.replaceChildren();
+ host.dataset.sectionLabel=m?'论文数量矩阵':'论文统计口径';
+ host.dataset.sectionLabelEn=m?'Paper-count matrix':'Paper-count coverage';
+ host.dataset.corpusAvailability=m?'ready':'missing';
  if(!m){
-  const isNovember=context.period==='2026-11';
-  host.append(el('p',isNovember?text('11月尚无可核对的 arXiv 首发论文数量矩阵，批量检索受到限流。原版发现台账记录649条 Hugging Face 推荐；另有补查版增加5条定向线索。两类发现均不能当作本月论文总量，当前版的具体范围见下方说明。','No auditable November arXiv first-publication matrix exists: the batch query was rate limited. The original discovery ledger records 649 Hugging Face recommendations; a supplemental review adds five targeted leads. Neither is a monthly paper census; see the current scope below.'):text('此月份尚未建立可核对的月内论文快照。下方精选数量不能代替本月论文总量。','No auditable monthly corpus snapshot is available for this month. Selected papers below are not a substitute for a monthly count.')));return;
+  const h=el('h2',context.period+text(' · 论文统计口径',' · Paper-count coverage'));
+  h.tabIndex=-1;
+  const scopeLink=el('a',text('查看当前版收录范围','See coverage for this edition'));
+  scopeLink.href='#scope-disclosure';
+  scopeLink.addEventListener('click',()=>{const scope=document.getElementById('scope-disclosure');if(scope)scope.open=true;});
+  host.append(h,el('p',text('当月首发快照尚待核对。发现和研读数量仅对应当前版样本。','The month’s first-publication snapshot awaits verification. Discovery and review counts refer to this edition’s sample.')),scopeLink);
+  document.dispatchEvent(new Event('lri:sections-changed'));return;
  }
+ const head=el('header','','corpus-heading'),eyebrow=el('p',text('月内首发 · 按证据确认技术关联','First published this month · evidence-based map relevance'),'corpus-eyebrow'),h=el('h2',context.period+text(' · 论文数量矩阵',' · Paper-count matrix'));h.tabIndex=-1;head.append(eyebrow,h);host.append(head);
  const s=m.snapshot;head.append(el('p',`${s.window_start}—${s.cutoff} · `+text('已登记来源：arXiv；暂不含扩散模型。','Registered source: arXiv; generative diffusion models excluded.')));
  if(s.acquisition_latest_publication)head.append(el('p',text(`保存记录最新首发日期：${s.acquisition_latest_publication.slice(0,10)}。以上为请求范围，不代表本月全领域完整覆盖。`,`Latest first publication in saved records: ${s.acquisition_latest_publication.slice(0,10)}. The dates above describe the requested window, not a complete monthly field census.`),'meta'));
  if(s.acquired_unique_count!=null){
@@ -2232,7 +2316,7 @@ function render(host,m){
 }
 async function refresh(c){
  const host=document.getElementById('monthly-paper-matrix');if(!host)return;
- const key=[c.revision,c.period,c.locale].join('|');if(key===active)return;const run=++epoch;active=key;context=c;model=null;host.hidden=false;host.replaceChildren(el('p',text('正在核对本月论文统计…','Checking the monthly paper corpus…'),'meta'));
+ const key=[c.revision,c.period,c.locale].join('|');if(key===active)return;const run=++epoch;active=key;context=c;model=null;host.hidden=false;delete host.dataset.corpusAvailability;host.replaceChildren(el('p',text('正在核对本月论文统计…','Checking the monthly paper corpus…'),'meta'));
  try{const readKey=[c.revision,c.period].join('|');if(!cache.has(readKey)){const promise=read(c).catch(e=>{cache.delete(readKey);throw e;});cache.set(readKey,promise);if(cache.size>4)cache.delete(cache.keys().next().value);}const m=await cache.get(readKey);if(run!==epoch)return;render(host,m);}
  catch(error){if(run!==epoch)return;active='';host.replaceChildren(el('h2',text('本月论文统计暂不可用','Monthly counts unavailable')),el('p',text('没有把读取失败显示为零篇，请重试。','A failed read is not shown as zero papers. Please retry.'),'meta'),button(text('重试统计','Retry counts'),()=>refresh(c)));console.error('Monthly corpus:',error);}
 }
@@ -2331,6 +2415,7 @@ function showView(view,updateHash=false) {
   document.querySelectorAll('[data-view]').forEach(link=>{if(link.dataset.view===(link.hasAttribute('data-primary-view')?primaryView():state.view))link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
   if(!topicPage()){if(state.view==='home'&&document.querySelector('.analysis-reading-navigation')){document.body.dataset.lriReaderNavigation='.analysis-reading-navigation';document.body.dataset.lriReaderNavigationLabel=mapText('洞察报告 · 阅读目录','Insight report · Reading contents');}else if(state.view==='updates'&&document.querySelector('.current-updates-navigation')){document.body.dataset.lriReaderNavigation='.current-updates-navigation';document.body.dataset.lriReaderNavigationLabel=mapText('本期动态 · 三类进展','Current updates · Three streams');}else{delete document.body.dataset.lriReaderNavigation;delete document.body.dataset.lriReaderNavigationLabel;}}
   const periodNav=$('period-navigation');if(periodNav){periodNav.hidden=topicPage()||!['updates','home'].includes(state.view);const date=$('period-navigation-date');if(date)date.textContent=state.period||new URLSearchParams(location.search).get('month')||'';}
+  renderMonthlyEditionJump();
   if(state.view==='library')renderTopicCatalog();
   document.body.dataset.compressionView=state.view;
   document.body.dataset.lriContextItem='cloud-core-'+state.view;refreshSynthesis();refreshImportedPapers();
@@ -3208,13 +3293,28 @@ function renderQuantizationExplanationLegacy(parent,text){
 }
 
 function reviewedSourceUrl(source,ref){
- const version=ref.observed_version||'',full=/(?:arXiv:\s*)?(\d{4}\.\d{4,5}v\d+)/i.exec(version),id=/arxiv\.org\/(?:abs|html|pdf)\/(\d{4}\.\d{4,5})/.exec(source.canonical_url)?.[1],bare=/^v\d+$/.test(version)&&id?id+version:'';
- return safeUrl(full?'https://arxiv.org/html/'+full[1]:bare?'https://arxiv.org/html/'+bare:source.canonical_url);
+ const canonical=new URL(safeUrl(source.canonical_url)),version=ref.observed_version||'';
+ const paperId=canonical.hostname==='arxiv.org'&&/^\/(?:abs|html|pdf)\/(\d{4}\.\d{4,5})(?:v\d+)?(?:\.pdf)?\/?$/.exec(canonical.pathname)?.[1];
+ if(!paperId)return canonical.href;
+ const full=/(\d{4}\.\d{4,5})(v\d+)/i.exec(version);
+ if(full&&full[1]!==paperId)return canonical.href;
+ const revision=(full?.[2]||version).toLowerCase();
+ return /^v[1-9]\d*$/.test(revision)?safeUrl('https://arxiv.org/html/'+paperId+revision):canonical.href;
 }
 function renderTopicSourceStrip(card,row,dossier){
  if(row.card_kind!=='case')return;
  const refs=dossier.refs.filter(r=>r.card_id===row.card_id),strip=element('div','','topic-source-strip');strip.setAttribute('aria-label',mapText('本案例原文与核对范围','Case sources and review scope'));
- for(const ref of refs){const source=dossier.sources.find(s=>s.source_id===ref.source_id);if(!source)continue;const line=element('div','','topic-source-line'),a=element('a',source.title);a.href=reviewedSourceUrl(source,ref);a.target='_blank';a.rel='noopener noreferrer';line.dataset.sourceId=source.source_id;line.append(a,element('span',(ref.observed_version==='current_abstract'?mapText('摘要记录','Abstract record'):ref.observed_version)+' · '+(ref.review_depth==='section_review'?mapText('指定章节核对','Selected sections checked'):mapText('摘要级记录','Abstract-level record'))+' · '+ref.checked_at));strip.append(line);}
+ for(const ref of refs){
+  const source=dossier.sources.find(s=>s.source_id===ref.source_id);if(!source)continue;
+  const line=element('div','','topic-source-line'),link=element('a',source.title);
+  link.href=reviewedSourceUrl(source,ref);link.target='_blank';link.rel='noopener noreferrer';line.dataset.sourceId=source.source_id;
+  const depth=ref.review_depth==='section_review'?mapText('指定章节核对','Selected sections checked'):mapText('摘要级记录','Abstract-level record');
+  const version=ref.observed_version==='current_abstract'?'':ref.observed_version;
+  line.append(link,element('span',[version,depth,ref.checked_at].filter(Boolean).join(' · ')));
+  const locator=element('span','','topic-source-locator');
+  locator.append(element('strong',mapText('原文定位','Where to look')),document.createTextNode(' '+textOf(ref,'locator')));
+  line.append(locator);strip.append(line);
+ }
  if(strip.childElementCount)card.append(strip);
 }
 function renderDossierCards(parent,kind,onlyIds=null){
@@ -3310,6 +3410,16 @@ function expertCardTools(card,row,dossier){
  badge.title=mapText('仅表示所引材料的核对范围，不表示全文审阅或独立复现。','Scope of cited material only; not a full-paper review or independent reproduction.');
  bar.append(badge,expertSaveButton(row.card_id));card.append(bar);
 }
+function expertCaseRows(dossier){
+ return dossier.cards.filter(card=>card.card_kind==='case'&&!card.card_id.includes('__industry_'));
+}
+function topicEvidenceShortcut(dossier){
+ if(!dossier||!dossier.cards.some(card=>card.card_id===dossier.topic+'__expert_brief')||!expertCaseRows(dossier).length)return null;
+ const link=element('a',mapText('定位原文证据 →','Find source evidence →'),'science-route-link'),target='expert-evidence-index';
+ if(researchView()==='overview'&&!new URLSearchParams(location.search).has('route'))bindResearchJump(link,target);
+ else link.href=researchHref('overview')+'#'+target;
+ return link;
+}
 function renderExpertTopicEntry(host,topic,dossier){
  if(!dossier)return false;
  const brief=dossier.cards.find(c=>c.card_id===topic.compression_topic_id+'__expert_brief');if(!brief)return false;
@@ -3318,7 +3428,7 @@ function renderExpertTopicEntry(host,topic,dossier){
  const grid=element('div','','expert-brief-grid');
  textOf(brief,'body').split('\n').filter(Boolean).forEach((line,i)=>{const match=/^([^：:]{1,32})[：:]\s*(.*)$/.exec(line),box=element('article');box.append(element('span',String(i+1).padStart(2,'0'),'expert-brief-number'),element('h4',match?({'技术增量':'带来了什么','关键对照':'和什么比','阅读重点':'先看什么','待解问题':'还缺什么'}[match[1]]||match[1]):['Contribution','Comparison','Read first','Open questions'][i]),element('p',match?match[2]:line));grid.append(box);});
  root.append(grid);weightTopicCitations(root,[brief.card_id]);host.append(root);
- const cases=dossier.cards.filter(c=>c.card_kind==='case'&&!c.card_id.includes('__industry_'));
+ const cases=expertCaseRows(dossier);
  if(!cases.length)return true;
  const index=element('section','','expert-evidence-index');index.id='expert-evidence-index';index.append(element('h3',mapText('证据导航','Evidence navigator')));
  const controls=element('div','','expert-evidence-controls'),select=element('select');select.setAttribute('aria-label',mapText('证据导航显示范围','Evidence navigator display'));
@@ -3634,22 +3744,33 @@ function renderPaperEffectTable(parent,dossier=researchDossier()){
  if(!snapshot){const note=element('p',error?mapText('实验对照暂不可用：','Experiment comparison unavailable: ')+error:mapText('正在读取已整理的原文实验…','Loading reviewed paper experiments…'),'paper-effect-status');note.setAttribute('role',error?'alert':'status');root.append(note);if(error)root.append(button(mapText('重试实验对照','Retry experiments'),()=>{paperEffectErrors.delete(key);renderDirectionDetail();}));return;}
  root.dataset.experimentCount=String(snapshot.rows.length);
  if(!snapshot.rows.length){root.append(element('p',mapText('本专题尚未整理规范实验对照；这不表示相关论文没有效果。现有案例与原文仍可阅读。','Structured experiments have not yet been compiled for this topic. This does not mean the papers have no results; existing cases and sources remain available.'),'paper-effect-status'));return;}
- let filters=paperEffectFilters.get(dossier.topic);if(!filters){filters={query:'',model:'',format:'',kind:'',open:new Set(),hash:''};paperEffectFilters.set(dossier.topic,filters);}
+ let filters=paperEffectFilters.get(dossier.topic);if(!filters){filters={query:'',model:'',format:'',kind:'',filterPanelOpen:false,open:new Set(),hash:''};paperEffectFilters.set(dossier.topic,filters);}
  const hash=location.hash.slice(1);if(hash.startsWith('research-card-experiment-')&&hash!==filters.hash){filters.query='';filters.model='';filters.format='';filters.kind='';filters.open.add(hash.slice('research-card-experiment-'.length));filters.hash=hash;}
  const controls=element('div','','paper-effect-controls'),query=element('input');query.type='search';query.value=filters.query;query.placeholder=mapText('方法、指标、硬件或测试条件','Method, metric, hardware or test condition');
- const control=(text,input)=>{const label=element('label',text);label.append(input);controls.append(label);};control(mapText('检索实验','Search experiments'),query);
+ const control=(container,text,input)=>{const label=element('label',text);label.append(input);container.append(label);};
+ control(controls,mapText('检索实验','Search experiments'),query);
+ const filterPanel=element('div','','paper-effect-filter-panel');filterPanel.id='paper-effect-advanced-filters';
+ const filterToggle=button('',()=>{filters.filterPanelOpen=!filters.filterPanelOpen;syncFilterToggle();});
+ filterToggle.className='paper-effect-filter-toggle';filterToggle.setAttribute('aria-controls',filterPanel.id);
+ function syncFilterToggle(){
+  const active=[filters.model,filters.format,filters.kind].filter(Boolean).length;
+  filterToggle.textContent=mapText('筛选','Filters')+(active?' ('+active+')':'');
+  filterToggle.setAttribute('aria-expanded',String(filters.filterPanelOpen));
+  controls.dataset.filtersOpen=String(filters.filterPanelOpen);
+ }
+ controls.append(filterToggle,filterPanel);
  const model=element('select'),format=element('select');
  const option=(select,value,label)=>{const node=element('option',label);node.value=value;select.append(node);};
  option(model,'',mapText('全部模型','All models'));for(const name of [...new Set(snapshot.rows.map(row=>row.model))].sort())option(model,name,name);if(filters.model&&!snapshot.rows.some(row=>row.model===filters.model))filters.model='';model.value=filters.model;
  option(format,'',mapText('全部格式','All formats'));const formats=new Map();for(const row of snapshot.rows)for(const key of ['w_format','a_format','k_format','v_format'])formats.set(JSON.stringify([key,row[key]]),key[0].toUpperCase()+' · '+row[key]);for(const [value,label]of [...formats].sort((a,b)=>a[1].localeCompare(b[1])))option(format,value,label);if(filters.format&&!formats.has(filters.format))filters.format='';format.value=filters.format;
- control(mapText('模型','Model'),model);control(mapText('W / A / K / V 格式','W / A / K / V format'),format);
+ control(filterPanel,mapText('模型','Model'),model);control(filterPanel,mapText('W / A / K / V 格式','W / A / K / V format'),format);
  const kinds={quality:mapText('质量实验','Quality'),system:mapText('系统实验','System'),kernel:mapText('内核微测','Kernel'),memory:mapText('内存实验','Memory')};
  const kind=element('select'),availableKinds=new Set(snapshot.rows.map(row=>row.experiment_kind));
  option(kind,'',mapText('全部类型','All experiment types'));
  for(const [key,label] of Object.entries(kinds))if(availableKinds.has(key))option(kind,key,label);
  if(!availableKinds.has(filters.kind))filters.kind='';
- kind.value=filters.kind;control(mapText('实验类型','Experiment type'),kind);
- const reset=button(mapText('清除筛选','Clear filters'),()=>{filters.query='';filters.model='';filters.format='';filters.kind='';query.value='';model.value='';format.value='';kind.value='';paint();});controls.append(reset);root.append(controls);
+ kind.value=filters.kind;control(filterPanel,mapText('实验类型','Experiment type'),kind);
+ const reset=button(mapText('清除筛选','Clear filters'),()=>{filters.query='';filters.model='';filters.format='';filters.kind='';query.value='';model.value='';format.value='';kind.value='';paint();});filterPanel.append(reset);root.append(controls);
  const count=element('p','','paper-effect-status');count.setAttribute('role','status');count.setAttribute('aria-live','polite');root.append(count);
  const wrap=element('div','','paper-effect-scroll');wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label',mapText('论文效果对照表','Paper result comparison'));
  const table=element('table','','paper-effect-table'),head=element('thead'),header=element('tr'),body=element('tbody');
@@ -3662,20 +3783,39 @@ function renderPaperEffectTable(parent,dossier=researchDossier()){
   const label=element('span',columns[column],'paper-effect-cell-label');label.setAttribute('aria-hidden','true');
   cell.append(label);return cell;
  };
- const sourceTitles=new Map(dossier.sources.map(source=>[source.source_id,source.title||''])),searchTexts=new Map(snapshot.rows.map(row=>[row.experiment_id,(JSON.stringify(row)+' '+sourceTitles.get(row.source_id)).toLocaleLowerCase()]));
- const metricsCell=(row,kind,column)=>{const td=labelCell(column);if(row[kind+'_status']!=='reported')td.append(element('span',paperEffectStatus(row[kind+'_status']),'paper-effect-missing'));else for(const metric of row.metrics[kind]){const item=element('div','','paper-effect-metric');item.append(element('p',paperEffectMetricText(metric,kind)),element('small',textOf(metric,'scope')));td.append(item);}return td;};
+ const normalizeSearch=text=>text.normalize('NFKC').toLocaleLowerCase();
+ const sourceTitles=new Map(dossier.sources.map(source=>[source.source_id,source.title||''])),searchTexts=new Map(snapshot.rows.map(row=>[row.experiment_id,normalizeSearch(JSON.stringify(row)+' '+sourceTitles.get(row.source_id))]));
+ const metricColumns=[['quality',3],['performance',4],['memory',5]];
+ const metricsCell=(row,kind,column,missing)=>{
+  const td=labelCell(column),status=row[kind+'_status'];td.className='paper-effect-metric-cell';td.dataset.metricStatus=status;
+  if(status!=='reported'){
+   td.append(element('span',paperEffectStatus(status),'paper-effect-missing'));
+   if(!missing.has(status))missing.set(status,[]);
+   missing.get(status).push(columns[column]);
+  }else for(const metric of row.metrics[kind]){
+   const item=element('div','','paper-effect-metric');item.append(element('p',paperEffectMetricText(metric,kind)),element('small',textOf(metric,'scope')));td.append(item);
+  }
+  return td;
+ };
  const paint=()=>{
-  const tokens=filters.query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean),selected=filters.format?JSON.parse(filters.format):null;
+  const tokens=normalizeSearch(filters.query).split(/[\s,、;]+/u).filter(Boolean),selected=filters.format?JSON.parse(filters.format):null;
   const rows=snapshot.rows.filter(row=>(!filters.model||row.model===filters.model)&&(!selected||row[selected[0]]===selected[1])&&(!filters.kind||row.experiment_kind===filters.kind)&&tokens.every(token=>searchTexts.get(row.experiment_id).includes(token)));
+  syncFilterToggle();
   count.textContent=rows.length+mapText(' / ',' / ')+snapshot.rows.length+mapText(' 项实验 · ',' experiments · ')+new Set(rows.map(row=>row.source_id)).size+mapText(' 篇论文',' papers');body.replaceChildren();
   for(const row of rows){
    const tr=element('tr');tr.id='research-card-experiment-'+row.experiment_id;tr.dataset.paperExperiment=row.experiment_id;tr.setAttribute('role','row');
    const th=element('th');th.scope='row';th.setAttribute('role','rowheader');
    const toggle=button(row.method,()=>{filters.open.has(row.experiment_id)?filters.open.delete(row.experiment_id):filters.open.add(row.experiment_id);sync();});toggle.className='paper-effect-method';toggle.setAttribute('aria-controls','experiment-conditions-'+row.experiment_id);toggle.setAttribute('aria-label',row.method+' · '+row.model+' · '+mapText('展开或收起实验条件','Show or hide experiment conditions'));th.append(toggle,element('small',row.year+' · '+row.process_type+' · '+kinds[row.experiment_kind],'paper-effect-kind'));
    const modelCell=labelCell(1);modelCell.append(element('span',row.model));
-   const representation=labelCell(2);for(const [name,key]of [['W','w_format'],['A','a_format'],['K','k_format'],['V','v_format']]){const format=element('p',name+' · '+paperEffectFormatSummary(row[key]));format.title=row[key];representation.append(format);}
-   const provenance=labelCell(6);provenance.append(element('p',textOf(row,'hardware')),element('p',textOf(row,'locator'),'meta'));const links=element('div','','paper-effect-links'),caseLink=paperEffectCaseLink(row,dossier);if(caseLink)links.append(caseLink);external(links,row.source_url,mapText('原文 ↗','Source ↗'));provenance.append(links);
-   tr.append(th,modelCell,representation,metricsCell(row,'quality',3),metricsCell(row,'performance',4),metricsCell(row,'memory',5),provenance);
+   const representation=labelCell(2),formatList=element('div','','paper-effect-format-list');for(const [name,key]of [['W','w_format'],['A','a_format'],['K','k_format'],['V','v_format']]){const format=element('p',name+' · '+paperEffectFormatSummary(row[key]));format.title=row[key];formatList.append(format);}representation.append(formatList);
+   const missing=new Map(),metrics=metricColumns.map(([kind,column])=>metricsCell(row,kind,column,missing));
+   const provenance=labelCell(6);provenance.append(element('p',textOf(row,'hardware')),element('p',textOf(row,'locator'),'meta'));
+   if(missing.size){
+    const summary=[...missing].map(([status,labels])=>labels.join(mapText('、',', '))+' · '+paperEffectStatus(status)).join(mapText('｜',' | '));
+    const note=element('p',summary,'paper-effect-mobile-status');note.setAttribute('aria-hidden','true');provenance.append(note);
+   }
+   const links=element('div','','paper-effect-links'),caseLink=paperEffectCaseLink(row,dossier);if(caseLink)links.append(caseLink);external(links,row.source_url,mapText('原文 ↗','Source ↗'));provenance.append(links);
+   tr.append(th,modelCell,representation,...metrics,provenance);
    const detail=element('tr','','paper-effect-detail');detail.id='experiment-conditions-'+row.experiment_id;detail.setAttribute('role','row');const cell=element('td');cell.colSpan=7;cell.setAttribute('role','cell');const facts=element('dl');for(const [name,key]of [['W','w_format'],['A','a_format'],['K','k_format'],['V','v_format']])facts.append(element('dt',name+mapText(' 完整格式',' complete format')),element('dd',row[key]));for(const [key,zh,en]of [['config','具体配置','Configuration'],['baseline','对照基线','Baseline'],['dataset','数据集与任务','Dataset and task'],['hardware','硬件','Hardware'],['runtime','运行栈','Runtime'],['workload','负载','Workload'],['protocol','测量与校准协议','Measurement and calibration protocol']]){facts.append(element('dt',mapText(zh,en)),element('dd',textOf(row,key)));}cell.append(element('p',sourceTitles.get(row.source_id),'paper-effect-source-title'),facts,element('p',mapText('指定章节核对 · ','Selected sections checked · ')+row.observed_version+' · '+row.checked_at+' · '+textOf(row,'locator'),'meta'));detail.append(cell);
    const sync=()=>{const open=filters.open.has(row.experiment_id);detail.hidden=!open;toggle.setAttribute('aria-expanded',String(open));tr.classList.toggle('paper-effect-expanded',open);};tr.openPaperExperiment=()=>{filters.open.add(row.experiment_id);sync();};sync();body.append(tr,detail);
   }
@@ -3966,7 +4106,8 @@ function renderWeightQuantizationTopic(parent,topic,dossier){
  const reviewed=dossier?dossier.cards.map(r=>r.reviewed_at).filter(Boolean).sort().at(-1):topic.reviewed_at;
  const status=element('p',dossier?mapText('资料核对至 ','Sources checked through ')+reviewed:mapText('正在读取本专题资料…','Loading the topic…'),'meta');status.dataset.dossierReady=String(Boolean(dossier));hero.append(status);if(!dossier?.cards.some(card=>card.card_id==='parameters-precision__expert_brief'))renderEditorialTakeaway(hero);parent.append(hero);
  const quick=element('nav','','topic-reading-actions');quick.setAttribute('aria-label',mapText('量化专题快速阅读','Quantization quick reading'));
- quick.append(paperEffectShortcut());for(const [href,zh,en]of [['#research-overview-comparison','先看比较判断','Compare the evidence'],['#direction-recent-research','近期变化与核对范围','Recent materials and review scope'],['#direction-precision-progress','查位宽与格式','Find bits and formats'],[compressionFoundationHref('precision'),'量化原理与动画','Principles and animation']]){const a=element('a',mapText(zh,en));a.href=href;quick.append(a);}hero.append(quick);
+ quick.append(paperEffectShortcut());const evidenceShortcut=topicEvidenceShortcut(dossier);if(evidenceShortcut)quick.append(evidenceShortcut);
+ for(const [href,zh,en]of [['#research-overview-comparison','先看比较判断','Compare the evidence'],['#direction-recent-research','近期变化与核对范围','Recent materials and review scope'],['#direction-precision-progress','查位宽与格式','Find bits and formats'],[compressionFoundationHref('precision'),'量化原理与动画','Principles and animation']]){const a=element('a',mapText(zh,en));a.href=href;quick.append(a);}hero.append(quick);
  const stages=[
  ['brief','速览与证据','Overview and evidence',['background','comparison']],
  ['problem','研究背景','Research context',['background']],
@@ -4049,7 +4190,9 @@ function renderCompressionTopic(parent,cell){
  const status=element('p','','topic-dossier-status');status.setAttribute('role','status');
  if(dossier){const latest=dossier.refs.map(r=>r.checked_at).filter(Boolean).sort().at(-1)||topic.reviewed_at;status.textContent=mapText('研究资料 · ','Research dossier · ')+dossier.cards.length+mapText(' 条内容 · 最近来源核对 ',' cards · Latest source check ')+latest;status.dataset.dossierReady='true';}
  else {const error=dossierErrors.get(state.revision+'__'+id);status.textContent=error?mapText('专题资料读取失败：','Dossier read failed: ')+error:mapText('正在读取当前专题的研究资料…','Loading this topic’s research dossier…');if(error)status.append(button(mapText('重试专题资料','Retry dossier'),()=>{dossierErrors.delete(state.revision+'__'+id);renderDirectionDetail();}));}hero.append(status);
- hero.append(paperEffectShortcut());renderFoundationLink(hero,topic.method_term_id);parent.append(hero);researchNav(parent);
+ const quick=element('nav','','topic-reading-actions');quick.setAttribute('aria-label',mapText('专题快捷阅读','Topic reading shortcuts'));
+ quick.append(paperEffectShortcut());const evidenceShortcut=topicEvidenceShortcut(dossier);if(evidenceShortcut)quick.append(evidenceShortcut);
+ renderFoundationLink(quick,topic.method_term_id);hero.append(quick);parent.append(hero);researchNav(parent);
  const sections=[['scope','研究对象与问题','Research scope and problem'],['value','价值来源与评价目标','Value and evaluation goals'],['challenges','挑战与失效条件','Challenges and failure conditions'],['mechanism','原理与执行过程','Principles and execution'],['routes','学术路线与代表机制','Research routes and mechanisms'],['industry','产业实现与适配','Industry implementation and adaptation'],['papers','原文结果与条件','Reported results and conditions'],['comparison','跨路线比较','Cross-route comparison'],['boundary','适用条件与证据缺口','Conditions and evidence gaps'],['implications','判断与技术取舍','Judgments and trade-offs'],['watch','下一步研究与验证','Further research and validation'],['sources','参考文献与审阅范围','References and review scope']];
  // Shared Shell owns the reader path; avoid a second full outline above every subpage.
  renderTopicOverview(parent,topic,dossier);
@@ -4080,7 +4223,7 @@ function renderCompressionTopic(parent,cell){
  const more=researchBlock('topic-neighbors',mapText('同一对象的其他研究专题','Other topics for this target')),neighbors=element('div','','direction-neighbors');for(const row of ordered(state.data.compression_topics.filter(row=>row.target_term_id===state.focusTarget&&row.compression_topic_id!==id)))neighbors.append(scientificLink(row.target_term_id,row.method_term_id,title(row)));more.append(neighbors);accumulation.append(more);
  composeResearchOverview(parent);const implementation=parent.querySelector('[data-research-card="'+id+'__msmodelslim_implementation"]');if(implementation)industry.append(implementation);parent.querySelector('[data-research-block="topic-neighbors"]')?.remove();renderTopicCatalogue(parent,id);compactResearchCitations(parent);
  applyResearchView(parent);if(topicPage())document.title=title(topic)+' · 推理压缩专题 · 云核';document.dispatchEvent(new Event('lri:sections-changed'));
- if(topicPage()&&/^(research-overview-|research-card-|direction-)/.test(location.hash.slice(1)))requestAnimationFrame(()=>{const target=$(location.hash.slice(1));if(target&&!target.closest('[hidden]'))target.scrollIntoView({block:'start'});});
+ if(topicPage()&&/^(research-overview-|research-card-|direction-|expert-evidence-index$)/.test(location.hash.slice(1)))requestAnimationFrame(()=>{const target=$(location.hash.slice(1));if(target&&!target.closest('[hidden]'))target.scrollIntoView({block:'start'});});
 }
 
 function validateTopicEvent(row,scope,period,id){
@@ -4257,13 +4400,14 @@ function renderSelectors() {
   for(const row of state.data.trend_periods.filter(row=>row.month>='2026-10').sort((a,b)=>b.month.localeCompare(a.month))) { const option=element('option',row.month+(row.source_status==='ongoing'?' · '+label('ongoing'):'')); option.value=row.period_id; periods.append(option); }
   periods.value=state.period;
   const scopes=$('scope-filter'); scopes.replaceChildren();
-  for(const row of ordered(state.scopes)) { const option=element('option',title(row)); option.value=row.scope_id; scopes.append(option); }
+  for(const row of preferredMonthlyScopes(ordered(state.scopes))) { const option=element('option',title(row)); option.value=row.scope_id; scopes.append(option); }
   scopes.value=state.scope;
   const objects=$('object-filter'); objects.replaceChildren(element('option',label('all_objects'))); objects.options[0].value='';
   for(const row of state.data.objects) { const option=element('option',title(row)); option.value=row.object_id; objects.append(option); }
   objects.value=state.object;
 }
 function renderScope() {
+  renderMonthlyEditionJump();
   renderOverview(); renderMonthlyDirections(); renderEvidence();
   const detail=$('scope-detail'); detail.replaceChildren(); const scope=currentScope();
   $('scope-retry').hidden=!state.scopeError;
@@ -4549,6 +4693,29 @@ function preferredMonthlyScopes(scopes) {
   if(!reviewed.length)return scopes;
   reviewed.sort((a,b)=>b.window_end.localeCompare(a.window_end)||b.collected_at.localeCompare(a.collected_at)||(b.position||0)-(a.position||0));
   return [...reviewed,...scopes.filter(row=>!reviewed.includes(row))];
+}
+function monthlyEditionJump(scopes, current, period, view, href) {
+  if(!['updates','home'].includes(view))return null;
+  const active=scopes.find(row=>row.scope_id===current);
+  const latest=preferredMonthlyScopes(scopes)[0];
+  if(!active||latest?.status!=='reviewed_sample'||!latest.digest_json||latest.scope_id===current)return null;
+  const target=new URL(href);
+  target.searchParams.set('month',period);
+  target.searchParams.set('scope',latest.scope_id);
+  target.hash='view-'+view;
+  return {active,latest,href:target.pathname+target.search+target.hash};
+}
+function renderMonthlyEditionJump() {
+  const notice=$('monthly-edition-jump');if(!notice)return;
+  const edition=monthlyEditionJump(state.scopes,state.scope,state.period,state.view,location.href);
+  notice.hidden=!edition;notice.replaceChildren();
+  if(!edition)return;
+  notice.setAttribute('aria-label',mapText('月报版本','Monthly report edition'));
+  const current=element('p',mapText('正在查看旧版 · ','Viewing an earlier edition · ')+title(edition.active));
+  const link=element('a',mapText('查看最新审阅版 →','Open latest reviewed edition →'));
+  link.href=edition.href;
+  link.title=title(edition.latest);
+  notice.append(current,link);
 }
 async function reviewRows(scope,period,revision) { const result=await page('monthly_cell_reviews','scope_id',scope,revision); must(!result.page.truncated,'Monthly review pagination requires repair'); return validateReviews(result.records,scope,period); }
 async function loadScope(scope=state.scope) {

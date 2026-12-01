@@ -1,6 +1,6 @@
 {
   "revision": "a3bc462ac420682111533e6877cb600f6d727b1a",
-  "content_version": "compression-8e8342132a3eadab2f37",
+  "content_version": "compression-a0bcbf076416c18e7795",
   "changed_since_import": [
     "ic_ascend_route_assessments",
     "cloud_core_documents",
@@ -93,7 +93,7 @@
     "ic_monthly_materials"
   ],
   "tables": 95,
-  "rows": 69572,
+  "rows": 71490,
   "checked_relationships": 24,
   "errors": [],
   "deferred_content": [],

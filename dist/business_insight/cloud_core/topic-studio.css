@@ -95,6 +95,9 @@ body:has([data-operator-topic="true"]) .op-citations{vertical-align:super;gap:5p
 :is(body[data-compression-topic="true"],body:has([data-operator-topic="true"])) .topic-source-strip{background:#f7f8fc!important;border:0!important;border-radius:6px!important;box-shadow:none!important;padding:12px 15px!important}
 :is(body[data-compression-topic="true"],body:has([data-operator-topic="true"])) .topic-source-line a{color:#6875a4!important;font-size:12px!important;line-height:1.8!important}
 :is(body[data-compression-topic="true"],body:has([data-operator-topic="true"])) .topic-source-line>span{font-size:10px;color:#939aae}
+body[data-compression-topic="true"] .topic-source-line>.topic-source-locator{font-size:12px;color:#475675;line-height:1.55;overflow-wrap:anywhere}
+body[data-compression-topic="true"] .topic-source-locator strong{margin-inline-end:4px;color:#354767}
+body[data-compression-topic="true"] .expert-evidence-index{scroll-margin-top:6rem}
 :is(body[data-compression-topic="true"],body:has([data-operator-topic="true"])) .research-framing{background:#f7f8fc!important;border:0!important;border-left:2px solid #b6a9e8!important;border-radius:0!important;padding:19px 22px!important}
 :is(body[data-compression-topic="true"],body:has([data-operator-topic="true"])) .research-framing>p{color:#526078!important;font-size:15px!important;line-height:1.9!important}
 :is(body[data-compression-topic="true"],body:has([data-operator-topic="true"])) .research-mechanism-diagram.topic-mechanism-lab{background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:0!important;margin:0 0 28px!important;overflow:visible}
