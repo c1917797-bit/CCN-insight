@@ -1,8 +1,23 @@
 /* Local-file transport adapter. Original reader HTML/CSS/JS otherwise stay unchanged. */
 (() => {
  'use strict';
- const originalFetch=window.fetch.bind(window),base=new URL('local-content/',document.currentScript.src),cache=new Map();
- const get=path=>{const url=new URL(path,base).href;if(!cache.has(url))cache.set(url,originalFetch(url).then(r=>{if(!r.ok)throw Error('Missing local content: '+path);return r.json();}));return cache.get(url);};
+ const originalFetch=window.fetch.bind(window),script=new URL(document.currentScript.src),cache=new Map();
+ const base=new URL('local-content/',script),revision=script.searchParams.get('v');
+ function get(path){
+  const resource=new URL(path,base);
+  if(revision)resource.searchParams.set('v',revision);
+  const url=resource.href;
+  if(!cache.has(url)){
+   cache.set(url,originalFetch(url).then(response=>{
+    if(!response.ok)throw Error('Missing local content: '+path);
+    return response.json();
+   }).catch(error=>{
+    cache.delete(url);
+    throw error;
+   }));
+  }
+  return cache.get(url);
+ }
  const meta=()=>get('manifest.json');
  const value=(row,key)=>key.startsWith('/')?key.slice(1).split('/').reduce((v,k)=>v?.[k.replace(/~1/g,'/').replace(/~0/g,'~')],row):row[key];
  function matches(row,f){const v=value(row,f.field),t=f.value;switch(f.op){case'eq':return v===t;case'ne':return v!==t;case'in':return t.includes(v);case'exists':return Object.hasOwn(row,f.field);case'is_missing':return !Object.hasOwn(row,f.field);case'is_null':return v==null;case'contains':return v?.includes?.(t)||false;case'starts_with':return typeof v==='string'&&v.startsWith(t);case'lt':return v!=null&&v<t;case'lte':return v!=null&&v<=t;case'gt':return v!=null&&v>t;case'gte':return v!=null&&v>=t;default:throw Error('Unsupported local filter: '+f.op);}}

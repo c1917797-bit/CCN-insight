@@ -3,8 +3,8 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const root=path.resolve(__dirname,'..'),dist=path.join(root,'dist'),base='http://local/business_insight/cloud_core/';
 const meta=JSON.parse(fs.readFileSync(path.join(dist,'business_insight/cloud_core/local-content/manifest.json'),'utf8'));
 let backendCalls=0;
-const fetchFile=async input=>{const url=new URL(input,base);if(url.pathname==='/mcp'){backendCalls++;throw Error('No backend is available');}const filename=path.join(dist,decodeURIComponent(url.pathname));return new Response(fs.readFileSync(filename),{headers:{'Content-Type':'application/json'}});};
-const window={fetch:fetchFile},context={window,document:{currentScript:{src:base+'local-content-adapter.js'}},location:new URL(base+'index.html'),URL,Response,TextEncoder,crypto:require('node:crypto').webcrypto,console};
+const fetchFile=async input=>{const url=new URL(input,base);if(url.pathname==='/mcp'){backendCalls++;throw Error('No backend is available');}assert.equal(url.searchParams.get('v'),meta.revision,'Every query must use the same release for its manifest, tables and shards');const filename=path.join(dist,decodeURIComponent(url.pathname));return new Response(fs.readFileSync(filename),{headers:{'Content-Type':'application/json'}});};
+const window={fetch:fetchFile},context={window,document:{currentScript:{src:base+'local-content-adapter.js?v='+meta.revision}},location:new URL(base+'index.html'),URL,Response,TextEncoder,crypto:require('node:crypto').webcrypto,console};
 vm.runInNewContext(fs.readFileSync(path.join(root,'content/original-content-adapter.js'),'utf8'),context);
 async function call(operation,args){const response=await window.fetch('/mcp',{body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'skill_run_read',arguments:{skill_id:'table.query',operation,arguments:args}}})});const result=(await response.json()).result;if(result.isError)throw Error(JSON.stringify(result));return result.structuredContent.result;}
 (async()=>{

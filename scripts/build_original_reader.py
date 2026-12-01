@@ -7,16 +7,19 @@ from compression_store import ROOT,DATA,manifest,records,content_version
 def build():
     source=ROOT/'original-reader/site';target=ROOT/'dist';version=content_version();revision=hashlib.sha256(version.encode()).hexdigest()[:40]
     module=target/'business_insight/cloud_core';data=module/'local-content';data.mkdir(parents=True,exist_ok=True)
+    adapter_path=ROOT/'content/original-content-adapter.js'
+    adapter_sha=hashlib.sha256(adapter_path.read_bytes()).hexdigest()[:16]
+    adapter=f'<script src="local-content-adapter.js?v={revision}&amp;script={adapter_sha}"></script>'
     inventory=[]
     for path in source.rglob('*'):
         if not path.is_file():continue
         relative=path.relative_to(source);destination=target/relative;destination.parent.mkdir(parents=True,exist_ok=True)
         raw=path.read_bytes()
         if path.suffix=='.html' and relative.parts[:2]==('business_insight','cloud_core'):
-            text=raw.decode('utf-8');text=text.replace('<head>','<head>\n<script src="local-content-adapter.js"></script>',1);raw=text.encode('utf-8')
+            text=raw.decode('utf-8');text=text.replace('<head>','<head>\n'+adapter,1);raw=text.encode('utf-8')
         destination.write_bytes(raw)
         inventory.append({'path':relative.as_posix(),'sha256':hashlib.sha256(raw).hexdigest(),'transport_injected':path.suffix=='.html'})
-    shutil.copy2(ROOT/'content/original-content-adapter.js',module/'local-content-adapter.js')
+    shutil.copy2(adapter_path,module/'local-content-adapter.js')
     tables={}
     for table in manifest()['tables']:
         name=table['name'];values=records(name);destination=data/'tables'/(name+'.json');destination.parent.mkdir(exist_ok=True)
