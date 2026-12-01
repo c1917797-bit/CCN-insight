@@ -37,7 +37,7 @@ globalThis.LRICloudFoundationUIPacks={"zh":{"strings":{"page_title":"压缩基�
   }
   // Session-scoped, bounded memoization of immutable committed reads only.
   // Latest metadata and permission/contract discovery always use the server.
-  const cachePrefix='lri-cloud-read-v3:', memo=new Map(), inflight=new Map();
+  const cachePrefix='lri-cloud-read-v4:', memo=new Map(), inflight=new Map();
   const maxBytes=4*1024*1024,maxEntryBytes=256*1024;let cacheEpoch=0;
   function forgetMemo(){memo.clear();try{for(let i=sessionStorage.length-1;i>=0;i--){const key=sessionStorage.key(i);if(key?.startsWith(cachePrefix))sessionStorage.removeItem(key);}}catch(_){}}
   function entryLimit(key){try{return JSON.parse(key.slice(cachePrefix.length))[0].startsWith('semantic:')?1024*1024:maxEntryBytes;}catch(_){return maxEntryBytes;}}
@@ -64,7 +64,8 @@ globalThis.LRICloudFoundationUIPacks={"zh":{"strings":{"page_title":"压缩基�
     const pending=read().then(value=>{
       if(value.revision!==expected)throw new Error('TableGit cached read revision mismatch');
       const text=JSON.stringify(value),bytes=text.length*2;
-      if(epoch===cacheEpoch&&value.rows.length<=maxRows&&bytes<=entryBytes){memo.set(key,{text,bytes});trimMemo();try{if(memo.has(key))sessionStorage.setItem(key,text);}catch(_){}}
+      const incompleteKeys=Array.isArray(args.keys)&&value.rows.length!==new Set(args.keys).size;
+      if(!incompleteKeys&&epoch===cacheEpoch&&value.rows.length<=maxRows&&bytes<=entryBytes){memo.set(key,{text,bytes});trimMemo();try{if(memo.has(key))sessionStorage.setItem(key,text);}catch(_){}}
       return value;
     }).finally(()=>{if(inflight.get(key)===pending)inflight.delete(key);});
     inflight.set(key,pending);return pending;

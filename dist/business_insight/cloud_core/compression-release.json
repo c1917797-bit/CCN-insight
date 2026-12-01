@@ -2,7 +2,7 @@
   "schema": "ccn.compression-release.v1",
   "content_version": "compression-67fd5d44a5b1c1715782",
   "reader_revision": "95a2dbd6bae4f343543d1309b0cdba002f281bb8",
-  "ui_revision": "21e5b43a54c89fc4a429",
+  "ui_revision": "0938c1e19c3684d8a78d",
   "source_repository": "https://github.com/c1917797-bit/CCN-insight",
   "canonical_reader": "https://ccn-insight-four.sunshinepmy.chatgpt.site/business_insight/cloud_core/"
 }
