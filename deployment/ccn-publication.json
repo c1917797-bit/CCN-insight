@@ -1,15 +1,15 @@
 {
   "schema": "ccn.publication-receipt.v1",
-  "published_at": "2026-12-01T09:11:20.959392+00:00",
+  "published_at": "2026-12-02T06:57:47.624299+00:00",
   "public_url": "https://ccn-insight-four.sunshinepmy.chatgpt.site",
   "audience": "public",
   "github_repository": "https://github.com/c1917797-bit/CCN-insight",
-  "github_content_commit": "1d102f33e11dd74ae8f95d835a88ba751217a060",
-  "sites_source_commit": "edf1bbcb6f8a7ab0b73093cb7a9a90c5c398a0c5",
+  "github_content_commit": "2645ada4f87d144091f3c66765228935bed2b663",
+  "sites_source_commit": "0455d1f1b688f78c910b6510fcad2afdf4537b76",
   "site_project_id": "appgprj_6ad8b74cbb048191b7b6aaf46ad43a89",
-  "site_version_id": "appgprj_6ad8b74cbb048191b7b6aaf46ad43a89~appgver_834f4ef480d88191a3bdcbb619d77e13",
-  "site_version_number": 45,
-  "deployment_id": "appgdep_6b0e8f2381cc81919a94855c2bbf0b93",
+  "site_version_id": "appgprj_6ad8b74cbb048191b7b6aaf46ad43a89~appgver_16c6c641fdd881919a892aba86745f68",
+  "site_version_number": 46,
+  "deployment_id": "appgdep_6b0fc15abd888191a34468230fdfd9f8",
   "status": "succeeded",
   "period_id": "2026-11",
   "scope_id": "ic-2026-11-reviewed-20261201-v5",
@@ -17,23 +17,23 @@
   "cutoff": "2026-11-30",
   "content_version": "compression-a0bcbf076416c18e7795",
   "reader_revision": "540f8347ce355a92e31e9d2ca22af9f50d6ba1b0",
-  "ui_revision": "36aa4fc846cea447f80c",
-  "summary": "11 月全月合并洞察，838 条去重发现记录，39 篇原文核查，30 篇核对方法与结果，32 篇纳入 10 个专题。列出 16 个专题的覆盖状态，保留旧版和来源台账。",
+  "ui_revision": "48158ee288180259fdae",
+  "summary": "11 月月报证据接入独立专题页。权重量化显示合并版 11 篇入选论文，8 篇方法与结果、3 篇摘要。复盘和常设资料保留各自的范围和日期。",
   "local_archive": {
-    "sha256": "8f78247805a4f880a1771ecfcc34bb5aa745a57e5f7f37d183a539d54b3b40b2",
-    "bytes": 153599699,
+    "sha256": "bc57c4ddbbebc3b80640891f9ee33140d97688727324806563ceff0941b1f092",
+    "bytes": 153603998,
     "files_verified_against_git_blobs": 2805
   },
   "archive_storage": {
     "archive_format": "tar",
-    "sediment_file_id": "file_0000000096b08210ae3fa90b294e48ae",
-    "content_hash": "sha256:2b1c4d732f643d4983562d982bb6f905c017a22fdadaa2d6bf0208eb1d7ada58",
-    "size_bytes": 267581440,
+    "sediment_file_id": "file_0000000009608210aebb93c7053e7c94",
+    "content_hash": "sha256:0251a65235521b729569e123ef11fad56ab7cc30f3bd76d34adb4ff76ad4d5fe",
+    "size_bytes": 267601920,
     "file_count": 2805
   },
   "verification": {
     "local_checks": "passed",
-    "production_browser": "November default opens consolidated scope; full report, 10/16 evidence table, 838/39/30/32 counts, both ledger links and previous edition verified",
+    "production_browser": "exact live user link reloaded in same browser; latest v5 lists 11 papers, real primary results and versioned links; fixed v4 lists 9 papers; review dates separately shown",
     "release_scope": "CCN production deployment"
   }
 }
