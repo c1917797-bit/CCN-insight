@@ -596,3 +596,13 @@ body[data-compression-view="updates"] #monthly{margin-top:12px;padding-top:0}
 #monthly-paper-matrix[data-corpus-availability="missing"] h2{font-size:1.075rem!important;margin:0 0 .35rem!important}
 #monthly-paper-matrix[data-corpus-availability="missing"] p{margin:0 0 .35rem!important}
 #monthly-paper-matrix[data-corpus-availability="missing"] a{color:#076f83;text-underline-offset:.2em}
+.topic-monthly-review{padding:18px 22px;margin:12px 0 20px;border:1px solid #d5e0eb;border-radius:14px;background:#f8fafc}
+.topic-monthly-review>h2{font-size:clamp(1.2rem,2vw,1.55rem);margin:0 0 6px}
+.topic-monthly-review .meta{margin:5px 0}
+.topic-monthly-papers{list-style:none;padding:0;margin:10px 0 14px;display:grid;gap:8px}
+.topic-monthly-papers li{min-width:0;border-bottom:1px solid #dce5ee;padding:8px 0;overflow-wrap:anywhere}
+.topic-monthly-papers h3{font-size:1rem;margin:0}
+.topic-monthly-papers p{margin:5px 0}
+.topic-monthly-review details{margin-bottom:10px}
+.topic-monthly-review summary{cursor:pointer;font-weight:600}
+@media(max-width:640px){.topic-monthly-review{padding:14px}}

@@ -482,5 +482,129 @@ check('Numbered citations resolve by source identity and retain a return path', 
   });
 });
 
+async function checkTopicMonthReader() {
+  const revision = 'topic-month-fixture';
+  const period = '2026-11';
+  const topic = 'parameters-precision';
+  const previous = 'ic-2026-11-reviewed-20261201-v4';
+  const monthClose = 'ic-2026-11-reviewed-20261201-v5';
+  const monthTables = {
+    trend_periods: {key: 'period_id', rows: [
+      ...rows('ic_trend_periods'),
+      {period_id: '2099-12', topic_id: 'cloud_core', business_id: 'cloud-core', source_status: 'template'}
+    ]},
+    monthly_scopes: {key: 'scope_id', rows: rows('ic_monthly_scopes')},
+    monthly_route_evidence: {key: 'ref_id', rows: rows('ic_monthly_route_evidence')},
+    paper_summaries: {key: 'summary_id', rows: rows('ic_paper_summaries')},
+    evidence_items: {key: 'evidence_id', rows: rows('ic_evidence_items')},
+    cloud_core_sources: {key: 'source_id', rows: sources},
+  };
+  let alterRefs = records => records;
+  let alterKeys = (_, result) => result;
+  const requests = [];
+  const local = {
+    URL, URLSearchParams, Map, Set,
+    state: {revision, data: {compression_topics: topics}},
+    must(value, message) { assert(value, message); },
+    assertBusiness(records) {
+      assert(records.every(record => record.business_id === 'cloud-core' && record.topic_id === 'cloud_core'));
+      return records;
+    },
+    validateEvidenceRevision(result, expected) { assert.equal(result.revision, expected, 'Fixture revision drift'); },
+    safeUrl(value) { assert.equal(new URL(value).protocol, 'https:'); return value; },
+    ordered: records => [...records].sort((a, b) => a.position - b.position),
+    async page(name, field, value, expected, {offset=0, limit=100} = {}) {
+      assert.equal(expected, revision);
+      requests.push({name, field, value});
+      let all = monthTables[name].rows.filter(row => row[field] === value);
+      if (name === 'monthly_route_evidence') all = alterRefs(all);
+      const records = all.slice(offset, offset+limit);
+      return {revision, records, page: {total: all.length, offset, truncated: offset+records.length < all.length, nextOffset: offset+records.length}};
+    },
+    LRITableGit: {
+      async loadRowsByKeys(table, ids, expected) {
+        assert.equal(expected, revision);
+        const name = table.replace(/^ic_/, '');
+        requests.push({name, ids});
+        const {key, rows} = monthTables[name];
+        return alterKeys(name, {revision, records: rows.filter(row => ids.includes(row[key]))});
+      }
+    }
+  };
+  const start = reader.indexOf('async function readTopicMonth(');
+  assert(start >= 0, 'Missing scoped topic reader');
+  const end = /\n(?:async )?function [\w$]+\(/.exec(reader.slice(start + 1));
+  assert(end, 'Missing topic reader boundary');
+  vm.createContext(local);
+  vm.runInContext([
+    reader.slice(start,start+end.index+1),
+    extract('async function small(', 'async function loadCatalog('),
+    extract('async function scopeRows(', 'function monthlyEditionJump(')
+  ].join('\n'), local);
+  const expectedRefs = scope => monthTables.monthly_route_evidence.rows.filter(ref => ref.compression_topic_id === topic && ref.scope_id === scope);
+  const checkEdition = (bundle, scope) => {
+    const expected = new Set(expectedRefs(scope).map(ref => ref.source_id));
+    assert.equal(bundle.edition.scope_id, scope);
+    assert.equal(bundle.papers.length, expected.size, 'Count each selected source once');
+    assert.deepEqual(new Set(bundle.papers.map(paper => paper.ref.source_id)), expected);
+    for (const {ref, summary, event} of bundle.papers) {
+      assert.equal(ref.period_id, period);
+      assert.equal(ref.compression_topic_id, topic);
+      assert.equal(summary.summary_id, ref.summary_id);
+      assert.equal(summary.observed_version, ref.observed_version);
+      assert.equal(event.evidence_id, ref.evidence_id);
+      assert(event.event_date.startsWith(period));
+    }
+  };
+  const latestScope = monthTables.monthly_scopes.rows.filter(row => row.period_id === period && row.status === 'reviewed_sample' && row.digest_json)
+    .sort((a, b) => b.window_end.localeCompare(a.window_end) || b.collected_at.localeCompare(a.collected_at) || b.position-a.position)[0].scope_id;
+  const latest = await local.readTopicMonth(topic, revision, period, '');
+  checkEdition(latest, latestScope);
+  assert(!requests.some(request => request.name === 'trend_periods'), 'An explicit month avoids the default-month lookup');
+  const expectedDefaultPeriod = monthTables.trend_periods.rows.filter(row => !/template|uncollected/i.test(row.source_status))
+    .map(row => row.period_id).sort().at(-1);
+  await local.readTopicMonth(topic, revision, '', '');
+  assert.equal(requests.filter(request => request.name === 'trend_periods').length,1,'A bare topic resolves the default month through the period catalog');
+  assert.equal(requests.filter(request => request.name === 'monthly_scopes').at(-1).value,expectedDefaultPeriod,'A future template is never selected by default');
+  const closed = await local.readTopicMonth(topic, revision, period, monthClose);
+  checkEdition(closed, monthClose);
+  const macaq = closed.papers.find(paper => paper.summary.evidence_url.includes('/2611.10649'));
+  assert(macaq, 'The consolidated November weight topic includes MACaQ');
+  assert(macaq.summary.evidence_url.endsWith('/2611.10649' + macaq.ref.observed_version));
+  assert.equal(macaq.event.event_date, '2026-11-07', 'Show primary submission and source-check date separately');
+  assert.equal(macaq.summary.reviewed_at, '2026-12-01');
+  const old = await local.readTopicMonth(topic, revision, period, previous);
+  checkEdition(old, previous);
+  assert(!old.papers.some(paper => paper.summary.evidence_url.includes('/2611.10649')), 'Explicit old editions must not show later selections');
+
+  const missingTopic = topics.find(row => !monthTables.monthly_route_evidence.rows.some(
+    ref => ref.scope_id === monthClose && ref.compression_topic_id === row.compression_topic_id));
+  assert(missingTopic, 'Keep a real uncovered-topic fixture');
+  requests.length = 0;
+  const empty = await local.readTopicMonth(missingTopic.compression_topic_id, revision, period, monthClose);
+  assert.equal(empty.edition.scope_id, monthClose);
+  assert.equal(empty.papers.length, 0);
+  assert(!requests.some(request => request.ids?.length), 'Empty topic needs no keyed evidence lookup');
+
+  alterRefs = records => {
+    const ref = records.find(row => row.compression_topic_id === topic);
+    return [...records, {...ref, ref_id: ref.ref_id + '-duplicate'}];
+  };
+  checkEdition(await local.readTopicMonth(topic, revision, period, monthClose), monthClose);
+  alterRefs = records => records;
+  alterKeys = (name, result) => name === 'paper_summaries' ? {...result, revision: 'drifted'} : result;
+  await assert.rejects(() => local.readTopicMonth(topic, revision, period, monthClose));
+  alterKeys = (name, result) => name === 'evidence_items'
+    ? {...result, records: result.records.map((row, i) => i ? row : {...row, source_id: 'foreign-source'})}
+    : result;
+  await assert.rejects(() => local.readTopicMonth(topic, revision, period, monthClose));
+}
+
 assert.equal(failures.length, 0, failures.join('\n'));
-console.log(`PASS: ${checks} topic-reader contracts; inventory, open content, chapter semantics, source identity, walkthrough accessibility and citations`);
+checkTopicMonthReader().then(() => {
+  console.log(`PASS: ${checks} topic-reader contracts; inventory, open content, chapter semantics, source identity, walkthrough accessibility and citations`);
+  console.log('PASS: monthly topic evidence resolves the latest and explicit archived editions, validates joined sources, and preserves empty topics');
+}).catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
