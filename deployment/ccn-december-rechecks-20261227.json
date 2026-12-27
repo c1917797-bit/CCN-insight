@@ -1,0 +1,37 @@
+{
+  "cutoff": "2026-12-27",
+  "github_content_commit": "e2ab6924c0b632821802188dba64ca06a776acf9",
+  "sites": [
+    {
+      "project_id": "appgprj_6ad8b74cbb048191b7b6aaf46ad43a89",
+      "url": "https://ccn-insight-four.sunshinepmy.chatgpt.site",
+      "version_id": "appgprj_6ad8b74cbb048191b7b6aaf46ad43a89~appgver_dedde122edac819180a83b01b2805037",
+      "version_number": 58,
+      "deployment_id": "appgdep_6b313edb6ce8819186c9309ae34cf15c",
+      "status": "succeeded",
+      "source_commit": "c882ac2d351975f3451dc7ef71c89bde82606aec"
+    }
+  ],
+  "scope": "ic-2026-12-reviewed-20261227-v2",
+  "supplement": {
+    "previous_section_checks": 70,
+    "formerly_abstract_only": 595,
+    "full_pdf_text_pages": 11974,
+    "targeted_section_checks": 595,
+    "featured": 38,
+    "previously_selected": 7,
+    "newly_featured": 31,
+    "watch": 384,
+    "excluded": 173,
+    "topic_count": 12,
+    "system_notes": 3,
+    "comparison_charts": 9
+  },
+  "verification": [
+    "The follow-up set matches all prior abstract-level records by paper and version. PDF text retrieval and selected-section review do not imply human line-by-line reading or replication.",
+    "Verified public reader and topic bundles, CSS, tables, paper index, CSV records, standalone report and linked October PPT. The host injects its own HTML runtime.",
+    "In the Sites static build, four duplicate historical assets share their byte-identical /business_insight/cloud_core/reports/ copies. The GitHub archive retains the originals.",
+    "The standalone report compares each follow-up directly with the earlier selection note for that paper and version."
+  ],
+  "report_url": "https://ccn-insight-four.sunshinepmy.chatgpt.site/business_insight/cloud_core/local-content/monthly-digests/ic-2026-12-reviewed-20261227-v2-report.html?rev=2"
+}
