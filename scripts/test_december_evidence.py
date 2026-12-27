@@ -140,7 +140,11 @@ class FollowUpChecks(unittest.TestCase):
         for c in self.review['cases']:
             self.assertIn('href="#'+c['key']+'"',self.report)
             self.assertIn('https://arxiv.org/pdf/'+c['source']+c['version']+'#page='+str(c['page']),self.report)
-            self.assertTrue(c['prior_sources'])
+            self.assertIn('https://arxiv.org/abs/'+c['source']+c['version'],self.report)
+            from html import escape
+            prior=next(p for p in self.index['papers'] if p['id']==c['source'])
+            self.assertIn(escape(prior['reason']),self.report)
+            self.assertFalse(prior['deep'])
             self.assertIn(c['challenge'],self.report)
             self.assertIn(c['verdict'],self.report)
         cases={c['key']:c for c in self.review['cases']}

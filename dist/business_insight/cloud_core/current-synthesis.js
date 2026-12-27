@@ -148,7 +148,7 @@ function renderMonthlyDigest(model){
   }
   if(d.recheck){
    const report=el('a',word('图解判断与反例','Evidence comparisons'));
-   report.href='local-content/monthly-digests/'+encodeURIComponent(d.scope_id)+'-report.html';actions.prepend(report);
+   report.href='local-content/monthly-digests/'+encodeURIComponent(d.scope_id)+'-report.html?rev=2';actions.prepend(report);
   }
   if(d.source_review_url){const a=el('a',word('浏览 '+Number(d.period_id.slice(-2))+' 月全站来源核查','Browse '+d.period_id+' source review'));a.href=d.source_review_url;actions.append(a);}
   parent.append(actions);
@@ -237,7 +237,7 @@ function renderMonthlyDigest(model){
    for(const c of d.recheck?.cases||[]){
     if(c.theme!==theme.id)continue;
     const link=el('a',word(c.status+' · '+c.title,'Review · '+c.name)+' ↗','review-theme-link');
-    link.href='local-content/monthly-digests/'+encodeURIComponent(d.scope_id)+'-report.html#'+c.key;
+    link.href='local-content/monthly-digests/'+encodeURIComponent(d.scope_id)+'-report.html?rev=2#'+c.key;
     card.append(link);
    }
    if(theme.source_ids.length){const evidence=el('details','','monthly-digest-highlight-notes');evidence.append(el('summary',word('原文依据','Primary sources')+' · '+theme.source_ids.length));referenceLinks(evidence,theme.source_ids);card.append(evidence);}

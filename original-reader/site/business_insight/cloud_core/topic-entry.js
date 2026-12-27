@@ -1688,7 +1688,7 @@ function renderMonthlyDigest(model){
   }
   if(d.recheck){
    const report=el('a',word('图解判断与反例','Evidence comparisons'));
-   report.href='local-content/monthly-digests/'+encodeURIComponent(d.scope_id)+'-report.html';actions.prepend(report);
+   report.href='local-content/monthly-digests/'+encodeURIComponent(d.scope_id)+'-report.html?rev=2';actions.prepend(report);
   }
   if(d.source_review_url){const a=el('a',word('浏览 '+Number(d.period_id.slice(-2))+' 月全站来源核查','Browse '+d.period_id+' source review'));a.href=d.source_review_url;actions.append(a);}
   parent.append(actions);
@@ -1777,7 +1777,7 @@ function renderMonthlyDigest(model){
    for(const c of d.recheck?.cases||[]){
     if(c.theme!==theme.id)continue;
     const link=el('a',word(c.status+' · '+c.title,'Review · '+c.name)+' ↗','review-theme-link');
-    link.href='local-content/monthly-digests/'+encodeURIComponent(d.scope_id)+'-report.html#'+c.key;
+    link.href='local-content/monthly-digests/'+encodeURIComponent(d.scope_id)+'-report.html?rev=2#'+c.key;
     card.append(link);
    }
    if(theme.source_ids.length){const evidence=el('details','','monthly-digest-highlight-notes');evidence.append(el('summary',word('原文依据','Primary sources')+' · '+theme.source_ids.length));referenceLinks(evidence,theme.source_ids);card.append(evidence);}
@@ -4221,7 +4221,7 @@ function reviewSupplement(parent,d,topicId,base){
  if(topicId&&!focus.length&&!cases.length)return;
  const block=element('section','','review-shift');
  block.dataset.sectionOutline='false';
- const report=base+'-report.html';
+ const report=base+'-report.html?rev=2';
  const addLink=(node,label,url,download=false)=>{
   const a=element('a',label);a.href=url;
   if(download)a.download=d.period_id+'-compression.html';
@@ -4310,7 +4310,7 @@ function candidateAuditIndex(parent,d,topicId=''){
   loaded=true;
   status.textContent=mapText('正在读取核对表…','Loading review index…');
   try{
-   const response=await fetch(base+'-review.json');
+   const response=await fetch(base+'-review.json'+(r?'?rev=2':''));
    if(!response.ok)throw Error('Missing index');
    const {papers,labels,names}=await response.json();
    if(papers.length!==count)throw Error('Edition mismatch');

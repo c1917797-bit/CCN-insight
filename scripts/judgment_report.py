@@ -73,7 +73,7 @@ def attach_reviews(output, tables, digest, papers, labels, csv_text):
                        r['checked_at'],r['pages'],DEPTH[r['depth']],DECISIONS[r['decision']],labels[r['subject']],
                        r['finding_zh'],r['locator'],r['limit_zh'],p['reason'],r['sha256']])
     (output / (prefix+'-rechecks.csv')).write_bytes(csv_text(matrix).encode('utf-8'))
-    (output / (prefix+'-report.html')).write_bytes(render(digest, labels).encode('utf-8'))
+    (output / (prefix+'-report.html')).write_bytes(render(digest, labels, papers).encode('utf-8'))
 
 
 def chart(case):
@@ -89,13 +89,12 @@ def chart(case):
     return ''.join(parts)+f'<p class="note">{esc(case["setting"])}</p></figure>'
 
 
-def render(digest, labels):
+def render(digest, labels, papers):
     rev = digest['recheck']
     cases = rev['cases']
     period = digest['period_id']
     links,slides=[],[]
-    citations = {x['source_id']:x for x in digest['citations']}
-    themes = {x['id']:x for x in digest['themes']}
+    earlier = {p['id']:p for p in papers}
     for n,c in enumerate(cases,1):
         key = c['key']
         links.append(f'<a href="#{key}"><b>{n:02}</b> {esc(c["name"])}</a>')
@@ -104,11 +103,9 @@ def render(digest, labels):
         url = 'https://arxiv.org/pdf/'+ref+'#page='+str(c['page'])
         query = urlencode(dict(topic=c['topic'],month=period,scope=digest['scope_id'],paper=c['source']))
         topic = HOST+'topic.html?'+esc(query)+'#topic-monthly-review'
-        refs = []
-        for source in c['prior_sources']:
-            cite = citations[source]
-            refs.append(f'<a href="{esc(cite["evidence_url"])}" target="_blank" rel="noopener">{esc(cite["locator"])} ↗</a>')
-        prior = ''.join(refs)
+        entry = earlier[c['source']]
+        old_note = esc(entry['reason'])
+        paper_title = esc(entry['title'])
         tag = esc(c['category'])
         name = esc(c['name'])
         slides.append(f'''<article id="{key}" aria-labelledby="h-{key}">
@@ -123,8 +120,9 @@ def render(digest, labels):
 {chart(c)}</div>
 <div class="judgments"><section><h2>我们的判断</h2><p>{esc(c["verdict"])}</p></section>
 <section><h2>什么结果会改变判断</h2><p>{esc(c["challenge"])}</p></section></div>
-<details class="earlier"><summary>回看月报相关判断与依据 &nbsp; · &nbsp; {esc(themes[c["theme"]]["title_zh"])}</summary>
-<p>{esc(c["prior_judgment"])}</p>{prior}</details>
+<details class="earlier"><summary>回看 {name} 的初筛记录 &nbsp; · &nbsp; {ref}</summary>
+<p>当时依据摘要 &nbsp; / &nbsp; {old_note}</p>
+<a href="https://arxiv.org/abs/{ref}" target="_blank" rel="noopener">{paper_title} ↗</a></details>
 <footer><span>论文作者实验 · {esc(c["date"])} &nbsp; <a href="{url}" target="_blank" rel="noopener">{ref} ↗</a> &nbsp; {esc(c["locator"])}</span>
 <a href="{topic}">{esc(labels[c["topic"]])} →</a></footer>
 </div></article>''')

@@ -17,7 +17,7 @@
 ## 本仓库的更新方法
 
 - 在 `ic_paper_rechecks` 按审阅版本与论文编号追加覆盖记录。与 `ic_monthly_materials` 中同版的初筛结果关联。初筛记录只作历史依据。
-- 在新一期 `ic_monthly_scopes.digest_json.recheck` 登记复核日期、页数、各类计数、旧选题补证、精选和图解案例。每个案例包含稳定的 key、对应专题与相关专题、变更类型、上次判断及来源、方法步骤、实验设置、图中数字、判断和改判条件。案例引用的版本和页码必须能在核查表中找到。
+- 在新一期 `ic_monthly_scopes.digest_json.recheck` 登记复核日期、页数、各类计数、旧选题补证、精选和图解案例。每个案例包含稳定的 key、对应专题与相关专题、变更类型、原论文编号与版本、方法步骤、实验设置、图中数字、判断和改判条件。案例引用的版本和页码必须能在核查表中找到。回看时按同篇论文的编号和版本取出当时的筛选理由。视觉词元剪枝和权重剪枝同属剪枝，但不能互当历史判断。
 - 由 `scripts/monthly_digest.py` 和 `scripts/judgment_report.py` 生成一个版本的检索索引、CSV 和自包含 HTML。汇报版使用 `#key` 直达指定案例，可整份打印，原始数据保存在仓库。复核合并时按论文编号去重，已入选的论文补证不算新增。
 - 运行 `python -X utf8 scripts/build.py`、`python -X utf8 scripts/test_december_evidence.py` 和 `python -X utf8 scripts/validate_insight_skills.py`。新月份新增对应测试。检查一个跨页案例、一次错误筛选、一个空专题和一次历史回看。发现的误读写成下次测试。
 

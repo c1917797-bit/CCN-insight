@@ -1823,7 +1823,7 @@ function reviewSupplement(parent,d,topicId,base){
  if(topicId&&!focus.length&&!cases.length)return;
  const block=element('section','','review-shift');
  block.dataset.sectionOutline='false';
- const report=base+'-report.html';
+ const report=base+'-report.html?rev=2';
  const addLink=(node,label,url,download=false)=>{
   const a=element('a',label);a.href=url;
   if(download)a.download=d.period_id+'-compression.html';
@@ -1912,7 +1912,7 @@ function candidateAuditIndex(parent,d,topicId=''){
   loaded=true;
   status.textContent=mapText('正在读取核对表…','Loading review index…');
   try{
-   const response=await fetch(base+'-review.json');
+   const response=await fetch(base+'-review.json'+(r?'?rev=2':''));
    if(!response.ok)throw Error('Missing index');
    const {papers,labels,names}=await response.json();
    if(papers.length!==count)throw Error('Edition mismatch');
