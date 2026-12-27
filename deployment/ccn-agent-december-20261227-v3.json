@@ -1,0 +1,45 @@
+{
+  "cutoff": "2026-12-27",
+  "github_content_commit": "5650993b556718a0728a6153ecdbe52328a78c91",
+  "sites": [
+    {
+      "project_id": "appgprj_6ad8b74cbb048191b7b6aaf46ad43a89",
+      "url": "https://ccn-insight-four.sunshinepmy.chatgpt.site",
+      "version_id": "appgprj_6ad8b74cbb048191b7b6aaf46ad43a89~appgver_0b11b05404688191904c20f9bf4a1c5e",
+      "version_number": 56,
+      "deployment_id": "appgdep_6b3130345b5081919a2b79ac8c4e6236",
+      "status": "succeeded",
+      "source_commit": "9cc91f1e61f6397f8adf259d5b049a6013f6e6ea"
+    },
+    {
+      "project_id": "appgprj_6acf4d01d4a48191a167ab0a3ff7b192",
+      "url": "https://cloud-core-agent-scheduling-preview.sunshinepmy.chatgpt.site",
+      "version_id": "appgprj_6acf4d01d4a48191a167ab0a3ff7b192~appgver_53a2273736348191b25cce46f5aa4994",
+      "version_number": 41,
+      "deployment_id": "appgdep_6b312ffa5c0c8191b43a0c0583970589",
+      "status": "succeeded",
+      "source_commit": "7fa7880a86ceba28a49b110dfcf745a91c91704e"
+    }
+  ],
+  "compression": {
+    "scope": "ic-2026-12-reviewed-20261227-v2",
+    "keyword_candidates": 654,
+    "targeted": 11,
+    "reviewed_total": 665,
+    "sections_checked": 70,
+    "abstract_only": 595,
+    "topic_papers": 72,
+    "reading_groups": 5,
+    "findings": 11
+  },
+  "agent": {
+    "papers": 8,
+    "official_releases": 5,
+    "cross_references": 6
+  },
+  "verification": [
+    "The public CCN reader, topic bundle, stylesheet, review index and both CSV files matched the built content.",
+    "Home and AI Infra entry links, both Agent reports, all 13 current IDs and primary links matched the release.",
+    "Live checks confirmed the two report destinations, group selection, all 665 records and targeted paper 2612.01722."
+  ]
+}
