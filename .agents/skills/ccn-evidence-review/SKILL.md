@@ -25,3 +25,7 @@ description: Review primary evidence and comparable technical claims for CCN ins
 ## 输出
 
 不输出跨条件最优榜单。指出具体技术、值得比较的基线、原因及判定条件；证据不足标候选。新主题运行 `python scripts/insight_topic.py validate <topic.json>`，压缩内容运行既有校验。结构检查不能代替专家读原文。
+
+## 月报与汇报页
+
+涉及月报补证或单页技术判断时，按 [判断复核与一页汇报](../../../docs/judgment-report-playbook.md) 记录条件、负面结果、改判标准和前版出处。保留初筛记录，复核时按论文编号与版本去重。

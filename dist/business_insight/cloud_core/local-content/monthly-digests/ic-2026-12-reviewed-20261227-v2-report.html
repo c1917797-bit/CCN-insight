@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>推理压缩 · 技术判断复核 | 2026-12</title>
+<style>
+*{box-sizing:border-box}html{--ink:#132f43;--muted:#4b6376;--sea:#006b65;--hair:#dbe5e8;--paper:#fff;background:#e8eff0;color:var(--ink);font:16px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}body{max-width:1390px;margin:auto;padding:0 3vw 16px}
+a{color:var(--sea);text-underline-offset:.25em}button,a{font:inherit;cursor:pointer}button{border:1px solid #c0d0d5;background:#fff;border-radius:6px;color:inherit;padding:.36em .9em}button:disabled{opacity:.55;cursor:default}
+.tools,.controls,header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tools,.controls{padding:10px 0;font-size:14px}.tools strong{letter-spacing:.04em}
+.tools span,.controls span{color:var(--muted)}nav{display:flex;gap:5px;overflow-x:auto;padding:2px 0 9px;scrollbar-width:thin}nav a{white-space:nowrap;flex:auto;background:#f6fafb;color:#435d70;font-size:13px;font-weight:600;padding:8px 11px;text-align:center;border-radius:5px;text-decoration:none}
+nav b{font-variant-numeric:tabular-nums;margin-right:3px;opacity:.72}nav [aria-current]{background:#006b65;color:white}
+nav a:hover,button:enabled:hover{box-shadow:inset 0 0 0 2px var(--sea)}:focus-visible{outline:3px solid #f58b58;outline-offset:-3px}
+article{background:var(--paper);box-shadow:0 4px 18px #204a5010;border:1px solid #d6e2e5;border-radius:12px;overflow:hidden;margin-bottom:12px}
+header{background:#102f40;color:#f5fbfb;font-size:.81em;letter-spacing:.07em;padding:.79em 3.4%}header b{color:#97ebda;font-weight:600}
+.slide{padding:1.35em 3.4% .9em}h1,h2,p,ol,figure{margin:0}h1{font-size:clamp(25px,2.52vw,38px);letter-spacing:-.02em;line-height:1.32;margin:.26em 0 .22em;text-wrap:balance}
+.tag{color:#436077;font-size:.9em;font-weight:650}.tag b{background:#e2f5ef;color:#006359;padding:.22em .55em;border-radius:4px;margin-right:7px}.previous{color:var(--muted);max-width:72em}
+.pair,.judgments{display:grid;grid-template-columns: .92fr 1.08fr;gap:3.4%;margin-top:1.18em}
+.pair{border-top:1px solid var(--hair);padding-top:1.2em;align-items:center}
+h2,figcaption{font-size:1.06em;line-height:1.4;font-weight:700;margin-bottom:.3em}h2{color:var(--sea)}.logic h2:not(:first-child){margin-top:.95em}
+ol{display:flex;padding:0;gap:1.35em;list-style:none;margin:.52em 0 .65em}
+li{flex:1;background:#e8f3f5;display:grid;place-items:center;position:relative;text-align:center;font-size:.87em;line-height:1.36;padding:.74em .4em;border-radius:5px;color:#0e4b59;font-weight:650}
+li+li:before{content:"→";position:absolute;left:-1.25em;color:#527680}
+figure{background:#f6f9fa;padding:1em 1.4em;border-radius:10px}
+.c0{--c:#66829c}.c1{--c:#00867c}.c2{--c:#cc6238}.legend{display:flex;flex-wrap:wrap;gap:.22em 1em;color:var(--muted);font-size:.84em}.legend span:before{content:"";display:inline-block;width:.78em;height:.78em;margin-right:.45em;background:var(--c);border-radius:2px}
+.bars{display:grid;grid-template-columns:minmax(5em,24%) 1fr;gap:1em;align-items:center;margin:.6em 0}.bars strong{font-size:.86em;text-align:right;font-weight:600}
+.bar{display:flex;align-items:center;border-left:1px solid #b1c2cd;padding-right:6.4em;font-size:.88em;line-height:1.45;font-variant-numeric:tabular-nums}
+.bar i{display:block;height:.71em;background:var(--c);border-radius:0 2px 2px 0}.bar b{width:0;white-space:nowrap;text-indent:.48em}
+.note,footer{font-size:.82em;line-height:1.55;color:var(--muted)}.note{border-top:1px solid var(--hair);margin-top:.8em;padding-top:.7em}
+.judgments{grid-template-columns:1fr 1fr;gap:1em;font-size:.95em}.judgments section{padding:.92em 1.2em;background:#ecf7f4;border-left:4px solid #00867c}.judgments section+section{background:#fff5ee;border-color:#d77743}.judgments section+section h2{color:#9e451a}footer{margin-top:1em}footer>a{flex-shrink:0}
+.earlier{font-size:.86em;color:var(--muted);margin-top:.7em}
+.earlier summary{cursor:pointer;color:var(--sea);font-weight:550}
+.earlier p{margin:.65em 0}.earlier a{display:inline-block;margin:0 12px 4px 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
+@media(min-width:950px) and (max-height:850px){html{font-size:14px}.tools{padding:6px 0}.slide{padding-top:.95em}.pair,.judgments{margin-top:.88em}.pair{padding-top:.85em}h1{font-size:29px}nav a{padding:6px 10px}.controls{padding-top:0}}
+@media(max-width:850px){.pair,.judgments{grid-template-columns:1fr;gap:1em}.tools span,.controls span{display:none}footer{flex-wrap:wrap}.slide{padding:1.2em}body{padding:0 10px}figure{padding:1em}.tools,.controls{font-size:13px}header{font-size:.7em}ol{gap:1em}li{font-size:.79em}li+li:before{left:-1em}.bars{gap:.42em}.bar{font-size:.74em}.bars strong{font-size:.76em}h1{font-size:1.5em}.pair>*{min-width:0}.logic p,.previous,.judgments p{font-size:.96em}}
+@page{size:A4 landscape;margin:9mm}
+@media print{html,body{background:white;padding:0;font-size:10pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}article[hidden],article{display:block;box-shadow:none;border:0;margin:0;break-inside:avoid;break-after:page}article:last-child{break-after:auto}.tools,nav,.controls,.earlier{display:none}.slide{padding:4mm 1.5%}h1{font-size:21pt}.pair{grid-template-columns:.92fr 1.08fr}.judgments{grid-template-columns:1fr 1fr}header{padding:2mm 1.5%}.bar i,.legend span:before{background:var(--c)!important}}
+</style>
+</head>
+<body>
+<div class="tools"><strong>推理压缩 · 技术判断复核</strong><span>资料截至 2026-12-27 · 用 ← → 翻页</span><button type="button" id="print">打印全部 / 存为 PDF</button></div>
+<nav aria-label="按研究切换"><a href="#memory"><b>01</b> Godwit</a><a href="#batch"><b>02</b> MEMENTO</a><a href="#errors"><b>03</b> SHARP</a><a href="#int4"><b>04</b> TRPQuant</a><a href="#archive"><b>05</b> AutoCache</a><a href="#kvbits"><b>06</b> KVSteer</a><a href="#first"><b>07</b> FlashPruner + LoFT</a><a href="#sparsity"><b>08</b> FlexNM</a><a href="#rank"><b>09</b> AMPO</a></nav>
+<main aria-live="polite"><article id="memory" aria-labelledby="h-memory">
+<header><span>极智 &nbsp; / &nbsp; 推理压缩 &nbsp; · &nbsp; 2026-12</span><b>证据复核 &nbsp; 01 / 09</b></header>
+<div class="slide">
+<div class="tag"><b>修正</b> 权重剪枝与 KV 淘汰 &nbsp; / &nbsp; Godwit</div>
+<h1 id="h-memory">同样的显存预算，长上下文可能更值得保留缓存</h1>
+<p class="previous">专家剪枝常按能否装下模型来评估。显存已满时，还要回答该让权重还是缓存腾出空间。</p>
+<div class="pair">
+<div class="logic"><h2>瓶颈在哪</h2><p>问题在开头时，淘汰较早的 KV 可能连同答题线索一起丢掉。压缩权重则可能削弱模型本身的推理能力。</p>
+<h2>Godwit 怎么做</h2><ol><li>大模型预填充</li><li>切换到内嵌子网</li><li>保留父模型缓存</li></ol><p>Godwit 在预填充后切到内嵌小模型，把释放的权重空间留给父模型的缓存。SnapKV 保留模型，选择性淘汰缓存。</p></div>
+<figure><figcaption>答题正确率</figcaption><div class="legend"><span class="c0">SnapKV</span><span class="c1">Godwit / GEI</span></div><div class="bars"><strong>822 词元</strong><div><div class="bar c0"><i style="width:100.000%"></i><b><span class="sr">SnapKV</span>92%</b></div><div class="bar c1"><i style="width:82.609%"></i><b><span class="sr">Godwit / GEI</span>76%</b></div></div></div><div class="bars"><strong>3,922 词元</strong><div><div class="bar c0"><i style="width:39.130%"></i><b><span class="sr">SnapKV</span>36%</b></div><div class="bar c1"><i style="width:67.391%"></i><b><span class="sr">Godwit / GEI</span>62%</b></div></div></div><div class="bars"><strong>16,206 词元</strong><div><div class="bar c0"><i style="width:6.522%"></i><b><span class="sr">SnapKV</span>6%</b></div><div class="bar c1"><i style="width:43.478%"></i><b><span class="sr">Godwit / GEI</span>40%</b></div></div></div><p class="note">Gemma 3n E4B · GSM8K · 每档 50 题，问题在开头。按批量 16、13.40 GiB 推算约 1,024 词元预算，准确率用批量 1 测量。</p></figure></div>
+<div class="judgments"><section><h2>我们的判断</h2><p>在短档，换小模型少答对 8 题。到最长档，保留缓存多答对 17 题。选择压缩对象前，先看决定答案的线索藏在哪里。</p></section>
+<section><h2>什么结果会改变判断</h2><p>把问题移到末尾，保持显存和题目不变。若优势消失，就把这条建议限定在早期证据容易被淘汰的任务。</p></section></div>
+<details class="earlier"><summary>回看月报相关判断与依据 &nbsp; · &nbsp; 剪掉专家解决装载问题，逐词速度看实际激活量</summary>
+<p>想改善逐词速度，要让内核少读或少算。Ergo 利用激活的精确零值跳过权重读取，在 4—32 路并发的编程任务中，每用户速度提高 7%—10%。</p><a href="https://arxiv.org/pdf/2612.01722v1" target="_blank" rel="noopener">v1，第 4.6 节、表 2、摘要 ↗</a><a href="https://arxiv.org/pdf/2612.15200v2" target="_blank" rel="noopener">表 1、2，第 4.2 节 ↗</a><a href="https://arxiv.org/html/2612.03406v1" target="_blank" rel="noopener">表 12、13 ↗</a><a href="https://vllm.ai/blog/2026-12-22-ergo-activation-sparsity" target="_blank" rel="noopener">End-to-end results 图 5 与 When does skipping weights pay off? ↗</a><a href="https://github.com/vllm-project/llm-compressor/releases/tag/0.16.0" target="_blank" rel="noopener">AIMER #3483、HOPE #3493、RAZOR #3437 ↗</a><a href="https://arxiv.org/abs/2612.40712v1" target="_blank" rel="noopener">摘要 ↗</a></details>
+<footer><span>论文作者实验 · 2026-12-24 &nbsp; <a href="https://arxiv.org/pdf/2612.40182v1#page=13" target="_blank" rel="noopener">2612.40182v1 ↗</a> &nbsp; 第 7–8 页 §5 表 3、4，第 12–13 页 §7 表 8、§8</span>
+<a href="https://ccn-insight-four.sunshinepmy.chatgpt.site/business_insight/cloud_core/topic.html?topic=parameters-selection&amp;month=2026-12&amp;scope=ic-2026-12-reviewed-20261227-v2&amp;paper=2612.40182#topic-monthly-review">权重 × 剪枝 →</a></footer>
+</div></article><article id="batch" aria-labelledby="h-batch">
+<header><span>极智 &nbsp; / &nbsp; 推理压缩 &nbsp; · &nbsp; 2026-12</span><b>证据复核 &nbsp; 02 / 09</b></header>
+<div class="slide">
+<div class="tag"><b>收窄</b> 缓存容量与解码 &nbsp; / &nbsp; MEMENTO</div>
+<h1 id="h-batch">缓存压缩能多接请求，单个请求却可能更慢</h1>
+<p class="previous">原月报观察到 KV 量化的吞吐收益随批量变化。这次用缓存淘汰的对照，拆开能接多少请求和每个请求有多快。</p>
+<div class="pair">
+<div class="logic"><h2>瓶颈在哪</h2><p>显存限制不同，可容纳的请求数也不同。把各自最大批量的吞吐比当成单路加速，会高估交互体验。</p>
+<h2>MEMENTO 怎么做</h2><ol><li>分段重读历史块</li><li>保留后续需要的 KV</li><li>释放并发空间</li></ol><p>MEMENTO 把历史块分批读回，按后续注意力选择保留项。减少常驻缓存的同时，重读也会占用带宽。</p></div>
+<figure><figcaption>总解码吞吐</figcaption><div class="legend"><span class="c0">完整缓存</span><span class="c1">MEMENTO</span></div><div class="bars"><strong>均为并发 1</strong><div><div class="bar c0"><i style="width:31.593%"></i><b><span class="sr">完整缓存</span>181.5 词元/秒</b></div><div class="bar c1"><i style="width:29.173%"></i><b><span class="sr">MEMENTO</span>167.6 词元/秒</b></div></div></div><div class="bars"><strong>各自上限 1 / 6</strong><div><div class="bar c0"><i style="width:31.593%"></i><b><span class="sr">完整缓存</span>181.5 词元/秒</b></div><div class="bar c1"><i style="width:100.000%"></i><b><span class="sr">MEMENTO</span>574.5 词元/秒</b></div></div></div><p class="note">Qwen3-8B · 单张 H200 · 默认 vLLM CUDA 图 · 每请求 28,705 词元 · 进程显存上限 24 GiB。</p></figure></div>
+<div class="judgments"><section><h2>我们的判断</h2><p>同为单请求时吞吐下降约 7.7%。允许并发从 1 增到 6 后，总吞吐达到 3.17 倍。面向在线服务，优先报告满足时延要求的并发量。</p></section>
+<section><h2>什么结果会改变判断</h2><p>固定显存上限和请求分布，同时测 P95 每词时延与任务通过率。若超时或错答增多，吞吐增长就不足以支持上线。</p></section></div>
+<details class="earlier"><summary>回看月报相关判断与依据 &nbsp; · &nbsp; SealKV 同批量对比，解码吞吐在批量 1 降 7%，批量 4 升 51%</summary>
+<p>多放请求与加快单条请求是两项独立收益。高峰期还可以动态降精度。Downshift 的智能体回放在相同主存预算下，把超时比例从 27% 降到 1%。</p><a href="https://arxiv.org/html/2612.02036v1" target="_blank" rel="noopener">表 2、3，§4.7、附录 C 表 14 ↗</a><a href="https://arxiv.org/html/2612.18060v1" target="_blank" rel="noopener">引言中 FreeInference 回放、控制器与精度切换章节 ↗</a><a href="https://arxiv.org/html/2612.38796v1" target="_blank" rel="noopener">§6.2，表 13，§9 及摘要 ↗</a><a href="https://arxiv.org/html/2612.01782v1" target="_blank" rel="noopener">表 2、RULER-Test 结果段 ↗</a><a href="https://arxiv.org/html/2612.40502v1" target="_blank" rel="noopener">表 5、6，摘要及编码器章节 ↗</a><a href="https://arxiv.org/abs/2612.38937v1" target="_blank" rel="noopener">摘要 ↗</a></details>
+<footer><span>论文作者实验 · 2026-12-07 &nbsp; <a href="https://arxiv.org/pdf/2612.10360v1#page=26" target="_blank" rel="noopener">2612.10360v1 ↗</a> &nbsp; 第 7–8 页 §4.1–4.3、表 2–3，第 26–27 页附录 C.7 表 14–15</span>
+<a href="https://ccn-insight-four.sunshinepmy.chatgpt.site/business_insight/cloud_core/topic.html?topic=kv_cache-kv_eviction&amp;month=2026-12&amp;scope=ic-2026-12-reviewed-20261227-v2&amp;paper=2612.10360#topic-monthly-review">KV Cache × 淘汰 →</a></footer>
+</div></article><article id="errors" aria-labelledby="h-errors">
+<header><span>极智 &nbsp; / &nbsp; 推理压缩 &nbsp; · &nbsp; 2026-12</span><b>证据复核 &nbsp; 03 / 09</b></header>
+<div class="slide">
+<div class="tag"><b>修正</b> 视觉词元剪枝 &nbsp; / &nbsp; SHARP</div>
+<h1 id="h-errors">F1 同为 84.2，视觉剪枝后却多了 99 次误报</h1>
+<p class="previous">评估剪枝常看保留比例和平均分。若漏答减少恰好抵消误报增加，平均分会掩盖风险转移。</p>
+<div class="pair">
+<div class="logic"><h2>瓶颈在哪</h2><p>按问题相关性取视觉词元，可能只留下与提问一致的证据。模型更容易肯定图中并不存在的物体。</p>
+<h2>SHARP 怎么做</h2><ol><li>按问题筛词元</li><li>检查证据是否集中</li><li>补回场景信息</li></ol><p>SHARP 根据相关性是否过度集中补回其他场景信息，并削弱过强的问题关联。图中先比较全量和只按相关性剪枝，再看补救效果。</p></div>
+<figure><figcaption>错误次数</figcaption><div class="legend"><span class="c0">完整输入</span><span class="c1">仅相关性</span><span class="c2">SHARP</span></div><div class="bars"><strong>误报</strong><div><div class="bar c0"><i style="width:42.492%"></i><b><span class="sr">完整输入</span>133 次</b></div><div class="bar c1"><i style="width:74.121%"></i><b><span class="sr">仅相关性</span>232 次</b></div><div class="bar c2"><i style="width:57.508%"></i><b><span class="sr">SHARP</span>180 次</b></div></div></div><div class="bars"><strong>漏答</strong><div><div class="bar c0"><i style="width:100.000%"></i><b><span class="sr">完整输入</span>313 次</b></div><div class="bar c1"><i style="width:76.997%"></i><b><span class="sr">仅相关性</span>241 次</b></div><div class="bar c2"><i style="width:82.428%"></i><b><span class="sr">SHARP</span>258 次</b></div></div></div><p class="note">LLaVA-1.5-7B · POPE 对抗集 · 两个剪枝方案均保留 64 个视觉词元。比较错误次数，越少越好。</p></figure></div>
+<div class="judgments"><section><h2>我们的判断</h2><p>SHARP 比仅按相关性剪枝少了 52 次误报，仍比完整输入多 47 次。验收时应先明确误报和漏答各自的代价。</p></section>
+<section><h2>什么结果会改变判断</h2><p>用不同物体分布与问句模板复测，并固定保留预算。如果误报没有增加，就不应把风险推广到其他任务。</p></section></div>
+<details class="earlier"><summary>回看月报相关判断与依据 &nbsp; · &nbsp; 剪掉专家解决装载问题，逐词速度看实际激活量</summary>
+<p>想改善逐词速度，要让内核少读或少算。Ergo 利用激活的精确零值跳过权重读取，在 4—32 路并发的编程任务中，每用户速度提高 7%—10%。</p><a href="https://arxiv.org/pdf/2612.01722v1" target="_blank" rel="noopener">v1，第 4.6 节、表 2、摘要 ↗</a><a href="https://arxiv.org/pdf/2612.15200v2" target="_blank" rel="noopener">表 1、2，第 4.2 节 ↗</a><a href="https://arxiv.org/html/2612.03406v1" target="_blank" rel="noopener">表 12、13 ↗</a><a href="https://vllm.ai/blog/2026-12-22-ergo-activation-sparsity" target="_blank" rel="noopener">End-to-end results 图 5 与 When does skipping weights pay off? ↗</a><a href="https://github.com/vllm-project/llm-compressor/releases/tag/0.16.0" target="_blank" rel="noopener">AIMER #3483、HOPE #3493、RAZOR #3437 ↗</a><a href="https://arxiv.org/abs/2612.40712v1" target="_blank" rel="noopener">摘要 ↗</a></details>
+<footer><span>论文作者实验 · 2026-12-21 &nbsp; <a href="https://arxiv.org/pdf/2612.34553v1#page=3" target="_blank" rel="noopener">2612.34553v1 ↗</a> &nbsp; 第3页观察2，第4页表1，第6页表7</span>
+<a href="https://ccn-insight-four.sunshinepmy.chatgpt.site/business_insight/cloud_core/topic.html?topic=activations-selection&amp;month=2026-12&amp;scope=ic-2026-12-reviewed-20261227-v2&amp;paper=2612.34553#topic-monthly-review">激活 × 剪枝 →</a></footer>
+</div></article><article id="int4" aria-labelledby="h-int4">
+<header><span>极智 &nbsp; / &nbsp; 推理压缩 &nbsp; · &nbsp; 2026-12</span><b>证据复核 &nbsp; 04 / 09</b></header>
+<div class="slide">
+<div class="tag"><b>补充</b> 权重与激活量化 &nbsp; / &nbsp; TRPQuant</div>
+<h1 id="h-int4">同为 W4A4，重排与剪枝又省下 10.51 毫秒</h1>
+<p class="previous">原有判断强调低比特格式需要匹配执行内核。新的实验把基线换成另一套 W4A4，更容易看清新增收益。</p>
+<div class="pair">
+<div class="logic"><h2>瓶颈在哪</h2><p>视觉与文本词元的激活分布不同。在线判断哪些通道值得计算，会额外产生分类、搬运和重排成本。</p>
+<h2>TRPQuant 怎么做</h2><ol><li>估计词元能量</li><li>分流稀疏词元</li><li>融合重排与计算</li></ol><p>TRPQuant 按激活能量将词元分流，稀疏分支只处理活跃通道。通过融合算子降低在线重排的开销。</p></div>
+<figure><figcaption>预填充耗时</figcaption><div class="legend"><span class="c0">FP16</span><span class="c1">FlatQuant W4A4</span><span class="c2">TRPQuant W4A4</span></div><div class="bars"><strong>同一负载</strong><div><div class="bar c0"><i style="width:100.000%"></i><b><span class="sr">FP16</span>191.82 ms</b></div><div class="bar c1"><i style="width:43.911%"></i><b><span class="sr">FlatQuant W4A4</span>84.23 ms</b></div><div class="bar c2"><i style="width:38.432%"></i><b><span class="sr">TRPQuant W4A4</span>73.72 ms</b></div></div></div><p class="note">Qwen2.5-VL-7B · RTX 4090 · 批量 1 · 序列长度 2,048 · 同一模型预填充，毫秒数越小越好。</p></figure></div>
+<div class="judgments"><section><h2>我们的判断</h2><p>相对 FP16 为 2.60 倍。相对 FlatQuant，耗时减少 12.5%，六项均分从 72.5 升至 73.7，代价是显存从 4.96 增至 5.10 GB。</p></section>
+<section><h2>什么结果会改变判断</h2><p>固定低比特格式，改变图文比例与批量。如果在线分类和重排吞掉节省的时间，就不能把增益推广到该负载。</p></section></div>
+<details class="earlier"><summary>回看月报相关判断与依据 &nbsp; · &nbsp; 同为 W4A16，换内核后解码吞吐达到原来的 3.35 倍</summary>
+<p>11 月关注格式能否运行。12 月还要问运行中是否反复解包。模型质量则由另一组变量决定。FEED 补齐冷门专家的校准样本后，W3 正确率多了 6.04 个百分点，W4 只多了 0.42 个百分点。</p><a href="https://github.com/vllm-project/vllm/releases/tag/v0.36.0" target="_blank" rel="noopener">Highlights · Major NVIDIA performance wins 与 PR #69020 的 Perf 表 ↗</a><a href="https://arxiv.org/html/2612.20546v1" target="_blank" rel="noopener">第 5.1 节、表 2 ↗</a><a href="https://arxiv.org/pdf/2612.29854v1" target="_blank" rel="noopener">表 2、4、5，实验设置 ↗</a><a href="https://arxiv.org/pdf/2612.32221v1" target="_blank" rel="noopener">表 4、附录 B.4 ↗</a><a href="https://github.com/sgl-project/sglang/releases/tag/v1.0.1" target="_blank" rel="noopener">发布说明及 PR #34302 的 Speed Tests and Profiling、Accuracy Tests ↗</a><a href="https://github.com/vllm-project/compressed-tensors/releases/tag/0.21.0" target="_blank" rel="noopener">ModelOptConverter 支持列表、#1075 ↗</a></details>
+<footer><span>论文作者实验 · 2026-12-23 &nbsp; <a href="https://arxiv.org/pdf/2612.38659v1#page=10" target="_blank" rel="noopener">2612.38659v1 ↗</a> &nbsp; 第 4 页 §4.1，第 10 页 §5.4 表 9、10</span>
+<a href="https://ccn-insight-four.sunshinepmy.chatgpt.site/business_insight/cloud_core/topic.html?topic=activations-precision&amp;month=2026-12&amp;scope=ic-2026-12-reviewed-20261227-v2&amp;paper=2612.38659#topic-monthly-review">激活 × 量化 →</a></footer>
+</div></article><article id="archive" aria-labelledby="h-archive">
+<header><span>极智 &nbsp; / &nbsp; 推理压缩 &nbsp; · &nbsp; 2026-12</span><b>证据复核 &nbsp; 05 / 09</b></header>
+<div class="slide">
+<div class="tag"><b>补充</b> 线性注意力与混合缓存 &nbsp; / &nbsp; AutoCache</div>
+<h1 id="h-archive">缓存存档压缩 222.6 倍，能说明什么？</h1>
+<p class="previous">原月报用整步解码衡量线性注意力加速。离线保存长前缀时，应该换成整份可恢复状态的字节数。</p>
+<div class="pair">
+<div class="logic"><h2>瓶颈在哪</h2><p>混合架构同时保留全注意力 KV 和循环状态。只压前一部分，后一部分会成为新的存储下限。</p>
+<h2>AutoCache 怎么做</h2><ol><li>拆分前缀状态</li><li>联合压缩两类状态</li><li>按需恢复</li></ol><p>AutoCache 搜索跨层低秩投影和残差编码，并把循环状态一同纳入。每次恢复还要付出读取与解码成本。</p></div>
+<figure><figcaption>原始字节数 ÷ 存档字节数</figcaption><div class="legend"><span class="c0">仅压全注意力 KV</span><span class="c1">再压循环状态</span></div><div class="bars"><strong>整份存档</strong><div><div class="bar c0"><i style="width:8.535%"></i><b><span class="sr">仅压全注意力 KV</span>19×</b></div><div class="bar c1"><i style="width:100.000%"></i><b><span class="sr">再压循环状态</span>222.6×</b></div></div></div><p class="note">Qwen3.5-9B · RULER 32K · 压缩比均用整份未压缩状态的字节数除以对应存档的字节数。</p></figure></div>
+<div class="judgments"><section><h2>我们的判断</h2><p>完整模型得分 96.0，两种压缩方案分别为 91.7、91.6。这个结果支持评估长前缀归档容量，无法据此估算在线吞吐。</p></section>
+<section><h2>什么结果会改变判断</h2><p>换用重复内容较少的前缀，把恢复时间计入首词延迟。若压缩率明显下降或恢复成本过高，应缩小适用范围。</p></section></div>
+<details class="earlier"><summary>回看月报相关判断与依据 &nbsp; · &nbsp; Qwen3.5 免训练加速，先看整步解码</summary>
+<p>吞吐受状态读写限制时，先用完整 FP32 状态作基线，在同一批量下测试 ReBasis。若显存先用尽，再评估 Plane。后者在 A100、Qwen3.5-2B、批量 64 下将低秩系数存为 INT8，持久状态压缩 9.49 倍，计入缓冲区后为 5.72 倍，解码吞吐仅提高 1.3%。</p><a href="https://arxiv.org/html/2612.27979v1" target="_blank" rel="noopener">§5.1–5.3，表 1–2、图 6，附录 C、D.4 ↗</a><a href="https://arxiv.org/html/2612.02307v1" target="_blank" rel="noopener">表 1、4，CUDA Graph 计时实验 ↗</a><a href="https://arxiv.org/html/2612.29580v1" target="_blank" rel="noopener">§4.1–4.4，图 2、图 6，附录 B 表 6 ↗</a><a href="https://arxiv.org/pdf/2612.14177v1" target="_blank" rel="noopener">§4.6、§6.3，图 10，论文第 25–26 页 ↗</a></details>
+<footer><span>论文作者实验 · 2026-12-02 &nbsp; <a href="https://arxiv.org/pdf/2612.03651v1#page=7" target="_blank" rel="noopener">2612.03651v1 ↗</a> &nbsp; 第 5 页图 3、第 7 页图 4–5、第 8 页 §4.2–4.3</span>
+<a href="https://ccn-insight-four.sunshinepmy.chatgpt.site/business_insight/cloud_core/topic.html?topic=kv_cache-compact_architecture&amp;month=2026-12&amp;scope=ic-2026-12-reviewed-20261227-v2&amp;paper=2612.03651#topic-monthly-review">KV Cache × 高效架构设计 →</a></footer>
+</div></article><article id="kvbits" aria-labelledby="h-kvbits">
+<header><span>极智 &nbsp; / &nbsp; 推理压缩 &nbsp; · &nbsp; 2026-12</span><b>证据复核 &nbsp; 06 / 09</b></header>
+<div class="slide">
+<div class="tag"><b>收窄</b> KV 混合精度 &nbsp; / &nbsp; KVSteer</div>
+<h1 id="h-kvbits">平均分高了 1.65 分，长上下文却低了 4.40 分</h1>
+<p class="previous">按统一位宽预算挑选缓存量化方案，可以控制存储开销，但总分未必代表最重要的任务。</p>
+<div class="pair">
+<div class="logic"><h2>瓶颈在哪</h2><p>不同层的误差经过稀疏路由后会相互影响。按各层重建误差独立打分，可能遗漏组合效应。</p>
+<h2>KVSteer 怎么做</h2><ol><li>构造 Q4 / Q8 配置</li><li>联合评估路由</li><li>分任务复查</li></ol><p>KVSteer 在自然路由下联合评估不同层组的 4 位和 8 位配置。两组方案固定平均位宽，再分别看总分和长程检索。</p></div>
+<figure><figcaption>任务得分</figcaption><div class="legend"><span class="c0">KVTuner</span><span class="c1">KVSteer</span></div><div class="bars"><strong>四项均分</strong><div><div class="bar c0"><i style="width:71.309%"></i><b><span class="sr">KVTuner</span>66.21 分</b></div><div class="bar c1"><i style="width:73.086%"></i><b><span class="sr">KVSteer</span>67.86 分</b></div></div></div><div class="bars"><strong>RULER</strong><div><div class="bar c0"><i style="width:100.000%"></i><b><span class="sr">KVTuner</span>92.85 分</b></div><div class="bar c1"><i style="width:95.261%"></i><b><span class="sr">KVSteer</span>88.45 分</b></div></div></div><p class="note">Qwen3-30B-A3B · 平均 5 位 · GSM8K、GPQA-M、CRUX-O 与 RULER 四项均分。RULER 是其中一项。</p></figure></div>
+<div class="judgments"><section><h2>我们的判断</h2><p>若长上下文是主要工作负载，就应先设长程检索底线，再比较均分。配置搜索耗时也应与在线生成速度分开。</p></section>
+<section><h2>什么结果会改变判断</h2><p>固定实际占用与引擎，加入长文证据回查。若长文退化不再出现，再扩大混合精度方案的使用范围。</p></section></div>
+<details class="earlier"><summary>回看月报相关判断与依据 &nbsp; · &nbsp; SealKV 同批量对比，解码吞吐在批量 1 降 7%，批量 4 升 51%</summary>
+<p>多放请求与加快单条请求是两项独立收益。高峰期还可以动态降精度。Downshift 的智能体回放在相同主存预算下，把超时比例从 27% 降到 1%。</p><a href="https://arxiv.org/html/2612.02036v1" target="_blank" rel="noopener">表 2、3，§4.7、附录 C 表 14 ↗</a><a href="https://arxiv.org/html/2612.18060v1" target="_blank" rel="noopener">引言中 FreeInference 回放、控制器与精度切换章节 ↗</a><a href="https://arxiv.org/html/2612.38796v1" target="_blank" rel="noopener">§6.2，表 13，§9 及摘要 ↗</a><a href="https://arxiv.org/html/2612.01782v1" target="_blank" rel="noopener">表 2、RULER-Test 结果段 ↗</a><a href="https://arxiv.org/html/2612.40502v1" target="_blank" rel="noopener">表 5、6，摘要及编码器章节 ↗</a><a href="https://arxiv.org/abs/2612.38937v1" target="_blank" rel="noopener">摘要 ↗</a></details>
+<footer><span>论文作者实验 · 2026-12-24 &nbsp; <a href="https://arxiv.org/pdf/2612.40477v1#page=7" target="_blank" rel="noopener">2612.40477v1 ↗</a> &nbsp; 第 7–8 页 §5.1–5.4、表 2–3</span>
+<a href="https://ccn-insight-four.sunshinepmy.chatgpt.site/business_insight/cloud_core/topic.html?topic=kv_cache-precision&amp;month=2026-12&amp;scope=ic-2026-12-reviewed-20261227-v2&amp;paper=2612.40477#topic-monthly-review">KV Cache × 量化 →</a></footer>
+</div></article><article id="first" aria-labelledby="h-first">
+<header><span>极智 &nbsp; / &nbsp; 推理压缩 &nbsp; · &nbsp; 2026-12</span><b>证据复核 &nbsp; 07 / 09</b></header>
+<div class="slide">
+<div class="tag"><b>补充</b> 视觉剪枝与蒸馏 &nbsp; / &nbsp; FlashPruner + LoFT</div>
+<h1 id="h-first">预填充提速 5.3 倍，用户看到首词只快了 1.5 倍</h1>
+<p class="previous">剪掉视觉词元会减少语言模型计算。要判断用户等多久，还要把视觉编码和筛选放回时间线。</p>
+<div class="pair">
+<div class="logic"><h2>瓶颈在哪</h2><p>视觉输入要先编码再筛选，减少传给语言模型的词元数只能缩短其中一段。观察局部耗时容易高估总收益。</p>
+<h2>FlashPruner + LoFT 怎么做</h2><ol><li>视觉编码</li><li>选择 382 个词元</li><li>语言模型预填充</li></ol><p>FlashPruner 训练选择器，把 3,815 个视觉词元减到 382 个。LoFT 另外训练浅层草稿与完整分支，影响后续生成。</p></div>
+<figure><figcaption>耗时</figcaption><div class="legend"><span class="c0">完整输入</span><span class="c1">FlashPruner + LoFT</span></div><div class="bars"><strong>语言模型预填充</strong><div><div class="bar c0"><i style="width:44.640%"></i><b><span class="sr">完整输入</span>288.6 ms</b></div><div class="bar c1"><i style="width:8.461%"></i><b><span class="sr">FlashPruner + LoFT</span>54.7 ms</b></div></div></div><div class="bars"><strong>首词等待</strong><div><div class="bar c0"><i style="width:100.000%"></i><b><span class="sr">完整输入</span>646.5 ms</b></div><div class="bar c1"><i style="width:65.522%"></i><b><span class="sr">FlashPruner + LoFT</span>423.6 ms</b></div></div></div><p class="note">Qwen2.5-VL-7B · 单张 RTX 5090 · MVBench。两行计时区间有包含关系，不能相加。</p></figure></div>
+<div class="judgments"><section><h2>我们的判断</h2><p>预填充少了 233.9 ms，首词少了 222.9 ms。若目标是交互体验，优先看首词等待，另列选择器和草稿模型的训练成本。</p></section>
+<section><h2>什么结果会改变判断</h2><p>分别关闭选择器与浅层草稿，在相同视频时长和视觉任务质量下复测，确认哪部分改善首词、哪部分改善解码。</p></section></div>
+<details class="earlier"><summary>回看月报相关判断与依据 &nbsp; · &nbsp; 蒸馏的价值取决于学生替代了教师的哪一步</summary>
+<p>缩小模型与缩短推理链要分开看。另一项 Qwen3-4B 选择题实验把多次采样压成一次作答，准确率由 59% 升至 72%，仍落后教师投票 24 个百分点。</p><a href="https://arxiv.org/pdf/2612.37744v1" target="_blank" rel="noopener">图 1b、第 4.1 和 4.3 节 ↗</a><a href="https://arxiv.org/pdf/2612.31084v1" target="_blank" rel="noopener">v1，表 1、第 5 节实验设置 ↗</a><a href="https://arxiv.org/html/2612.38031v1" target="_blank" rel="noopener">§V-C RQ3，三次评测中位数 ↗</a><a href="https://arxiv.org/html/2612.34146v1" target="_blank" rel="noopener">表 35、结论及方法章节 ↗</a><a href="https://arxiv.org/html/2612.38390v1" target="_blank" rel="noopener">表 2，Baselines 与 Main Experiments ↗</a></details>
+<footer><span>论文作者实验 · 2026-12-21 &nbsp; <a href="https://arxiv.org/pdf/2612.34850v1#page=9" target="_blank" rel="noopener">2612.34850v1 ↗</a> &nbsp; 第9页图4与§4.3，第22页附录H，第26页表8</span>
+<a href="https://ccn-insight-four.sunshinepmy.chatgpt.site/business_insight/cloud_core/topic.html?topic=activations-selection&amp;month=2026-12&amp;scope=ic-2026-12-reviewed-20261227-v2&amp;paper=2612.34850#topic-monthly-review">激活 × 剪枝 →</a></footer>
+</div></article><article id="sparsity" aria-labelledby="h-sparsity">
+<header><span>极智 &nbsp; / &nbsp; 推理压缩 &nbsp; · &nbsp; 2026-12</span><b>证据复核 &nbsp; 08 / 09</b></header>
+<div class="slide">
+<div class="tag"><b>收窄</b> 结构化稀疏 &nbsp; / &nbsp; FlexNM</div>
+<h1 id="h-sparsity">同样的稀疏矩阵，批量从 1 到 8，解码由慢转快</h1>
+<p class="previous">稀疏可以减少乘加次数，但用户等的是每步输出。相同稀疏率下，预填充和逐词解码的速度方向可能相反。</p>
+<div class="pair">
+<div class="logic"><h2>瓶颈在哪</h2><p>小批量时单步计算量有限，索引、排布和访存成本会抵消少算的乘加。</p>
+<h2>FlexNM 怎么做</h2><ol><li>校准权重重要度</li><li>分配稀疏组</li><li>重排同类单元</li></ol><p>FlexNM 将单元拆成互补的稀疏权重组，按重要度保留两组、一组或零组，再将相同布局排在一起执行。</p></div>
+<figure><figcaption>相对解码速度</figcaption><div class="legend"><span class="c0">稠密版</span><span class="c1">FlexNM</span></div><div class="bars"><strong>批量 1</strong><div><div class="bar c0"><i style="width:88.496%"></i><b><span class="sr">稠密版</span>1×</b></div><div class="bar c1"><i style="width:56.637%"></i><b><span class="sr">FlexNM</span>0.64×</b></div></div></div><div class="bars"><strong>批量 2</strong><div><div class="bar c0"><i style="width:88.496%"></i><b><span class="sr">稠密版</span>1×</b></div><div class="bar c1"><i style="width:67.257%"></i><b><span class="sr">FlexNM</span>0.76×</b></div></div></div><div class="bars"><strong>批量 4</strong><div><div class="bar c0"><i style="width:88.496%"></i><b><span class="sr">稠密版</span>1×</b></div><div class="bar c1"><i style="width:87.611%"></i><b><span class="sr">FlexNM</span>0.99×</b></div></div></div><div class="bars"><strong>批量 8</strong><div><div class="bar c0"><i style="width:88.496%"></i><b><span class="sr">稠密版</span>1×</b></div><div class="bar c1"><i style="width:100.000%"></i><b><span class="sr">FlexNM</span>1.13×</b></div></div></div><p class="note">Llama 2 13B · A800 · 序列长度 2,048 · PyTorch 半结构稀疏实现。各档以同批量稠密版为 1。</p></figure></div>
+<div class="judgments"><section><h2>我们的判断</h2><p>预填充有 1.13 至 1.23 倍收益，批量 1 解码却低于稠密版 36%。部署前要分别看两个阶段和实际批量分布。</p></section>
+<section><h2>什么结果会改变判断</h2><p>换用部署端的稀疏内核和真实批次分布。如果低批量也超过稠密版，反转区间需要重新标定。</p></section></div>
+<details class="earlier"><summary>回看月报相关判断与依据 &nbsp; · &nbsp; 剪掉专家解决装载问题，逐词速度看实际激活量</summary>
+<p>想改善逐词速度，要让内核少读或少算。Ergo 利用激活的精确零值跳过权重读取，在 4—32 路并发的编程任务中，每用户速度提高 7%—10%。</p><a href="https://arxiv.org/pdf/2612.01722v1" target="_blank" rel="noopener">v1，第 4.6 节、表 2、摘要 ↗</a><a href="https://arxiv.org/pdf/2612.15200v2" target="_blank" rel="noopener">表 1、2，第 4.2 节 ↗</a><a href="https://arxiv.org/html/2612.03406v1" target="_blank" rel="noopener">表 12、13 ↗</a><a href="https://vllm.ai/blog/2026-12-22-ergo-activation-sparsity" target="_blank" rel="noopener">End-to-end results 图 5 与 When does skipping weights pay off? ↗</a><a href="https://github.com/vllm-project/llm-compressor/releases/tag/0.16.0" target="_blank" rel="noopener">AIMER #3483、HOPE #3493、RAZOR #3437 ↗</a><a href="https://arxiv.org/abs/2612.40712v1" target="_blank" rel="noopener">摘要 ↗</a></details>
+<footer><span>论文作者实验 · 2026-12-17 &nbsp; <a href="https://arxiv.org/pdf/2612.28182v1#page=7" target="_blank" rel="noopener">2612.28182v1 ↗</a> &nbsp; 第 5 页表 1，第 7 页图 4、§4.4</span>
+<a href="https://ccn-insight-four.sunshinepmy.chatgpt.site/business_insight/cloud_core/topic.html?topic=parameters-selection&amp;month=2026-12&amp;scope=ic-2026-12-reviewed-20261227-v2&amp;paper=2612.28182#topic-monthly-review">权重 × 剪枝 →</a></footer>
+</div></article><article id="rank" aria-labelledby="h-rank">
+<header><span>极智 &nbsp; / &nbsp; 推理压缩 &nbsp; · &nbsp; 2026-12</span><b>证据复核 &nbsp; 09 / 09</b></header>
+<div class="slide">
+<div class="tag"><b>修正</b> 低秩分解 &nbsp; / &nbsp; AMPO</div>
+<h1 id="h-rank">同样减约两成参数，换一个模型规模，方法排名就变了</h1>
+<p class="previous">用相同参数预算筛选分解方案后，还要在目标规模复测。小模型上的质量排名可能误导大模型选型。</p>
+<div class="pair">
+<div class="logic"><h2>瓶颈在哪</h2><p>不同层对近似误差的敏感度随模型变化。相同的参数压缩率，可能来自完全不同的层与秩配置。</p>
+<h2>AMPO 怎么做</h2><ol><li>校准通道尺度</li><li>分解并截断</li><li>按敏感度选层</li></ol><p>AMPO 根据校准激活调整通道尺度，再做张量列车分解。作者分别选择各方法适合压缩的投影层，比较整套方案。</p></div>
+<figure><figcaption>困惑度</figcaption><div class="legend"><span class="c0">原模型</span><span class="c1">ASVD</span><span class="c2">AMPO</span></div><div class="bars"><strong>1.7B</strong><div><div class="bar c0"><i style="width:22.202%"></i><b><span class="sr">原模型</span>14.64</b></div><div class="bar c1"><i style="width:100.000%"></i><b><span class="sr">ASVD</span>65.94</b></div><div class="bar c2"><i style="width:72.141%"></i><b><span class="sr">AMPO</span>47.57</b></div></div></div><div class="bars"><strong>8B</strong><div><div class="bar c0"><i style="width:12.299%"></i><b><span class="sr">原模型</span>8.11</b></div><div class="bar c1"><i style="width:22.991%"></i><b><span class="sr">ASVD</span>15.16</b></div><div class="bar c2"><i style="width:56.263%"></i><b><span class="sr">AMPO</span>37.1</b></div></div></div><p class="note">Qwen3 系列 · 约减少 20% 参数 · WikiText-2 困惑度，越小越好。各配置只测一次，方法之间所选层不同。</p></figure></div>
+<div class="judgments"><section><h2>我们的判断</h2><p>AMPO 在 1.7B 上优于 ASVD，8B 上则相反。两者都落后于未压缩模型，论文没有给出部署吞吐，暂不按速度推荐。</p></section>
+<section><h2>什么结果会改变判断</h2><p>在目标模型上匹配保留参数和选层策略，重复校准并补测任务分数与解码时间。如果排名稳定，再扩大推荐范围。</p></section></div>
+<details class="earlier"><summary>回看月报相关判断与依据 &nbsp; · &nbsp; 低秩近似要查多轮任务是否还能完成</summary>
+<p>先看压缩破坏了哪些行为。FWSVD-70 用 5.82B 参数仍有 29.6% 成功率。AdaWhiten 在另一组 MoE 对照里，按投影选因子提高了 1.89 个百分点。</p><a href="https://arxiv.org/pdf/2612.27611v2" target="_blank" rel="noopener">v2，第 4、5.1 节，表 9、15、16 ↗</a><a href="https://arxiv.org/pdf/2612.28368v1" target="_blank" rel="noopener">表 1、3、5，第 4.1 和 4.6 节 ↗</a></details>
+<footer><span>论文作者实验 · 2026-12-18 &nbsp; <a href="https://arxiv.org/pdf/2612.30995v1#page=10" target="_blank" rel="noopener">2612.30995v1 ↗</a> &nbsp; 第 7 页表 3，第 10 页表 6 与 §7</span>
+<a href="https://ccn-insight-four.sunshinepmy.chatgpt.site/business_insight/cloud_core/topic.html?topic=parameters-factorization&amp;month=2026-12&amp;scope=ic-2026-12-reviewed-20261227-v2&amp;paper=2612.30995#topic-monthly-review">权重 × 低秩分解 →</a></footer>
+</div></article></main>
+<div class="controls"><button id="prev" type="button">← 上一项</button><span>图表据论文原始数据绘制 · 点击论文编号查看原文</span><button id="next" type="button">下一项 →</button></div>
+<script>
+const slides=[...document.querySelectorAll('article')], links=[...document.querySelectorAll('nav a')];
+const prev=document.querySelector('#prev'),next=document.querySelector('#next');
+let current=0;
+function show(){
+ current=Math.max(0,slides.findIndex(s=>s.id===location.hash.slice(1)));
+ slides.forEach((s,i)=>{ s.hidden=i!==current;
+  if(s.hidden)links[i].removeAttribute('aria-current');else links[i].setAttribute('aria-current','page'); });
+ prev.disabled=!current;next.disabled=current===slides.length-1;
+ document.title=slides[current].querySelector('h1').textContent+' · 推理压缩';
+ links[current].scrollIntoView({block:'nearest',inline:'nearest'});
+ window.scrollTo(0,0);
+}
+function go(i){if(slides[i]){history.pushState(null,'',links[i].hash);show()}}
+links.forEach((link,i)=>link.addEventListener('click',e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();go(i)}}));
+prev.onclick=()=>go(current-1);next.onclick=()=>go(current+1);
+document.querySelector('#print').onclick=()=>window.print();
+window.addEventListener('keydown',e=>{if(!e.altKey&&!e.ctrlKey&&!e.metaKey&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();go(current+(e.key==='ArrowRight'?1:-1))}});
+window.addEventListener('hashchange',show);
+window.addEventListener('pageshow',show);
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+show();
+</script>
+</body></html>

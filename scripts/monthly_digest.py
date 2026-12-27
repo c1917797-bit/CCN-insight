@@ -229,6 +229,8 @@ def canonical_tables():
              'ic_compression_topic_events', 'ic_evidence_items', 'ic_paper_summary_events']
     if any(t['name'] == MATERIAL_TABLE for t in manifest()['tables']):
         names.append(MATERIAL_TABLE)
+    if any(t['name'] == 'ic_paper_rechecks' for t in manifest()['tables']):
+        names.append('ic_paper_rechecks')
     return {name: rows(name) for name in names}
 
 
@@ -285,6 +287,9 @@ def export_candidates(output, tables, digest, materials):
         if not p['targeted']:
             keywords.append(matrix[-1])
     prefix = digest['scope_id']
+    if digest.get('recheck'):
+        from judgment_report import attach_reviews
+        attach_reviews(output, tables, digest, papers, labels, csv_text)
     (output / (prefix+'-candidates.csv')).write_bytes(csv_text(keywords).encode('utf-8'))
     (output / (prefix+'-reviewed.csv')).write_bytes(csv_text(matrix).encode('utf-8'))
     (output / (prefix+'-review.json')).write_text(json.dumps(dict(labels=labels, names=names, papers=papers),

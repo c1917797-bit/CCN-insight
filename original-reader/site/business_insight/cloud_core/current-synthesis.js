@@ -76,11 +76,11 @@ function renderMonthlyTopicCoverage(model,word){
  const details=el('details','','monthly-digest-audit monthly-topic-coverage');
  details.append(el('summary',word(`专题证据覆盖 · ${covered}/${topicsById.length}`,`Topic evidence coverage · ${covered}/${topicsById.length}`)));
  details.append(el('p',word(
-  '同一论文可以关联多个专题，在每个专题内按最高研读深度计一次。0 表示本期该专题没有达到这一研读深度的入选论文。',
+  model.digest?.recheck?'以下为首轮入选记录。复核增补按独立论文计数，旧记录与复核记录有重合。':'同一论文可以关联多个专题，在每个专题内按最高研读深度计一次。0 表示本期该专题没有达到这一研读深度的入选论文。',
   'A paper can appear under multiple topics. Within each topic it is counted once at its deepest review level. Zero means no selected paper at that review depth for this edition.'
  )));
  const table=el('table');
- table.append(el('caption',word('本期入选论文数','Papers selected in this edition')));
+ table.append(el('caption',model.digest?.recheck?word('首轮入选论文数 · 按当时的阅读深度','Original selection and review depth'):word('本期入选论文数','Papers selected in this edition')));
  const head=el('thead'),headers=el('tr');
  for(const label of [word('技术专题','Research topic'),word('核对方法与结果','Methods and results checked'),word('仅核对摘要','Abstract only')]){
   const header=el('th',label);header.setAttribute('scope','col');headers.append(header);
@@ -145,6 +145,10 @@ function renderMonthlyDigest(model){
   const actions=el('div','','monthly-digest-actions');
   for(const [name,label] of [['materials',word('下载发现与筛选清单','Download discovery and review ledger')],['coverage',word('下载信息源核查记录','Download source coverage')]]){
    const a=el('a',label);a.href='local-content/monthly-digests/'+encodeURIComponent(d.scope_id)+'-'+name+'.csv';a.download=d.scope_id+'-'+name+'.csv';actions.append(a);
+  }
+  if(d.recheck){
+   const report=el('a',word('图解判断与反例','Evidence comparisons'));
+   report.href='local-content/monthly-digests/'+encodeURIComponent(d.scope_id)+'-report.html';actions.prepend(report);
   }
   if(d.source_review_url){const a=el('a',word('浏览 '+Number(d.period_id.slice(-2))+' 月全站来源核查','Browse '+d.period_id+' source review'));a.href=d.source_review_url;actions.append(a);}
   parent.append(actions);
@@ -230,6 +234,12 @@ function renderMonthlyDigest(model){
     section.append(el('h5',word(caption,en)),el('p',pick(theme,key)));(['boundary','next_check'].includes(key)?more:card).append(section);
    }
    if(grouped)card.append(more);
+   for(const c of d.recheck?.cases||[]){
+    if(c.theme!==theme.id)continue;
+    const link=el('a',word(c.status+' · '+c.title,'Review · '+c.name)+' ↗','review-theme-link');
+    link.href='local-content/monthly-digests/'+encodeURIComponent(d.scope_id)+'-report.html#'+c.key;
+    card.append(link);
+   }
    if(theme.source_ids.length){const evidence=el('details','','monthly-digest-highlight-notes');evidence.append(el('summary',word('原文依据','Primary sources')+' · '+theme.source_ids.length));referenceLinks(evidence,theme.source_ids);card.append(evidence);}
    topics(card,theme.topic_ids||[]);grid.append(card);
   }root.append(grid);
@@ -247,6 +257,7 @@ function renderMonthlyDigest(model){
  }
  if(d.topic_coverage===true)root.append(renderMonthlyTopicCoverage(model,word));
  const coverage=el('details','','monthly-digest-audit');coverage.append(el('summary',word('信息源、研读范围与统计','Sources, review scope and counts')),metrics(),el('p',pick(d,'coverage'),'monthly-digest-coverage'),el('p',pick(d,'method')),el('p',pick(d,'limits')));
+ if(d.recheck)coverage.append(el('p',word('复核增补 · 后续已检索其余 '+d.recheck.total+' 篇的全文文本并核对重点段落，精选 '+d.recheck.focus.length+' 篇专题与系统研究。逐篇结论、边界及版本见全文复核表。','Supplement · '+d.recheck.total+' PDF text checks and '+d.recheck.focus.length+' featured research notes. See the review ledger for individual decisions.')));
  const steps=el('ol');for(const item of d.follow_up)steps.append(el('li',pick(item,'text')));coverage.append(steps);downloads(coverage);root.append(coverage);
  const mount=home?document.getElementById('insight-overview'):document.getElementById('monthly');
  const before=home?document.getElementById('analysis-summary'):document.getElementById('monthly-paper-matrix');

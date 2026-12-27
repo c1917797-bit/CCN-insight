@@ -98,5 +98,65 @@ class DecemberEdition(unittest.TestCase):
         self.assertTrue(all(t['events'] or t['status']=='canonical' for t in entries))
 
 
+class FollowUpChecks(unittest.TestCase):
+    def setUp(self):
+        scope = SCOPE[:-1] + '2'
+        self.digest = json.loads(next(r for r in rows('ic_monthly_scopes') if r['scope_id']==scope)['digest_json'])
+        self.review = self.digest['recheck']
+        self.records = [r for r in rows('ic_paper_rechecks') if r['scope_id']==scope]
+        self.index = json.loads((LEDGERS / (scope+'-review.json')).read_text('utf8'))
+        self.report = (LEDGERS / (scope+'-report.html')).read_text('utf8')
+        self.prefix = scope
+
+    def test_follow_up_is_disjoint_and_complete(self):
+        by_id = {r['paper_id']:r for r in self.records}
+        self.assertEqual(len(by_id),595)
+        self.assertEqual(sum(r['pages'] for r in self.records),11974)
+        self.assertEqual(Counter(r['depth'] for r in self.records),{'sections':595})
+        self.assertEqual(Counter(r['decision'] for r in self.records),{'promote':38,'track':384,'exclude':173})
+        papers=self.index['papers']
+        self.assertEqual(len(papers),665)
+        self.assertEqual({p['id'] for p in papers if not p['deep']}, set(by_id))
+        for p in papers:
+            if p['deep']:
+                self.assertNotIn('recheck',p)
+                continue
+            row=by_id[p['id']]
+            self.assertEqual(p['version'],row['version'])
+            for k,v in p['recheck'].items():
+                self.assertEqual(v,row[k])
+        with (LEDGERS / (self.prefix+'-rechecks.csv')).open(encoding='utf-8-sig',newline='') as f:
+            out=list(csv.DictReader(f))
+        self.assertEqual(len(out),595)
+        self.assertEqual({r['论文编号']:r['PDF SHA-256'] for r in out},{k:r['sha256'] for k,r in by_id.items()})
+
+    def test_no_double_count_and_no_missing_source(self):
+        self.assertEqual(len(self.review['focus']),38)
+        self.assertEqual(sum(h['existing'] for h in self.review['focus']),7)
+        self.assertEqual(self.report.count('<article id='),9)
+        self.assertNotIn('@@',self.report)
+        self.assertNotIn('<script src=',self.report)
+        self.assertNotIn('http://127.',self.report)
+        for c in self.review['cases']:
+            self.assertIn('href="#'+c['key']+'"',self.report)
+            self.assertIn('https://arxiv.org/pdf/'+c['source']+c['version']+'#page='+str(c['page']),self.report)
+            self.assertTrue(c['prior_sources'])
+            self.assertIn(c['challenge'],self.report)
+            self.assertIn(c['verdict'],self.report)
+        cases={c['key']:c for c in self.review['cases']}
+        self.assertEqual(cases['errors']['values'][0][1:],[133,232,180])
+        self.assertEqual(cases['batch']['values'][0][1:],[181.5,167.6])
+        self.assertEqual(cases['batch']['values'][1][1:],[181.5,574.5])
+
+    def test_reject_version_and_locator_drift(self):
+        from judgment_report import validate
+        inputs=(self.index['papers'],self.index['labels'])
+        validate(self.digest,self.records,*inputs)
+        for k,v in [('version','v999'),('locator',''),('sha256','')]:
+            bad=[dict(self.records[0],**{k:v})]+self.records[1:]
+            with self.assertRaises(ValueError):
+                validate(self.digest,bad,*inputs)
+
+
 if __name__ == '__main__':
     unittest.main()

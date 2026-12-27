@@ -2022,6 +2022,18 @@
       "import_sha256": "93ae5ffebf310ae387e2597e8e629345c9af6bf8c68251a873676585285dcaf7",
       "key_field": "material_id",
       "provenance_kind": "local_registered_source_discovery_ledger"
+    },
+    {
+      "name": "ic_paper_rechecks",
+      "path": "data/tables/ic_paper_rechecks",
+      "revision": "local-paper-rechecks-v1",
+      "source_row_count": 595,
+      "exported_rows": 595,
+      "filters": [],
+      "rows_file": "data/compression/tables/ic_paper_rechecks/rows.jsonl",
+      "import_sha256": "f95d162747c749f2f0172a787937635adf53c93db419f23a4566200c6ffe2686",
+      "key_field": "review_id",
+      "provenance_kind": "local_registered_original_paper_review"
     }
   ],
   "errors": [],
