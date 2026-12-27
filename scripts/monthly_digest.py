@@ -89,6 +89,8 @@ def validate_digest(scope, tables):
     year, month = map(int, period.split('-'))
     if cutoff > f'{period}-{calendar.monthrange(year, month)[1]:02d}':
         raise ValueError('Digest extends outside its month')
+    if 'source_review_url' in d and d['source_review_url'] != '/ai-infra/source-review-' + calendar.month_name[month].lower() + '.html':
+        raise ValueError('Invalid source review ledger link')
     if 'recommendation_backfill' in d:
         days = set()
         for row in d['recommendation_backfill']:
@@ -141,6 +143,12 @@ def validate_digest(scope, tables):
                 raise ValueError('Incomplete theme: ' + field)
     if not ROOT_IDS <= seen:
         raise ValueError('The four root techniques must be accounted for, including explicit gaps')
+    if 'reading_groups' in d:
+        groups = d['reading_groups']
+        ids = [key for group in groups for key in group['themes']]
+        if (len(ids) != len(seen) or set(ids) != seen or
+                any(not g['themes'] or not g['label_zh'] or not g['label_en'] for g in groups)):
+            raise ValueError('The reading groups must cover every monthly theme exactly once')
     if 'overview_theme_ids' in d:
         highlights = d['overview_theme_ids']
         evidence_themes = {t['id'] for t in d['themes'] if t['status'] == 'reviewed_evidence'}
@@ -173,6 +181,27 @@ def validate_digest(scope, tables):
             if row['review_status'] == 'discovery_only' or not row['verified_first_published'].startswith(period):
                 raise ValueError('Unverified or earlier paper promoted to this month')
     selected = validate_editorial_chain(scope['scope_id'], period, cutoff, tables, materials)
+    if 'candidate_audit' in d:
+        audit = d['candidate_audit']
+        mapping = audit['mapping']
+        previous = {r['paper_id'] for r in tables[MATERIAL_TABLE]
+                    if r['scope_id'] == audit['previous_scope'] and r['review_status'] != 'discovery_only'}
+        checked = {r['paper_id'] for r in materials if r['review_status'] != 'discovery_only'}
+        candidates = {r['paper_id'] for r in materials if r['keyword_candidate']}
+        added = [r for r in materials if r['paper_id'] in candidates - previous]
+        if (checked != set(mapping) or not candidates <= checked or not previous <= checked
+                or len(candidates & previous) != audit['initial_candidates']
+                or len(added) != audit['additional_candidates']
+                or sum(r['review_status']=='method_results_checked' for r in added) != audit['added_sections']
+                or sum(r['selection_status'] in SELECTION_TIERS for r in added) != audit['added_topics']):
+            raise ValueError('Incomplete candidate audit or incorrect carry-over counts')
+        for r in materials:
+            if r['paper_id'] not in checked:
+                continue
+            if (not r['decision_zh'].strip() or not r['observed_version'] or r['verified_first_published'] > cutoff
+                    or (r['selection_status']=='prior_period') != (r['verified_first_published'] < period)
+                    or not set(mapping[r['paper_id']]) <= topics | {'kv-systems'}):
+                raise ValueError('Invalid audit record: ' + r['paper_id'])
     eligible = [r for r in tables['ic_industry_updates'] if r['release_date'].startswith(period) and r['release_date'] <= cutoff]
     # Counts are independently recomputed; observations within one release do not
     # become additional publications, and list acquisition is not paper reading.
@@ -216,6 +245,52 @@ def csv_text(matrix):
     return '\ufeff' + stream.getvalue()
 
 
+def export_candidates(output, tables, digest, materials):
+    audit = digest['candidate_audit']
+    agent_path = Path(__file__).resolve().parents[1] / 'research/agent-scheduling/research-publications.csv'
+    agent_by_url = {}
+    if agent_path.is_file():
+        with agent_path.open(encoding='utf-8-sig', newline='') as stream:
+            agent_by_url = {a['url']: a for a in csv.DictReader(stream)
+                            if a['kind']=='academic' and digest['window_start'] <= a['published'] <= digest['cutoff']}
+    labels = {t['compression_topic_id']: t['title_zh'] for t in tables['ic_compression_topics']}
+    labels['kv-systems'] = '系统研究 · KV 复用与传输'
+    names = {'key_progress': '重点进展', 'technical_watch': '专题跟踪', 'boundary_case': '专题边界案例',
+             'adjacent_reviewed': '相邻研究', 'topic_abstract': '相关摘要', 'adjacent_screened': '相邻线索',
+             'outside_scope': '范围外', 'prior_period': '往期首发'}
+    prior = {r['paper_id'] for r in tables[MATERIAL_TABLE]
+             if r['scope_id'] == audit['previous_scope'] and r['review_status'] != 'discovery_only'}
+    matrix = [['arXiv 编号','论文标题','原始首投日','版本','核对批次','阅读深度','结论','方向或相关专题','取舍理由与边界','核对位置','原文','Agent 调度核对状态','Agent 调度核对位置']]
+    keywords = [matrix[0]]
+    papers = []
+    for r in materials:
+        if r['review_status'] == 'discovery_only':
+            continue
+        pid, version = r['paper_id'], r['observed_version']
+        status = r['selection_status']
+        papers.append(dict(id=pid, title=r['title'], date=r['verified_first_published'], version=version,
+                           targeted=not r['keyword_candidate'], first=pid in prior and r['keyword_candidate'],
+                           deep=r['review_status']=='method_results_checked', status=status,
+                           topics=audit['mapping'][pid], reason=r['decision_zh'], locator=r['review_locator']))
+    papers.sort(key=lambda p: (p['first'], list(names).index(p['status']), not p['deep'], p['id']))
+    for p in papers:
+        agent = agent_by_url.get('https://arxiv.org/abs/'+p['id']+p['version'])
+        if agent:
+            p.update(agent=agent['id'], agent_status=agent['status'], agent_locator=agent['checked_sections'])
+        batch = '定向补充' if p['targeted'] else ('首轮' if p['first'] else '补查')
+        matrix.append([p['id'],p['title'],p['date'],p['version'],batch,
+                       '正文指定章节' if p['deep'] else '原始摘要', names[p['status']],
+                       ' / '.join(labels[t] for t in p['topics']),p['reason'],p['locator'],
+                       'https://arxiv.org/abs/'+p['id']+p['version'],p.get('agent_status',''),p.get('agent_locator','')])
+        if not p['targeted']:
+            keywords.append(matrix[-1])
+    prefix = digest['scope_id']
+    (output / (prefix+'-candidates.csv')).write_bytes(csv_text(keywords).encode('utf-8'))
+    (output / (prefix+'-reviewed.csv')).write_bytes(csv_text(matrix).encode('utf-8'))
+    (output / (prefix+'-review.json')).write_text(json.dumps(dict(labels=labels, names=names, papers=papers),
+        ensure_ascii=False, separators=(',',':')), encoding='utf-8')
+
+
 def export_ledgers(output):
     tables = canonical_tables()
     legacy_periods = set()
@@ -238,6 +313,8 @@ def export_ledgers(output):
                              '按推荐列表日期登记，返回条数含 0 条。不能用于判断当天 arXiv 首发总量。'])
         output = Path(output)
         output.mkdir(parents=True, exist_ok=True)
+        if digest.get('candidate_audit'):
+            export_candidates(output, tables, digest, materials)
         for name, data in [('materials', matrix), ('coverage', coverage)]:
             blob = csv_text(data).encode('utf-8')
             # Multiple immutable reviews of the same month must not overwrite

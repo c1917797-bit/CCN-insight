@@ -2,8 +2,8 @@
   "schema_version": 1,
   "month": "2026-11",
   "review_status": "local_draft",
-  "reviewed_at": "2026-11-24",
-  "scope": "本期为 2026 年 11 月 1 日至 24 日定向研究，未逐一穷尽全部来源；公开资料、作者测量与本站判断分开。推理压缩与算子引用已有唯一维护源。所有昇腾落地建议均待目标设备验证。",
+  "reviewed_at": "2026-12-02",
+  "scope": "观察期为 2026 年 11 月 1—30 日，12 月 2 日复核。六类技术统一使用公开证据，区分论文结果、官方工程记录和本站判断。每项设备落地收益须结合原文测试条件。",
   "domains": [
     {
       "id": "evaluation",
@@ -17,8 +17,20 @@
           "title": "硬件/模型性能评测",
           "topic_url": "evaluation-1.html",
           "status": "reviewed",
-          "coverage_note": "按指定原文和章节核对；为定向研究，不表示该方向已穷尽。",
+          "coverage_note": "已回查所列原文与发布文件。日期使用原文首次提交或官方发布记录。",
           "events": [
+            {
+              "title": "MLPerf Endpoints v1.0 发布，端点对照进入正式结果表",
+              "date": "2026-11-30",
+              "kind": "官方基准结果",
+              "mechanism": "以端点吞吐与每用户交互速度作配对，保留模型和系统配置。",
+              "result": "MLCommons 发布目录列出 Endpoints v1.0，30 项提交。此前 11 月 19 日的临时条目仍保留原状态。",
+              "boundary": "30 是提交条数。单次提交可含多个并发点。跨模型或跨负载的峰值不形成统一排名。",
+              "judgment": "复核具体提交的模型、精度、并发、TTFT/TPOT 和是否达到目标约束，再做横向比较。",
+              "source_url": "https://results.mlcommons.org/",
+              "source_locator": "Latest benchmarks，Endpoints v1.0 发布行",
+              "route_url": "evaluation-1.html"
+            },
             {
               "title": "ROCm InferaSim：少量真机锚点缩小配置搜索范围",
               "date": "2026-11-02",
@@ -61,6 +73,18 @@
           "status": "reviewed",
           "coverage_note": "按指定原文和章节核对；为定向研究，不表示该方向已穷尽。",
           "events": [
+            {
+              "title": "Tenstorrent Galaxy：用片上驻留与以太网流水换取单用户解码速度",
+              "date": "2026-11-16",
+              "kind": "厂商工程结果",
+              "mechanism": "把关键专家权重以 BF4 放入片上 SRAM，层间复用流水级并重叠从 DRAM 载入下一层权重。",
+              "result": "厂商在 8 台 Galaxy、256 颗 Blackhole 芯片上运行 gpt-oss-120b。完整 GSM8K 的准确率 95.8%，单用户平均解码 3,000 token/s，峰值 5,300 token/s。",
+              "boundary": "只计短提示的解码，不含 TTFT。没有同条件其他设备对照，不能作为同卡数或同服务约束的排名。",
+              "judgment": "把效率归到专家驻留、流水重叠和互连的组合。在同规模成本评估中同时记录 TTFT、并发与功耗。",
+              "source_url": "https://tenstorrent.com/newsroom/tenstorrents-galaxy-blackhole-gpt-oss-12",
+              "source_locator": "How gpt-oss-120b runs on an eight-Galaxy cluster；GSM8K decode results",
+              "route_url": "hardware-1.html"
+            },
             {
               "title": "Cluster Efficiency：互连决定多卡容量能否转成经济收益",
               "date": "2026-11-02",
@@ -114,39 +138,39 @@
       "id": "compression",
       "title": "推理压缩",
       "intro": "查看 11 月全月洞察，沿低比特量化、稀疏化与剪枝、知识蒸馏、低秩分解追查原文和应用边界。",
-      "topic_url": "/business_insight/cloud_core/index.html?month=2026-11&scope=ic-2026-11-reviewed-20261201-v5#view-updates",
+      "topic_url": "/business_insight/cloud_core/index.html?month=2026-11&scope=ic-2026-11-reviewed-20261202-v6#view-updates",
       "status": "canonical",
       "subtopics": [
         {
           "id": "quantization",
           "title": "低比特量化",
-          "topic_url": "/business_insight/cloud_core/topic.html?topic=parameters-precision&month=2026-11&scope=ic-2026-11-reviewed-20261201-v5",
+          "topic_url": "/business_insight/cloud_core/topic.html?topic=parameters-precision&month=2026-11&scope=ic-2026-11-reviewed-20261202-v6",
           "status": "canonical",
-          "coverage_note": "11月论文与产业动态见推理压缩唯一维护源；长期专题从技术地图进入。",
+          "coverage_note": "专题直接显示 11 月入选论文。最新证据、审阅层级与原始位置按全月复核版展示。",
           "events": []
         },
         {
           "id": "sparsity",
           "title": "稀疏化与剪枝",
-          "topic_url": "/business_insight/cloud_core/topic.html?topic=parameters-selection&month=2026-11&scope=ic-2026-11-reviewed-20261201-v5",
+          "topic_url": "/business_insight/cloud_core/topic.html?topic=parameters-selection&month=2026-11&scope=ic-2026-11-reviewed-20261202-v6",
           "status": "canonical",
-          "coverage_note": "11月论文与产业动态见推理压缩唯一维护源；长期专题从技术地图进入。",
+          "coverage_note": "专题直接显示 11 月入选论文。最新证据、审阅层级与原始位置按全月复核版展示。",
           "events": []
         },
         {
           "id": "distillation",
           "title": "知识蒸馏",
-          "topic_url": "/business_insight/cloud_core/topic.html?topic=parameters-distillation&month=2026-11&scope=ic-2026-11-reviewed-20261201-v5",
+          "topic_url": "/business_insight/cloud_core/topic.html?topic=parameters-distillation&month=2026-11&scope=ic-2026-11-reviewed-20261202-v6",
           "status": "canonical",
-          "coverage_note": "11月论文与产业动态见推理压缩唯一维护源；长期专题从技术地图进入。",
+          "coverage_note": "专题直接显示 11 月入选论文。最新证据、审阅层级与原始位置按全月复核版展示。",
           "events": []
         },
         {
           "id": "factorization",
           "title": "低秩分解",
-          "topic_url": "/business_insight/cloud_core/topic.html?topic=parameters-factorization&month=2026-11&scope=ic-2026-11-reviewed-20261201-v5",
+          "topic_url": "/business_insight/cloud_core/topic.html?topic=parameters-factorization&month=2026-11&scope=ic-2026-11-reviewed-20261202-v6",
           "status": "canonical",
-          "coverage_note": "11月论文与产业动态见推理压缩唯一维护源；长期专题从技术地图进入。",
+          "coverage_note": "专题直接显示 11 月入选论文。最新证据、审阅层级与原始位置按全月复核版展示。",
           "events": []
         }
       ]
@@ -175,6 +199,18 @@
               "judgment": "适合验证 KV 卸载与 chunk/并发的联合收益：固定任务质量，同时记录命中、拷贝、P99 TTFT、TPOT 与吞吐，避免把峰值吞吐当作所有请求都更快。",
               "source_url": "https://arxiv.org/html/2611.07542v1",
               "source_locator": "§4–6、Table 1",
+              "route_url": "iteration-1.html"
+            },
+            {
+              "title": "ERNIE 5.5 Flash Base 按层划分 KV 缓存预算",
+              "date": "2026-11-05",
+              "kind": "官方模型发布",
+              "mechanism": "43 层中，37 个 HCA 层将每 128 个历史 token 压成 1 个缓存条目，并保留一段近期原始 token。其余 6 个 MLA-DSA 层保留逐 token 寻址，按查询只对选中的位置计算注意力。",
+              "result": "在相近的 KV 缓存预算下，百度官方报告的预训练对照中，HCA 与 MLA 的组合优于 HCA 与压缩稀疏注意力（CSA）的组合。",
+              "boundary": "128∶1 只针对 HCA 层的历史序列条目，不包含近期窗口和 MLA-DSA 层。整模型 KV 字节、推理显存和服务吞吐需分别测量。",
+              "judgment": "长上下文设计可以把精细缓存集中在少数层。验证时固定总体 KV 字节预算，同时比较远距精确检索质量和推理延迟。",
+              "source_url": "https://ernie.baidu.com/release/ernie-5-5-flash-base/",
+              "source_locator": "Latent-Gated Sparse Attention、Evaluation",
               "route_url": "iteration-1.html"
             }
           ]
@@ -205,8 +241,20 @@
           "title": "迭代次数压缩",
           "topic_url": "iteration-3.html",
           "status": "reviewed",
-          "coverage_note": "按指定原文和章节核对；为定向研究，不表示该方向已穷尽。",
+          "coverage_note": "已回查所列原文与发布文件。日期使用原文首次提交或官方发布记录。",
           "events": [
+            {
+              "title": "JS²：投机解码与任务排队按负载联合控制",
+              "date": "2026-11-28",
+              "kind": "学术预印本",
+              "mechanism": "按任务预测剩余调用数排序，低负载启用投机解码。批量过临界点后切回普通解码，省去草稿生成与验证开销。",
+              "result": "作者在 RTX 4090 上的资源受限配置报告平均任务完成时间加速 1.31–2.10 倍，在 A100 配置为 1.18–1.27 倍。Qwen-Bailian 高负载轨迹的 2.10 倍对应 Qwen3-32B。",
+              "boundary": "报告的是整项任务平均完成时间。多个策略共同作用，不把 2.10 倍归于投机解码。队列策略需另看长链与 P95。",
+              "judgment": "从低到高增加负载，分别消融剩余调用数排程和投机开关，同时观察任务平均与尾部完成时间。",
+              "source_url": "https://arxiv.org/html/2611.38629v1",
+              "source_locator": "arXiv v1，§3 和 §4.3，Figure 7",
+              "route_url": "iteration-3.html"
+            },
             {
               "title": "ChainFlow：投机解码收益随并发变化",
               "date": "2026-11-05",
@@ -238,7 +286,7 @@
     {
       "id": "operators",
       "title": "算子定制加速",
-      "intro": "沿计算、通信与横向自动生成研究执行机制。",
+      "intro": "计算、通信算子沿已登记专题追踪。月末补入 MI300X 的低比特权重解包微基准。",
       "topic_url": "operators.html#view-updates",
       "status": "canonical",
       "subtopics": [
@@ -314,8 +362,20 @@
           "title": "业务感知调度",
           "topic_url": "scheduling-3.html",
           "status": "reviewed",
-          "coverage_note": "按指定原文和章节核对；为定向研究，不表示该方向已穷尽。",
+          "coverage_note": "已回查所列原文与发布文件。日期使用原文首次提交或官方发布记录。",
           "events": [
+            {
+              "title": "Dynamo v1.7.0：期限排队、缓存源与 worker 联合决策",
+              "date": "2026-11-24",
+              "kind": "官方正式版本",
+              "mechanism": "按请求期限排队和准入，在传输岛内联合选 worker 与 KV 源。跨池路由同时观察池负载和会话亲和。",
+              "result": "11 月 24 日 v1.7.0 发布说明列出最早期限优先、准入前已过期拒绝、池优先级的 GPU 预算调配。",
+              "boundary": "官方发布确认机制。热调优循环仍标明 experimental，端到端期限收益需另测。",
+              "judgment": "把期限、等待、回载和故障回退拆开，对照最少在途与纯亲和策略。",
+              "source_url": "https://github.com/ai-dynamo/dynamo/releases/tag/v1.7.0",
+              "source_locator": "Global Router、Planner 与 Deadline Queues 小节",
+              "route_url": "scheduling-3.html"
+            },
             {
               "title": "VelServe：按尾部时延给预填充留预算",
               "date": "2026-11-13",
@@ -387,5 +447,6 @@
       "body": "分别建立 310P、910B 和实际确认型号的 950 测试矩阵；将少量锚点预测用于筛选，再用同负载真机压测确认。",
       "href": "#domain-evaluation"
     }
-  ]
+  ],
+  "source_review_url": "source-review-november.html"
 }

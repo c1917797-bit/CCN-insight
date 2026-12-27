@@ -132,6 +132,7 @@ function renderMonthlyDigest(model){
    const a=el('a',compact?action+' ↗':label);
    if(compact)a.setAttribute('aria-label',action+' · '+label);
    a.href=url(citation.evidence_url);a.title=citation.locator;a.target='_blank';a.rel='noopener noreferrer';links.append(a);
+   if(d.reading_groups&&!compact)a.append(el('span',citation.locator,'digest-locator'));
   }
   parent.append(links);
  };
@@ -144,7 +145,9 @@ function renderMonthlyDigest(model){
   const actions=el('div','','monthly-digest-actions');
   for(const [name,label] of [['materials',word('下载发现与筛选清单','Download discovery and review ledger')],['coverage',word('下载信息源核查记录','Download source coverage')]]){
    const a=el('a',label);a.href='local-content/monthly-digests/'+encodeURIComponent(d.scope_id)+'-'+name+'.csv';a.download=d.scope_id+'-'+name+'.csv';actions.append(a);
-  }parent.append(actions);
+  }
+  if(d.source_review_url){const a=el('a',word('浏览 '+Number(d.period_id.slice(-2))+' 月全站来源核查','Browse '+d.period_id+' source review'));a.href=d.source_review_url;actions.append(a);}
+  parent.append(actions);
  };
  if(current.view==='reports'){
   const root=document.getElementById('insight-deck-archive');if(!root)return;
@@ -163,6 +166,7 @@ function renderMonthlyDigest(model){
  header.append(el('p',word('推理压缩 · 月度洞察','Inference compression · Monthly insight'),'monthly-digest-eyebrow'),el(home?'h3':'h2',home?word('核心判断','Central assessment'):pick(d,'title')),el('p',windowLabel,'monthly-digest-date'));
  if(home||!d.overview_theme_ids)header.append(el('p',pick(d,'thesis'),'monthly-digest-thesis'));
  root.append(header);
+ if(d.candidate_audit)globalThis.CCNReviewIndex?.(root,d);
  if(!home){
   const evidenceThemes=d.themes.filter(theme=>theme.status==='reviewed_evidence'&&theme.source_ids.length);
   const priorityIds=d.overview_theme_ids||evidenceThemes.slice(0,3).map(theme=>theme.id);
@@ -178,7 +182,9 @@ function renderMonthlyDigest(model){
     const section=el('section');section.append(el('h5',word(zh,en)),el('p',pick(theme,key)));notes.append(section);
    }
    const sources=theme.overview_source_id?[theme.overview_source_id,...theme.source_ids]:theme.source_ids;
-   referenceLinks(card,sources,theme.source_ids.length===1);
+   const uniqueSources=[...new Set(sources)];
+   referenceLinks(card,uniqueSources.slice(0,1),true);
+   if(uniqueSources.length>1)referenceLinks(notes,uniqueSources.slice(1));
    card.append(notes);
    grid.append(card);
   }
@@ -187,16 +193,56 @@ function renderMonthlyDigest(model){
  }else{
   const heading=document.getElementById('home-judgement');if(heading)heading.textContent=pick(d,'title');
   const grid=el('div','','monthly-digest-themes');
+  const grouped=!!d.reading_groups?.length;
+  const articles=new Map();
+  if(grouped){
+   grid.className+=' monthly-by-question';
+   const bar=el('div','','digest-choices');bar.setAttribute('role','group');bar.setAttribute('aria-label',word('按研究问题筛选','Filter by research question'));
+   const groups=[null,...d.reading_groups],buttons=[];
+   const status=el('span','','digest-match');status.setAttribute('role','status');
+   for(const g of groups){
+    const b=el('button',g?pick(g,'label'):word('全部判断','All findings'));b.type='button';
+    b.setAttribute('aria-pressed',String(!g));buttons.push(b);bar.append(b);
+    b.addEventListener('click',()=>{
+     for(const other of buttons)other.setAttribute('aria-pressed',String(other===b));
+     for(const [id,card] of articles)card.hidden=!!g&&!g.themes.includes(id);
+     const n=g?g.themes.length:d.themes.length;
+     status.textContent=word('显示 '+n+' 项判断',n+' findings');
+    });
+   }
+   const jump=el('button',word('看方案对比 ↓','Compare options ↓'),'digest-skip');jump.type='button';
+   jump.addEventListener('click',()=>{comparisons.focus({preventScroll:true});comparisons.scrollIntoView({block:'start'});});
+   bar.append(jump,status);root.append(bar);
+  }
   for(const theme of d.themes){
    const card=el('article','','monthly-digest-theme');card.id='monthly-digest-'+theme.id;card.dataset.sectionOutline='false';card.dataset.evidenceStatus=theme.status;
-   card.append(el('h4',pick(theme,'title')));
-   for(const [key,zh,en] of [['change','本月新增了什么','What changed'],['judgment','如何改变判断','Assessment'],['boundary','结论到哪里为止','Evidence boundary'],['next_check','下一步比较什么','Next comparison']]){
-    const section=el('section');section.dataset.sectionOutline='false';section.append(el('h5',word(zh,en)),el('p',pick(theme,key)));card.append(section);
+   articles.set(theme.id,card);
+   if(grouped){
+    const g=d.reading_groups.find(row=>row.themes.includes(theme.id));
+    card.append(el('span',pick(g,'label'),'digest-category'));
    }
-   referenceLinks(card,theme.source_ids);topics(card,theme.topic_ids||[]);grid.append(card);
+   card.append(el('h4',pick(theme,'title')));
+   const more=grouped?el('details','','monthly-digest-highlight-notes'):card;
+   if(grouped)more.append(el('summary',word('适用边界与复验条件','Limitations and replication')));
+   for(const [key,zh,en] of [['change','本月新增了什么','What changed'],['judgment','如何改变判断','Assessment'],['boundary','结论到哪里为止','Evidence boundary'],['next_check','下一步比较什么','Next comparison']]){
+    const section=el('section');section.dataset.sectionOutline='false';
+    const caption=grouped?({change:'论文与发布记录',judgment:'研究判断',boundary:'适用边界',next_check:'复验条件'})[key]:zh;
+    section.append(el('h5',word(caption,en)),el('p',pick(theme,key)));(['boundary','next_check'].includes(key)?more:card).append(section);
+   }
+   if(grouped)card.append(more);
+   if(theme.source_ids.length){const evidence=el('details','','monthly-digest-highlight-notes');evidence.append(el('summary',word('原文依据','Primary sources')+' · '+theme.source_ids.length));referenceLinks(evidence,theme.source_ids);card.append(evidence);}
+   topics(card,theme.topic_ids||[]);grid.append(card);
   }root.append(grid);
   const comparisons=el('section','','monthly-digest-comparisons');comparisons.dataset.sectionOutline='false';comparisons.append(el('h4',word('跨路线取舍：同一问题，先分清比较条件','Cross-route decisions and comparison conditions')));
-  const list=el('dl');for(const item of d.comparisons){const block=el('div');block.append(el('dt',pick(item,'question')),el('dd',pick(item,'answer')));referenceLinks(block,item.source_ids);list.append(block);}comparisons.append(list);root.append(comparisons);
+  const list=el('dl');
+  for(const item of d.comparisons){
+   const block=el('div');block.append(el('dt',pick(item,'question')),el('dd',pick(item,'answer')));
+   if(grouped){
+    const refs=el('details','','monthly-digest-highlight-notes');refs.append(el('summary',word('查原文和实验位置','Studies and experiment locations')+' · '+item.source_ids.length));referenceLinks(refs,item.source_ids);block.append(refs);
+   }else referenceLinks(block,item.source_ids);
+   list.append(block);
+  }
+  comparisons.tabIndex=-1;comparisons.append(list);root.append(comparisons);
   if(d.adjacent?.length){const adjacent=el('details','','monthly-digest-audit');adjacent.append(el('summary',word('邻接观察：保留线索，不强行归图','Adjacent observations outside the maintained map')));for(const item of d.adjacent){const note=el('article');note.dataset.sectionOutline='false';note.append(el('h4',pick(item,'title')),el('p',pick(item,'summary')));referenceLinks(note,item.source_ids);adjacent.append(note);}root.append(adjacent);}
  }
  if(d.topic_coverage===true)root.append(renderMonthlyTopicCoverage(model,word));

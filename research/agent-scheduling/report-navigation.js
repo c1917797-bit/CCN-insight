@@ -36,7 +36,19 @@
     const link=event.target.closest('a[href]');
     if (event.defaultPrevented || !link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const url = new URL(link.href, location.href);
-    if (url.origin === location.origin && url.pathname === location.pathname && url.hash && url.hash === location.hash) show(true);
+    if (url.origin !== location.origin || url.pathname !== location.pathname || !url.hash) return;
+    if (url.hash.startsWith('#publication-')) {
+      const source = link.closest('[id^="judgment-"],.structured-advice,.month-report,#updates-week,#month-reading,[id^="watch-"],#updates-verified');
+      const back = document.getElementById(url.hash.slice(1))?.querySelector('.publication-return');
+      if (back && source?.id) {
+        back.href = '#' + source.id;
+        back.textContent = source.id === 'updates-week' ? '← 返回近七日精选'
+          : source.id === 'month-reading' ? '← 返回本期动态'
+          : source.closest('#archive') ? '← 返回历史洞察'
+          : source.classList.contains('structured-advice') ? '← 返回验证方案' : '← 返回原判断';
+      }
+    }
+    if (url.hash === location.hash) show(true);
   });
 })();
 
@@ -50,17 +62,24 @@
     items.forEach(item=>{item.hidden=!!area&&!item.dataset.updateAreas.split(' ').includes(area);});
     const visible=items.filter(item=>!item.hidden), current=visible.filter(item=>item.dataset.updateCurrent==='true');
     root.querySelector('#update-filter-status').textContent=`本期 ${current.length} 项 · 累计 ${visible.length} 项（含历史和能力资料）`;
-    root.querySelectorAll('[data-update-group]').forEach(group=>{
+    root.querySelectorAll('[data-update-group],[data-update-kind]').forEach(group=>{
       const count=[...group.querySelectorAll('.literature-entry')].filter(item=>!item.hidden).length;
-      if(group.tagName==='DETAILS') {group.hidden=count===0;group.querySelector('[data-update-count]').textContent=count+' 项 · 展开阅读';}
-      else group.querySelector('[data-update-group-empty]').hidden=count>0;
+      const empty = group.querySelector('[data-update-group-empty]');
+      if (empty) {
+        empty.hidden=count>0;
+        return;
+      }
+      group.hidden=count===0;
+      group.querySelector('[data-update-count]').textContent=group.tagName==='DETAILS' ? count+' 项' : count;
+      const jump=root.querySelector('[data-count-for="'+group.id+'"]');
+      if(jump){jump.hidden=count===0;jump.querySelector('span').textContent=count;}
     });
   }
   function reveal(){
     const hash=location.hash.slice(1);
     const target=document.getElementById(hash);
     if(!target || !root.contains(target))return;
-    if(target.classList.contains('literature-entry') || target.hasAttribute('data-update-group')){
+    if(target.matches('.literature-entry,[data-update-group],[data-update-kind]')){
       // Keep an explicit reader filter unless it conceals the requested citation.
       if(target.hidden){filter.value='';apply();}
       if(target.tagName==='DETAILS')target.open=true;
@@ -69,5 +88,9 @@
   filter.addEventListener('change',apply);
   document.getElementById('update-reset').addEventListener('click',()=>{filter.value='';apply();});
   window.addEventListener('hashchange',reveal);
+  document.addEventListener('click',event=>{
+    const link=event.target.closest('a[href]');
+    if(link && link.hash===location.hash && !event.defaultPrevented)reveal();
+  });
   apply();reveal();
 })();

@@ -4307,3 +4307,16 @@ body.wwdc-shell-page .shell-path-rail .ide-nav-link:focus-visible { outline: 3px
 .literature-cell.is-gap{background:#f8fafc;border-color:#e2e8f0;color:#64748b!important}.literature-cell.is-gap:hover{border-color:#64748b}
 .literature-extensions{margin:20px 0}.literature-extensions>section{padding:14px 0;border-bottom:1px solid #e2e8f0}
 .literature-extensions>section>a{display:inline-block;margin:4px 12px 4px 0}.science-basis li{margin-bottom:12px;line-height:1.7}
+.wb-archive-month.is-selected{border-color:#168992;box-shadow:0 0 0 2px rgba(22,137,146,.1)}
+.wb-archive-month-description{min-height:2.6em;margin:0 0 16px;color:#516477;font-size:14px;line-height:1.55}
+.wb-archive-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.compression-research-workbench .wb-archive-actions a{display:inline-flex;align-items:center;min-height:40px;padding:8px 13px;border:1px solid #c9dbe1;border-radius:8px;color:#126a74;background:#f4fafb;font-weight:650;font-size:14px;text-decoration:none}
+.compression-research-workbench .wb-archive-actions a:first-child{background:#087985;border-color:#087985;color:#fff}
+.compression-research-workbench .wb-archive-actions a:hover,.compression-research-workbench .wb-archive-actions a:focus-visible{outline:2px solid #48b6bf;outline-offset:2px}
+.wb-archive-month{scroll-margin-top:120px}
+.wb-archive-month-title{margin:0 0 10px;color:#0f304b;font-weight:700;font-size:17px;line-height:1.45}
+.wb-archive-month .wb-archive-month-description{font-size:16px;line-height:1.7;min-height:0}
+#report-list[data-archive-detail]:not([data-archive-detail=""]) .wb-archive-month:not(.is-selected){display:none}
+#report-list[data-archive-detail]:not([data-archive-detail=""]) .wb-archive-months{grid-template-columns:minmax(0,1fr)}
+#report-list[data-archive-detail]:not([data-archive-detail=""]) .wb-archive-month .wb-archive-actions a:first-child{display:none}
+#report-list[data-archive-detail]:not([data-archive-detail=""])>a{display:inline-flex;margin:0 0 16px;color:#087985;font-weight:650}

@@ -40,14 +40,6 @@
   window.addEventListener('hashchange', revealDemo);
   revealDemo();
 
-  function revealPublication() {
-    if (!/^#publication-[a-z0-9-]+$/.test(location.hash)) return;
-    const entry = document.querySelector(location.hash);
-    const details = entry && entry.querySelector('.literature-details');
-    if (details) details.open = true;
-  }
-  window.addEventListener('hashchange', revealPublication);
-  revealPublication();
   function mark() {
     const hash = location.hash || '#map';
     const isTopic = document.body && document.body.dataset.pageKind === 'topic';

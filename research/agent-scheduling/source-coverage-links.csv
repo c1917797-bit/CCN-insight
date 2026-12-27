@@ -25,3 +25,4 @@ fairness,temporal
 serving,ucm
 ascend,ucm
 workflow,aws-strands
+workflow,uipath-maestro

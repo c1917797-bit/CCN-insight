@@ -83,8 +83,11 @@ def main():
         files[BASE + f'{stem}.{version}.{extension}'] = content
     assets = evidence_assets()
     files.update(assets)
-    entry = '/' + BASE + 'index.html#coffee-task'
-    files['index.html'] = '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta http-equiv="refresh" content="0;url=' + entry + '"><title>Agent 调度研究预览</title></head><body><a href="' + entry + '">打开 Agent 调度研究预览</a></body></html>'
+    entry = '/' + BASE + 'index.html'
+    files['index.html'] = f'''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>Agent 调度研究报告</title>
+<script>location.replace("{entry}" + location.search + (location.hash || "#analysis"));</script>
+<noscript><meta http-equiv="refresh" content="0;url={entry}#analysis"></noscript></head>
+<body><a href="{entry}#analysis">打开 Agent 调度分析结论</a></body></html>'''
     files['robots.txt'] = 'User-agent: *\nDisallow: /\n'
     assert not any(p.is_file() for p in DEST.rglob('*.pdf')), 'Preview contains a pre-existing PDF; review it before publication. No files were deleted.'
     pages = {k: Page(v) for k, v in files.items() if k.endswith('.html')}

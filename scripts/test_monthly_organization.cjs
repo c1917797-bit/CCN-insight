@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..'),base=path.join(root,'original-reader/site/business_insight/cloud_core');
 const text=fs.readFileSync(path.join(base,'current-synthesis.js'),'utf8');
-class Node{constructor(tag='',text=''){this.tagName=tag;this.textContent=text;this.children=[];this.dataset={};}append(...n){this.children.push(...n);}replaceChildren(...n){this.children=n;}}
+class Node{constructor(tag='',text=''){this.tagName=tag;this.textContent=text;this.children=[];this.dataset={};this.style={};this.classList={add:()=>{}};}append(...n){this.children.push(...n);}replaceChildren(...n){this.children=n;}}
 const elements=new Map(['current-industry-cards','monthly-release-metric','current-industry-count'].map(id=>[id,new Node()]));
 const updates=[['new','2026-10-03','2026-09-30'],['old','2026-09-24','2026-10-09'],['unknown','','2026-10-09'],['unreviewed','2026-10-04','2026-10-09']].map(([id,release,checked])=>({update_id:id,family_id:'f',source_id:'source',release_date:release,checked_at:checked,version_label:id,title_zh:id,summary_zh:'summary',scope_zh:'hardware',dependencies_zh:'dependencies',boundary_zh:'boundary'}));
 const links=[['new','a'],['new','b'],['old','a'],['unknown','a'],['unreviewed','a']].map(([u,t],i)=>({link_id:'l'+i,update_id:u,compression_topic_id:t,change_id:'c'+u}));
@@ -121,3 +121,41 @@ assert.equal(scopeSorting.monthlyEditionJump(scopes,'late-month','2026-11','upda
 assert.equal(scopeSorting.monthlyEditionJump(scopes,'original','2026-11','sources',readerUrl),null);
 assert.equal(scopeSorting.monthlyEditionJump([{...candidate,digest_json:'{}'}, {...first,status:'draft'}],'original','2026-11','updates',readerUrl),null);
 console.log('PASS: an older edition links directly to the latest reviewed edition in the same view and topic');
+
+// An earlier collection's ongoing flag must not mislabel a finished calendar month.
+const periodEntries = ['2026-10', '2026-11', '2026-12'].map((month, i) => ({
+  month, period_id: month, source_status: i ? 'ongoing' : 'archived'
+}));
+const periodNodes = new Map(['period-filter', 'scope-filter', 'object-filter', 'report-list'].map(id => [id, new Node()]));
+for (const node of periodNodes.values()) Object.defineProperty(node, 'options', {get: () => node.children});
+const periodLabels = {
+  $: id => periodNodes.get(id), element: (tag, text) => new Node(tag, text),
+  state: {data: {trend_periods: periodEntries, objects: []}, period: '2026-11', scopes: [], scope: ''},
+  label: key => ({ongoing: '未结束', all_objects: '全部对象'})[key] || key,
+  enumLabel: (prefix, value) => ({ongoing: '月份未结束', archived: '已归档'})[value],
+  Date: class extends Date { constructor() {super('2026-12-08T06:57:36Z');} },
+  preferredMonthlyScopes: rows => rows, ordered: rows => rows, refreshSynthesis() {},
+  mapText: zh => zh, URL, URLSearchParams, location: {href:'https://example.test/business_insight/cloud_core/index.html?month=2026-11#view-reports',search:'?month=2026-11'}, button: text => new Node('button', text)
+};
+vm.createContext(periodLabels);
+vm.runInContext(reader.slice(reader.indexOf('function isOngoingCalendarMonth('), reader.indexOf('function renderChannelEntry(')), periodLabels);
+vm.runInContext(reader.slice(reader.indexOf('function renderSelectors('), reader.indexOf('function renderScope(')), periodLabels);
+periodLabels.renderSelectors();
+periodLabels.renderReports();
+assert.deepEqual(periodNodes.get('period-filter').children.map(node => node.textContent), ['2026-12 · 未结束', '2026-11', '2026-10']);
+assert.equal(periodNodes.get('period-filter').value, '2026-11', 'A month label change must preserve the month selection');
+const archiveCards = periodNodes.get('report-list').children[2].children;
+assert.deepEqual(archiveCards.map(card => card.dataset.archiveMonth), ['2026-12','2026-11','2026-10']);
+assert.match(archiveCards[1].children[2].textContent, /11 月 1—30 日/);
+assert.match(archiveCards[2].children[2].textContent, /10 月 15 日/);
+assert.match(archiveCards[2].children[3].children[0].href, /month=2026-10&archiveMonth=2026-10#view-reports$/);
+assert.match(archiveCards[1].children[3].children[0].href, /month=2026-11#view-home$/);
+assert.equal(archiveCards[2].dataset.sectionLabel, '2026 年 10 月洞察');
+assert.match(archiveCards[2].dataset.sectionHref, /month=2026-10&archiveMonth=2026-10#view-reports$/);
+periodLabels.state.period='2026-10';periodLabels.location.href='https://example.test/business_insight/cloud_core/index.html?month=2026-10&archiveMonth=2026-10#view-reports';periodLabels.location.search='?month=2026-10&archiveMonth=2026-10';periodLabels.renderReports();
+assert.equal(periodNodes.get('report-list').dataset.archiveDetail,'2026-10','Selecting October enters its month-specific archive view');
+assert.equal(periodNodes.get('report-list').children[2].children[1].style.display,'none','October detail must hide the November card');
+assert.match(periodNodes.get('report-list').children[1].href,/month=2026-10#view-reports$/,'Month detail has a way back to all months');
+assert.match(fs.readFileSync(path.join(base,'../../assets/lri-shell.js'),'utf8'),/item\.href \|\| '#'/,'Left rail follows a month-specific link');
+assert.equal(periodEntries[1].source_status, 'ongoing', 'The display must preserve source provenance');
+console.log('PASS: archive lists months, links October report and November insight, and preserves period provenance');

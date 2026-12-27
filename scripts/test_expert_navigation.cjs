@@ -90,6 +90,8 @@ vm.runInContext([
   extract('function bindResearchJump(', '// Topic facts stay'),
   extract('function expertCaseRows(', 'function renderExpertTopicEntry('),
   extract('function configureWeightCase(', 'function weightTopicCards('),
+  extract('function dossierSourceCheck(', 'function candidateAuditIndex('),
+  extract('function renderTopicMonth(', 'function renderWeightQuantizationTopic('),
   extract('function renderCompressionTopic(', 'function validateTopicEvent('),
 ].join('\n'), context);
 

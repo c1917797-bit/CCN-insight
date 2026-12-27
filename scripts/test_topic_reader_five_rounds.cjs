@@ -495,6 +495,7 @@ async function checkTopicMonthReader() {
     ]},
     monthly_scopes: {key: 'scope_id', rows: rows('ic_monthly_scopes')},
     monthly_route_evidence: {key: 'ref_id', rows: rows('ic_monthly_route_evidence')},
+    monthly_route_insights: {key: 'story_id', rows: rows('ic_monthly_route_insights')},
     paper_summaries: {key: 'summary_id', rows: rows('ic_paper_summaries')},
     evidence_items: {key: 'evidence_id', rows: rows('ic_evidence_items')},
     cloud_core_sources: {key: 'source_id', rows: sources},

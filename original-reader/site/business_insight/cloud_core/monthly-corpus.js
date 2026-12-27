@@ -129,6 +129,20 @@ function render(host,m){
   const scopeLink=el('a',text('查看当前版收录范围','See coverage for this edition'));
   scopeLink.href='#scope-disclosure';
   scopeLink.addEventListener('click',()=>{const scope=document.getElementById('scope-disclosure');if(scope)scope.open=true;});
+  const edition=context.digest?JSON.parse(context.digest):null;
+  if(edition?.period_id===context.period&&edition?.topic_coverage&&edition?.metrics?.length){
+   const counts=Object.fromEntries(edition.metrics.map(x=>[x.key,x.count]));
+   const total=counts.primary_checked,direct=counts.curated_papers;
+   if(Number.isInteger(total)&&Number.isInteger(direct)&&total>=direct){
+    host.dataset.corpusAvailability='sample';
+    if(edition.candidate_audit){
+     host.append(h,el('p',text(edition.coverage_zh,edition.coverage_en)),scopeLink);
+     document.dispatchEvent(new Event('lri:sections-changed'));return;
+    }
+    host.append(h,el('p',text('截至 '+edition.cutoff+'，核对 '+total+' 篇论文，其中 '+direct+' 篇归入专题，'+(total-direct)+' 篇作为关联研究。标题命中只计入候选，以上数量仅涵盖本期样本。','Through '+edition.cutoff+', '+total+' papers checked, '+direct+' mapped and '+(total-direct)+' adjacent. Title matches alone count as candidates. Figures cover this edition’s sample.')),scopeLink);
+    document.dispatchEvent(new Event('lri:sections-changed'));return;
+   }
+  }
   host.append(h,el('p',text('当月首发快照尚待核对。发现和研读数量仅对应当前版样本。','The month’s first-publication snapshot awaits verification. Discovery and review counts refer to this edition’s sample.')),scopeLink);
   document.dispatchEvent(new Event('lri:sections-changed'));return;
  }
@@ -184,7 +198,7 @@ function render(host,m){
 }
 async function refresh(c){
  const host=document.getElementById('monthly-paper-matrix');if(!host)return;
- const key=[c.revision,c.period,c.locale].join('|');if(key===active)return;const run=++epoch;active=key;context=c;model=null;host.hidden=false;delete host.dataset.corpusAvailability;host.replaceChildren(el('p',text('正在核对本月论文统计…','Checking the monthly paper corpus…'),'meta'));
+ const key=[c.revision,c.period,c.locale,c.digest||''].join('|');if(key===active)return;const run=++epoch;active=key;context=c;model=null;host.hidden=false;delete host.dataset.corpusAvailability;host.replaceChildren(el('p',text('正在核对本月论文统计…','Checking the monthly paper corpus…'),'meta'));
  try{const readKey=[c.revision,c.period].join('|');if(!cache.has(readKey)){const promise=read(c).catch(e=>{cache.delete(readKey);throw e;});cache.set(readKey,promise);if(cache.size>4)cache.delete(cache.keys().next().value);}const m=await cache.get(readKey);if(run!==epoch)return;render(host,m);}
  catch(error){if(run!==epoch)return;active='';host.replaceChildren(el('h2',text('本月论文统计暂不可用','Monthly counts unavailable')),el('p',text('没有把读取失败显示为零篇，请重试。','A failed read is not shown as zero papers. Please retry.'),'meta'),button(text('重试统计','Retry counts'),()=>refresh(c)));console.error('Monthly corpus:',error);}
 }

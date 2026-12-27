@@ -1,5 +1,13 @@
 {
   "云核 / 调度研究": "Cloud Core / Scheduling Research",
+  "模型跑得更快，为什么用户还在等？": "Why do users still wait when models run faster?",
+  "从任务排队、缓存搬运到工具返回，分开看每一步节省的时间和整项任务的收益。同样的调度策略，在低负载与高并发下可能得出相反结论。": "Separate queueing, cache transfers and tool waits from total task time. The same scheduler may behave differently under light and heavy loads.",
+  "本月关键判断": "Key findings",
+  "核对论文与版本": "Papers and releases",
+  "按技术方向查找": "Research areas",
+  "← CCN 首页": "← CCN home",
+  "调度研究 · 2026-12-27": "Scheduling research · 2026-12-27",
+  "观察期 2026-12-01—2026-12-27 · 论文数据来自作者，工程发布说明功能范围。云核实验尚待开展。": "Observation period 2026-12-01–2026-12-27 · Paper results are from their authors. Releases describe features. Cloud Core tests are pending.",
   "任务 · 服务 · 资源": "Tasks · Services · Resources",
   "阅读路径": "Reading path",
   "01 信息来源": "01 Sources",
@@ -17,7 +25,7 @@
   "系统边界": "System boundaries",
   "评价指标": "Evaluation metrics",
   "独立只读预览": "Read-only preview",
-  "持链接者可访问，未加入首页导航。文献事实、研究判断与教学演示分别标注。": "Accessible by direct link; not listed on the homepage. Literature facts, research judgments and teaching simulations are labeled separately.",
+  "从 CCN 首页进入调度专题。文献事实、研究判断与教学演示分别标注。": "Open this scheduling report from the CCN homepage. Literature facts, research judgments and teaching simulations are labeled separately.",
   "云核 / 技术研究": "Cloud Core / Technical Research",
   "研究预览 · 截至 2026-10-23": "Research preview · As of 2026-10-23",
   "Agent 调度研究报告": "Agent Scheduling Research Report",
@@ -709,5 +717,8 @@
   "按宽度阅读": "Fit width",
   "研究预览 · 截至 2026-11-24": "Research preview · As of 2026-11-24",
   "研究快照 2026-11-24 · 本期窗口 2026-11-01—2026-11-24 · 累计 34 项论文与官方资料 · 人工精选，云核实验尚待开展。": "Research snapshot 2026-11-24 · Period 2026-11-01–2026-11-24 · 34 papers and official records · Curated selection; Cloud Core experiments remain pending.",
-  "架构编排 · 2026-11-24 · 动态证据截至 2026-11-24 · 人工整理与发布 · 尚无云核实测结论": "Architecture and orchestration · 2026-11-24 · Evidence as of 2026-11-24 · Manually curated and published · No measured Cloud Core results yet"
+  "架构编排 · 2026-11-24 · 动态证据截至 2026-11-24 · 人工整理与发布 · 尚无云核实测结论": "Architecture and orchestration · 2026-11-24 · Evidence as of 2026-11-24 · Manually curated and published · No measured Cloud Core results yet",
+  "研究预览 · 截至 2026-12-27": "Research preview · Through 2026-12-27",
+  "研究快照 2026-12-27 · 本期窗口 2026-12-01—2026-12-27 · 累计 50 项论文与官方资料 · 云核实验尚待开展。": "Research snapshot 2026-12-27 · Period 2026-12-01–2026-12-27 · 50 papers and official records · Cloud Core experiments pending.",
+  "架构编排 · 2026-12-27 · 动态证据截至 2026-12-27 · 精选论文与工程发布 · 尚无云核实测结论": "Architecture and orchestration · 2026-12-27 · Evidence through 2026-12-27 · Selected papers and engineering releases · No Cloud Core measurements yet"
 }

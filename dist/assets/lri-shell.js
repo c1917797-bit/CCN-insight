@@ -116,7 +116,7 @@ function collectPageSections(locale = 'zh', labels = {}) {
     seen.add(id);
     const number = node.getAttribute('data-section-number') || /^(\d{2})\s*[·.]/.exec(rawTitle)?.[1] || '';
     const collapsible = node.getAttribute('data-section-collapsible') === 'true';
-    result.push({ id, title, number, collapsible, level: Number.isFinite(level) ? level : 2 });
+    result.push({ id, title, number, collapsible, href: node.getAttribute('data-section-href') || '', level: Number.isFinite(level) ? level : 2 });
   });
   if (!result.length) result.push({ id: 'top', title: pageTitle() });
   return result.slice(0, 32);
@@ -135,7 +135,7 @@ function renderSectionLinks(items, openGroups = new Set(), start = 0, end = item
       html += `<details class="section-group" data-shell-section-group="${escapeHtml(item.id)}" ${openGroups.has(item.id) ? 'open' : ''}><summary data-shell-group-toggle="${escapeHtml(item.id)}"><b>${escapeHtml(number)}</b><span>${escapeHtml(item.title)}</span><i aria-hidden="true">›</i></summary><div class="section-children">${renderSectionLinks(items, openGroups, index + 1, childEnd)}</div></details>`;
       index = childEnd - 1;
     } else {
-      html += `<a href="#${escapeHtml(item.id)}" data-shell-section="${escapeHtml(item.id)}" data-level="${escapeHtml(String(item.level || 2))}"><b>${escapeHtml(number)}</b><span>${escapeHtml(item.title)}</span></a>`;
+      html += `<a href="${escapeHtml(item.href || '#' + item.id)}" data-shell-section="${escapeHtml(item.id)}" data-level="${escapeHtml(String(item.level || 2))}"><b>${escapeHtml(number)}</b><span>${escapeHtml(item.title)}</span></a>`;
     }
   }
   return html;
@@ -506,8 +506,8 @@ class LRISiteShell extends HTMLElement {
     const sourceVisible = sourcePanel && !sourcePanel.closest('[hidden]');
     const localItems = sourceVisible
       ? Array.from(document.querySelectorAll('.wb-domain-tabs [data-domain]')).map(a => ({label:a.textContent.trim(), domain:a.dataset.domain, active:a.getAttribute('aria-selected')==='true'}))
-      : this.sections.filter(item => { const el=document.getElementById(item.id); return el && !el.closest('[hidden]') && !['judgment-basis','reading-guide'].includes(item.id) && !item.id.startsWith('view-'); }).map(item => ({label:item.label || item.title || document.getElementById(item.id)?.querySelector('h2,h3,h4')?.textContent || item.id, id:item.id, number:item.number}));
-    const cloudLocalNav = '<nav class="path cloud-local-path">' + localItems.map((item,i) => '<a href="#'+(item.id || 'channels-panel')+'" '+(item.domain?'data-cloud-domain="'+escapeHtml(item.domain)+'"':'data-shell-section="'+escapeHtml(item.id)+'"')+(item.active?' aria-current="page"':'')+'><b>'+(item.number || String(i+1).padStart(2,'0'))+'</b><span>'+escapeHtml(item.label)+'</span></a>').join('')+'</nav>';
+      : this.sections.filter(item => { const el=document.getElementById(item.id); return el && !el.closest('[hidden]') && !['judgment-basis','reading-guide'].includes(item.id) && !item.id.startsWith('view-'); }).map(item => ({label:item.label || item.title || document.getElementById(item.id)?.querySelector('h2,h3,h4')?.textContent || item.id, id:item.id, number:item.number, href:item.href}));
+    const cloudLocalNav = '<nav class="path cloud-local-path">' + localItems.map((item,i) => '<a href="'+escapeHtml(item.href || '#'+(item.id || 'channels-panel'))+'" '+(item.domain?'data-cloud-domain="'+escapeHtml(item.domain)+'"':'data-shell-section="'+escapeHtml(item.id)+'"')+(item.active?' aria-current="page"':'')+'><b>'+(item.number || String(i+1).padStart(2,'0'))+'</b><span>'+escapeHtml(item.label)+'</span></a>').join('')+'</nav>';
     this.toggleAttribute('data-cloud-no-outline', cloudPage && localItems.length===0);
     const leftNavigation = cloudPage ? cloudLocalNav : contextNavigation
       ? `<div class="rail-group"><div class="rail-group-title">${escapeHtml(contextNavigation.label || labels.workspace_pages || '')}</div><nav class="path workspace-path">${workspaceLinks}</nav>${workspaceGroups}</div>${sectionNavigation ? `<div class="rail-group">${sectionNavigation}</div>` : ''}`

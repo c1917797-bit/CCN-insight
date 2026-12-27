@@ -5,6 +5,17 @@ import json
 
 ROOT=Path(__file__).resolve().parents[1]
 data=json.loads((ROOT/'research/ai-infra/source-audit-20261124.json').read_text(encoding='utf-8'))
+recheck=json.loads((ROOT/'research/ai-infra/november-source-sweep-20261202.json').read_text(encoding='utf-8'))
+assert len(recheck['endpoints']) == len({row['url'] for row in recheck['endpoints']}) == 452
+assert sum(row['status']=='fetched' for row in recheck['endpoints']) == recheck['responses'] == 423
+assert sum('replacement_url' in row for row in recheck['endpoints']) == 20
+assert all(row['status']=='failed' for row in recheck['endpoints'] if 'replacement_url' in row)
+categories=recheck['arxiv']['pages']
+assert len(categories) == 25 and len({row['category'] for row in categories}) == 8
+for category in {row['category'] for row in categories}:
+    pages=[row for row in categories if row['category']==category]
+    assert sum(row['count'] for row in pages)==pages[0]['total'] and all('error' not in row for row in pages)
+assert recheck['arxiv']['unique']==15078 and len(recheck['arxiv']['candidates'])==165
 assert data['channel_count']==sum(row['channel_count'] for row in data['entries'])==332
 assert data['unique_entrypoints']==len(data['entries'])==330
 assert data['response_count']==sum(row['status']=='fetched' for row in data['entries'])
@@ -26,5 +37,11 @@ page=Page();page.feed((ROOT/'dist/ai-infra/source-audit-20261124.html').read_tex
 assert len(page.ids)==len(set(page.ids))
 assert page.rows==data['unique_entrypoints']+data['candidate_count']+2
 assert all(row['url'] in page.links for row in data['entries'])
+assert 'source-search' in page.ids and 'source-status' in page.ids
+page=Page();page.feed((ROOT/'dist/ai-infra/source-review-november.html').read_text(encoding='utf-8'))
+assert len(page.ids)==len(set(page.ids))
+assert all(row['url'] in page.links for row in recheck['endpoints'])
+assert all(row['replacement_url'] in page.links for row in recheck['endpoints'] if 'replacement_url' in row)
+assert all(link['url'] in page.links for row in recheck['endpoints'] for link in row.get('related_links', []))
 assert 'source-search' in page.ids and 'source-status' in page.ids
 print('PASS: all registered channels audited, failures/truncations explicit, discovery pool separate from reviewed evidence')

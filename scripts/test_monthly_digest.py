@@ -109,6 +109,20 @@ class MonthlyDigestContracts(unittest.TestCase):
     def test_public_csv_keeps_external_titles_literal(self):
         self.assertIn("'=external()", csv_text([['=external()', 'ordinary title']]))
 
+    def test_source_recheck_adds_verified_work_without_extending_the_evidence_window(self):
+        reviewed = next(r for r in self.tables['ic_monthly_scopes'] if r['scope_id'] == 'ic-2026-11-reviewed-20261202-v6')
+        counts = validate_digest(reviewed, self.tables)
+        self.assertEqual((counts['discovered'], counts['primary_checked'], counts['section_checked'], counts['curated_papers']),
+                         (979, 42, 33, 35))
+        self.assertEqual(reviewed['window_end'], '2026-11-30')
+        digest = json.loads(reviewed['digest_json'])
+        self.assertEqual(digest['source_review_url'], '/ai-infra/source-review-november.html')
+        refs = [r for r in self.tables['ic_monthly_route_evidence'] if r['scope_id'] == reviewed['scope_id']]
+        self.assertEqual(len({r['compression_topic_id'] for r in refs}), 11)
+        for paper_id, topic in [('2611.27064', 'activations-selection'), ('2611.29327', 'activations-selection'),
+                                ('2611.02230', 'kv_cache-kv_eviction')]:
+            self.assertTrue(any(paper_id in r['evidence_id'] and r['compression_topic_id'] == topic for r in refs))
+
 
 if __name__ == '__main__':
     unittest.main()

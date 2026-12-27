@@ -1,8 +1,8 @@
 {
   "schema": "ccn.compression-release.v1",
-  "content_version": "compression-a0bcbf076416c18e7795",
-  "reader_revision": "540f8347ce355a92e31e9d2ca22af9f50d6ba1b0",
-  "ui_revision": "48158ee288180259fdae",
+  "content_version": "compression-5455840fafcf10254af1",
+  "reader_revision": "73d0091b07a6d4599bbbc28f2eaae60656e53e58",
+  "ui_revision": "848c805814342642679f",
   "source_repository": "https://github.com/c1917797-bit/CCN-insight",
   "canonical_reader": "https://ccn-insight-four.sunshinepmy.chatgpt.site/business_insight/cloud_core/"
 }

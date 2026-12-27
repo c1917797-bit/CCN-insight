@@ -10,6 +10,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from infra_monthly import build, render_page
+from home_design import render as render_home
 
 class DOM(HTMLParser):
     def __init__(self):
@@ -23,8 +24,8 @@ class DOM(HTMLParser):
 
 data=json.loads((ROOT/'research/ai-infra/november_2026.json').read_text(encoding='utf8'))
 events=[event for domain in data['domains'] for topic in domain['subtopics'] for event in topic['events']]
-assert len(events) == 13, 'Unexpected curated event count'
-assert all('2026-11-01' <= event['date'] <= '2026-11-24' for event in events), 'Event outside review window'
+assert len(events) == 18, 'Unexpected curated event count'
+assert all('2026-11-01' <= event['date'] <= '2026-11-30' for event in events), 'Event outside review window'
 assert len({event['source_url'] for event in events}) == len(events), 'Duplicate primary source'
 html=render_page(data)
 page=DOM(); page.feed(html)
@@ -33,6 +34,7 @@ assert page.details==0, 'Monthly information must remain expanded'
 assert all('#domain-'+d['id'] in page.hrefs for d in data['domains']), 'Missing direction navigation'
 assert all(t['topic_url'] in page.hrefs for d in data['domains'] for t in d['subtopics']), 'Missing topic link'
 assert all('topic-'+d['id']+'-'+t['id'] in page.ids for d in data['domains'] for t in d['subtopics']), 'Missing subtopic anchor'
+assert 'source-review-november.html' in page.hrefs
 assert '本地审阅 · 未发布' not in html and '核对日期' in html
 invalid=copy.deepcopy(data)
 canonical=next(t for d in invalid['domains'] for t in d['subtopics'] if t['status']=='canonical')
@@ -95,4 +97,31 @@ with TemporaryDirectory() as tmp:
             assert text.count('class="im-topic-monthly"') == 1
             assert 'november-2026.html#topic-'+domain['id']+'-'+topic['id'] in text
     assert (dest/'dist/ai-infra/operators.html').read_text(encoding='utf8') == 'canonical sentinel'
+    # Exercise both entry points in the isolated fixture, retaining the standalone Agent card.
+    for name in ('sections.json','entries.json'):
+        shutil.copy(ROOT/'content'/name, dest/'content'/name)
+    december=Path('research/ai-infra/december_2026.json')
+    shutil.copy(ROOT/december,dest/december)
+    edition=json.loads((dest/december).read_text(encoding='utf8'))
+    for domain in edition['domains']:
+        for topic in domain['subtopics']:
+            if topic['status']!='canonical':
+                page=dest/'dist/ai-infra'/topic['topic_url'].split('#')[0]
+                if not page.exists():
+                    page.write_text('<html><head></head><main><h1>专题</h1></main></html>',encoding='utf8')
+    report=next(d['topic_url'] for d in edition['domains'] if d['id']=='compression')
+    assert 'month=2026-12&scope=ic-2026-12-reviewed-' in report and report.endswith('#view-home')
+    agent='/business_insight/cloud_core/agent_orchestration/#analysis'
+    card=next(x['row']['url'] for x in json.loads((dest/'content/entries.json').read_text(encoding='utf8'))['rows'] if x['row']['id']=='agent')
+    render_home(dest)
+    build(dest); build(dest)
+    for path in ('index.html','ai-infra/index.html'):
+        page=DOM()
+        page.feed((dest/'dist'/path).read_text(encoding='utf8'))
+        assert page.hrefs.count(report)==page.hrefs.count(agent)==1, path
+        if path=='index.html':
+            assert card in page.hrefs
+        else:
+            assert 'december-2026.html' in page.hrefs and 'november-2026.html' in page.hrefs
+    assert '阅读推理压缩月报' in (dest/'dist/ai-infra/december-2026.html').read_text(encoding='utf8')
 print('PASS: six domains, topic links, visible evidence, canonical boundaries, escaping, source URL and idempotent root entry')

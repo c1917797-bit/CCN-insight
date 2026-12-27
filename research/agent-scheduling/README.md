@@ -1,6 +1,8 @@
 # Agent 调度报告：唯一可编辑源
 
-本模块于 2026-10-23 从原独立预览站的构建源迁入 CCN-insight。当前包含 23 个研究页面、25 项已登记并注明核验范围的资料，以及 27 个持续信息源。保留“信息来源 → 技术地图 → 本期动态 → 分析结论 → 洞察归档”五段主线与咖啡动画。
+本模块于 2026-10-23 从独立预览站迁入 CCN-insight。当前包含 23 个研究页面，保留“信息来源 → 技术地图 → 本期动态 → 分析结论 → 洞察归档”五段主线与咖啡动画。阅读入口为 `#analysis`，独立站根路径保留传入的章节或证据锚点。
+
+截至 2026-12-27，已登记 29 个持续信源和 50 项资料。12 月 1 至 27 日入选 8 篇预印本和 5 项版本发布。此前的 37 项资料仍可通过原锚点访问。实际观察期见 `report-context.csv`，单项核对日期和范围见 `research-publications.csv`。
 
 本轮整理和验收状态见 [来源到调度决策的十阶段审视](../../docs/AGENT-SOURCE-DECISION-REVIEW.md)。资料数量不代表全文均已深读；具体核验层次以每条记录为准。
 
@@ -10,13 +12,14 @@
 
 - CSV 文件分别保存信源、论文事实、路线关联、研究建议；不要把它们合并为一个大 JSON。
 - `architecture-decisions.csv`：三项技术的架构接入契约。
-- `architecture-evidence-links.csv`：25 项资料与架构决策的关联；分析不是原文事实。
+- `architecture-evidence-links.csv` 记录资料与架构决策的关联。重复的研究判断仅展示一次。
+- 更新 `monthly-selection.csv` 时，同步维护 `monthly_report.py` 中的当期导读、综合判断与 `EVIDENCE_BASIS`。按所引用的具体实验区分实测、回放、仿真与功能发布。跨月保留旧证据编号，核对中英文入口与图表定位。
 - `architecture-references.csv`：另行核对的4项架构依据，不冒充本期新增事件。
 - `source-profile.csv`：信源入口类型与证据用途；它不是可信度评分。主表展示来源身份、研究价值、关注重点与人工跟踪建议，默认保留全部来源；具体文章与论文继续进入动态。
 - `source-groups.csv`：热点资讯、学术界、产业界各一张总表，严格3张；二级分类仅作为表内行组，来源必须匹配唯一分组。保留旧来源与分层锚点，兼容已有链接。
 - `source-domain-links.csv`：来源与依赖感知排程、状态感知映射、干扰感知分配的关联。同一来源可以关联多个研究方向，但只在其所属大类总表出现一次。
 - `source-checks-20261023.csv`：本轮人工核查的入口、结果和读取限制；失败记录也保留，不能将未读取写成没有更新。
-- `source-verifications.csv`：27个信源逐项核验的累计记录；入口读取结果、核验深度和已收录研究依据分开。页面展示具体发现、原文、边界、下一步及建议复核日；旧访问记录继续保留。维护和准入规则见[核验规范](../../docs/AGENT-VERIFICATION-STANDARD.md)。
+- `source-verifications.csv` 保存历次核验结果，分别记录入口可访问性、核验深度和研究依据。维护和准入规则见[核验规范](../../docs/AGENT-VERIFICATION-STANDARD.md)。
 - `collection-feeds.csv`、`collection-runs.csv`和`signal-candidates.csv`：公开候选采集配置、运行记录与去重后的待审元数据；不直接生成已核验事实。
 - `evidence-batch-20261023.csv`：本轮新核验的6项资料及其决策增量，区分本月版本、较早机制和媒体线索追溯，不等同近一周新发布。
 - `publication-discovery-links.csv`：保留媒体发现路径；事实依据仍指向官方原始发布。
@@ -59,7 +62,7 @@ node research/agent-scheduling/check_coffee_engine.cjs
 node research/agent-scheduling/check_coffee_scene.cjs
 ```
 
-内容窗口截至 2026-10-23；`weekly-selection.csv` 保留10月17—23日的4项周选，`weekly-source-checks.csv`记录该周筛选限制。本轮补录不扩充为6条“本周新增”。网站是构建发布后的只读快照，不是实时 TableGit 服务；没有自动每日采集、自动原文核验或自动发布。
+`weekly-selection.csv` 是当期近七日精选，已计入月度统计。`weekly-source-checks.csv` 记录早期采集的限制，以文件日期为准。网站展示构建发布后的只读快照，不自动采集、核对或发布。
 
 ## 发布
 

@@ -65,11 +65,19 @@ def verified_additions():
     findings={p['publication_id']:p for p in read('research-findings.csv')}
     rows=read('evidence-batch-20261023.csv')
     cards=''.join(f'''<article class="signal-card"><span class="evidence-confidence" data-kind="fact">{e(r['label'])}</span><h4><a href="#publication-{r['publication_id']}">{e(findings[r['publication_id']]['headline'])}</a></h4><p>{e(r['decision_delta'])}</p><small>原文：{e(pubs[r['publication_id']]['published'] or '无明确发布日期')} · 本轮核验：{pubs[r['publication_id']]['checked']}</small><a href="#publication-{r['publication_id']}">读机制与适用条件 →</a></article>''' for r in rows)
-    return f'''<div class="verified-batch"><p class="eyebrow">历史补充核验 / 2026-10-23</p><h3>把工作流、执行映射与工具准入的盲区补齐</h3><p>以下 {len(rows)} 项在10月23日补充核验，不计为11月新增。日期按原始事件保留；无发布日期的机制文档单独标注。</p><div class="monitor-board">{cards}</div></div>'''
+    return f'''<div class="verified-batch"><p class="eyebrow">历史补充核验 / 2026-10-23</p><h3>把工作流、执行映射与工具准入的盲区补齐</h3><p>以下 {len(rows)} 项在10月23日补充核验，不计为本期新增。日期按原始事件保留；无发布日期的机制文档单独标注。</p><div class="monitor-board">{cards}</div></div>'''
 
 def decision_changes():
     rows=read('decision-watchlist.csv')
     pubs={p['id']:p for p in read('research-publications.csv')}
+    plans=read('analysis-recommendations.csv')
+    fields=[('position','judgment'),('change','verification_subject'),('trigger','condition'),
+            ('reversal','boundary'),('review_trigger','next_step'),('publication_ids','publication_ids')]
+    # A synchronized watchlist adds dates, but repeating the full experiment obscures the decision.
+    matches=[next((p for p in plans if all(r[a]==p[b] for a,b in fields)),None) for r in rows]
+    if rows and all(matches):
+        links=''.join(f'<li id="watch-{e(r["id"])}"><a href="#analysis-{p["area_id"]}">{e(p["title"])}</a> · {e(r["reviewed"])} 更新，建议 {e(r["review_due"])} 前复核</li>' for r,p in zip(rows,matches))
+        return f'<details class="source-policy" id="decision-watchlist"><summary>判断复核时间</summary><ul>{links}</ul></details>'
     cards=[]
     for r in rows:
         citations=' · '.join(f'<a href="{BASE}#publication-{k}">{e(pubs[k]["short"])}</a>' for k in r['publication_ids'].split('|'))

@@ -4,7 +4,7 @@ from functools import lru_cache
 from html import escape as e
 from urllib.parse import urlsplit
 from decision_map import read
-from report_contract import CUTOFF
+from report_contract import REVIEWED_THROUGH
 
 ACCESS = {'readable': '可读', 'partial': '部分可读', 'blocked': '读取受阻'}
 LEVEL = {'entry': '入口核对', 'list': '条目抽样', 'mechanism': '机制核对'}
@@ -23,7 +23,7 @@ def records():
         assert all(r[k].strip() for k in FIELDS if k != 'publication_ids'), r['id']
         assert r['channel_id'] in channels, r['id']
         assert r['access_status'] in ACCESS and r['verification_level'] in LEVEL, r['id']
-        assert date.fromisoformat(r['reviewed']) <= date.fromisoformat(CUTOFF), r['id']
+        assert date.fromisoformat(r['reviewed']) <= date.fromisoformat(REVIEWED_THROUGH), r['id']
         assert date.fromisoformat(r['next_review']) > date.fromisoformat(r['reviewed']), r['id']
         for key in ('entry_url', 'evidence_url'):
             u = urlsplit(r[key])

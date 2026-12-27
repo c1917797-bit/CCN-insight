@@ -126,7 +126,7 @@ def prepare(args):
     c = Changes()
     period, cutoff = args.period, args.cutoff
     assert re.fullmatch(r'\d{4}-\d{2}', period) and cutoff.startswith(period)
-    scope_id = f'ic-{period}-reviewed-{cutoff.replace("-", "")}-v1'
+    scope_id = f'ic-{period}-reviewed-{cutoff.replace("-", "")}-v{getattr(args, "edition", 1)}'
     run_id = f'collection-{cutoff.replace("-", "")}-monthly-core-v1'
     academic = read(args.academic)
     notes = read(args.english)
@@ -307,9 +307,9 @@ def finish(args, c, digest, identifiers, reviewed, selected, papers):
     candidates = {r['paper_id'] for r in read(args.candidates)}
     for material in materials:
         pid = material['paper_id']
-        decision = reviewed.get(pid, {})
+        decision = reviewed.get(pid) or getattr(args, 'material_reviews', {}).get(pid, {})
         row = {**BASE, 'material_id': scope_id + '__' + pid, 'scope_id': scope_id, 'run_id': run_id,
-            'period_id': period, 'paper_id': pid, 'title': material['title'],
+            'period_id': period, 'paper_id': pid, 'title': decision.get('original_title', material['title']),
             'discovery_dates_json': json.dumps(material['community_dates'], separators=(',', ':')),
             'discovery_url': material['discovery_url'], 'canonical_url': material['canonical_url'],
             'mirror_first_published': material['first_published_mirror'],
@@ -325,27 +325,36 @@ def finish(args, c, digest, identifiers, reviewed, selected, papers):
     coverage = read(args.source_coverage)
     channels = c.values()['ic_channels']
     good = 0
+    # Link checks count registered channels. Two registrations can share one URL.
+    checked = set()
+    index_only = all(r['kind']=='registered_source_index' for r in coverage['records'])
     for position, entry in enumerate(coverage['records']):
         deferred = entry['status'] == 'handled_by_paged_arxiv_query'
         ok = entry['status'] == 'fetched'
         good += ok
-        channel = next(r for r in channels if r['source_id'] == entry['source_id'])
+        channel = next(r for r in channels if r['source_id'] == entry['source_id'] and r['channel_id']==entry.get('channel_id',r['channel_id']))
+        assert channel['channel_id'] not in checked, 'Duplicate channel receipt'
+        checked.add(channel['channel_id'])
         rid = run_id + '__' + short(entry['registered_url'])
+        if rid in c.tables['ic_channel_retrievals'] and c.tables['ic_channel_retrievals'][rid]['row']['channel_id']!=channel['channel_id']:
+            rid += '__' + short(channel['channel_id'])
+        items = entry.get('review_links', 0)
+        assert not items or ok
         c.put('ic_channel_retrievals', {**BASE, 'retrieval_id': rid, 'run_id': run_id,
             'channel_id': channel['channel_id'], 'source_id': entry['source_id'], 'position': position,
-            'checked_at': entry['fetched_at'], 'status': 'deferred' if deferred else 'success' if ok else 'failure',
-            'failure_code': 'arxiv_batch_api_429' if deferred else entry.get('error', ''),
+            'checked_at': entry['fetched_at'], 'status': 'skipped' if deferred else 'success' if ok else 'failed',
+            'failure_code': '' if deferred or ok else entry.get('error') or 'no_response',
             'http_status': 429 if deferred else entry.get('http_status', 0),
             'method': 'deferred_to_rate_limited_official_batch_query' if deferred else entry['kind'],
-            'received_count': entry.get('release_count') or 0, 'candidate_count': 0, 'dated_count': 0, 'undated_count': 0,
+            'received_count': items if index_only else entry.get('release_count') or 0, 'candidate_count': 0, 'dated_count': items, 'undated_count': 0,
             'boundary_zh': '该登记入口未逐页获取；委托的arXiv联合查询返回429，不能计作论文数为零。' if deferred else '本次获取入口或首个官方发布列表；不等于整月内容完整或已经技术研读。必要的后续分页与具体正文另有核查记录。',
             'boundary_en': 'This entry was not paged; the delegated official arXiv query returned 429. This is not a zero-paper result.' if deferred else 'Index or first official-release-page acquisition only; full-month content and technical review are not implied. Follow-up pages and primary texts have separate records.'})
     c.put('ic_collection_runs', {**BASE, 'run_id': run_id, 'requested_channels': len(coverage['records']),
         'attempted_channels': sum(r['status'] != 'handled_by_paged_arxiv_query' for r in coverage['records']),
         'successful_channels': good, 'failed_channels': sum(r['status'] not in ['fetched', 'handled_by_paged_arxiv_query'] for r in coverage['records']),
-        'candidate_entries': len(candidates), 'dated_entries': len(materials), 'undated_entries': 0,
+        'candidate_entries': 0 if index_only else len(candidates), 'dated_entries': sum(r.get('review_links',0) for r in coverage['records']) if index_only else len(materials), 'undated_entries': 0,
         'started_at': min(r['fetched_at'] for r in coverage['records']), 'completed_at': max(r['fetched_at'] for r in coverage['records']),
-        'cutoff_date': cutoff, 'status': 'completed_with_gaps', 'scope_note_zh': digest['coverage_zh'], 'scope_note_en': digest['coverage_en']})
+        'cutoff_date': cutoff, 'status': 'completed' if good==len(coverage['records']) else 'partial', 'scope_note_zh': digest['coverage_zh'], 'scope_note_en': digest['coverage_en']})
     for theme in digest['themes']:
         theme['source_ids'] = list(dict.fromkeys(identifiers[key] for key in theme.pop('source_keys')))
     for comparison in digest['comparisons']:
@@ -364,12 +373,15 @@ def finish(args, c, digest, identifiers, reviewed, selected, papers):
         'summary_en': notes.get(p['paper_id'], p.get('english', {}))['judgment_en'],
         'source_ids': [identifiers[p['paper_id']]]} for p in papers if not p['topic_ids']]
     summary = {**BASE, 'scope_id': scope_id, 'period_id': period, 'window_start': period + '-01', 'window_end': cutoff,
-        'collected_at': cutoff, 'position': 0, 'status': 'reviewed_sample', 'source_pool': 'registered_core_sources_and_hf_daily_discovery',
+        'collected_at': cutoff, 'position': getattr(args, 'edition', 1) - 1, 'status': 'reviewed_sample', 'source_pool': 'arxiv_title_screen_hf_daily_directed_review' if index_only else 'registered_core_sources_and_hf_daily_discovery',
         'source_revision': 'version_bound_monthly_review_' + cutoff, 'month_basis': 'verified_primary_event_date',
         'coverage_note': digest['coverage_zh'], 'dedup_rule': '论文按稳定arXiv ID去重；产业按原始发布URL去重；首发、修订、推荐列表日期及核查日期分开。',
         'selection_rule': digest['method_zh'], 'title_zh': period + ' 本月核查与洞察（截至' + cutoff + '）',
         'title_en': period + ' reviewed month-to-date insights (through ' + cutoff + ')',
         'digest_json': json.dumps(digest, ensure_ascii=False, separators=(',', ':'))}
+    if getattr(args, 'edition', 1) > 1:
+        for lang in ('zh', 'en'):
+            summary['title_' + lang] += ' · ' + digest['edition_' + lang]
     c.put('ic_monthly_scopes', summary)
     scope_definition = read(DATA / 'tables/ic_monthly_scopes/definition.json')
     scope_definition['fields']['digest_json'] = {'projection': 'default', 'required': False, 'role': 'value', 'source': None, 'type': 'text'}

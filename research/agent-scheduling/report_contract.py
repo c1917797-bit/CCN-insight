@@ -3,10 +3,12 @@ from decision_map import read
 
 CONTEXT = read('report-context.csv')[0]
 START, CUTOFF = CONTEXT['period_start'], CONTEXT['cutoff']
+REVIEWED_THROUGH = CONTEXT.get('reviewed_through') or CUTOFF
+assert START <= CUTOFF <= REVIEWED_THROUGH
 
 
 def remit():
-    return f'''<aside class="report-remit" aria-label="研究范围与资料时点"><strong>本页要回答：有限资源下，怎样让Agent任务正确、按时、在预算内完成？</strong><p>研究任务进入系统后，从排队、分派到运行中调整的调度决策。任务规划提供待执行工作；模型质量和工具可靠性是约束，不能用调度替代。</p><p class="remit-meta">观察期 {START}—{CUTOFF} · 人工精选证据 · 尚无云核实测结论</p></aside>'''
+    return f'''<aside class="report-remit" aria-label="研究范围与资料时点"><strong>本页要回答：有限资源下，怎样让Agent任务正确、按时、在预算内完成？</strong><p>研究任务进入系统后，从排队、分派到运行中调整的调度决策。任务规划提供待执行工作；模型质量和工具可靠性是约束，不能用调度替代。</p><p class="remit-meta">观察期 {START}—{CUTOFF} · 按原文核对入选资料 · 尚无云核实测结论</p></aside>'''
 
 
 def taxonomy():

@@ -1,12 +1,26 @@
 """Project a local monthly overview from maintained, attributed research."""
 from html import escape
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 import json
 import re
 import shutil
 
 LABELS = {'pending': '待核查', 'partial': '部分核查', 'reviewed': '已核查所列材料', 'canonical': '查看既有专题'}
+
+def report_links(data):
+    """Keep the portal and map on the same reviewed edition."""
+    if data['month'] != '2026-12':
+        return ()
+    href = next(d['topic_url'] for d in data['domains'] if d['id'] == 'compression')
+    url = urlsplit(href)
+    query = parse_qs(url.query)
+    if (url.scheme or url.netloc or url.path != '/business_insight/cloud_core/index.html'
+            or url.fragment != 'view-home' or query.get('month') != [data['month']]
+            or not query.get('scope', [''])[0].startswith('ic-' + data['month'] + '-reviewed-')):
+        raise ValueError('Expected a local, scope-pinned compression report')
+    return (('12 月推理压缩洞察', href),
+            ('12 月 Agent 调度洞察', '/business_insight/cloud_core/agent_orchestration/#analysis'))
 
 def safe_href(value):
     parsed = urlsplit(value)
@@ -62,8 +76,10 @@ def render_summary_section(data, key, heading, valid_anchors):
     return '<section class="im-summary" aria-labelledby="'+key+'-title"><h2 id="'+key+'-title">'+heading+'</h2><ol>'+''.join(items)+'</ol></section>'
 
 def render_page(data):
-    if data.get('schema_version') != 1 or data.get('review_status') != 'local_draft':
-        raise ValueError('Renderer requires an explicitly local-draft monthly review')
+    if data.get('schema_version') != 1 or data.get('review_status') not in ('local_draft','month_to_date'):
+        raise ValueError('Unknown monthly review schema or status')
+    if data['review_status']=='month_to_date' and not data['reviewed_at'].startswith(data['month']+'-'):
+        raise ValueError('Invalid month-to-date window')
     domains = data.get('domains', [])
     if {row['id'] for row in domains} != {'evaluation','hardware','compression','iteration','operators','scheduling'} or len(domains) != 6:
         raise ValueError('Expected exactly six confirmed AI Infra domains')
@@ -82,58 +98,71 @@ def render_page(data):
         status = row['status']
         if status not in LABELS:
             raise ValueError('Unknown monthly domain status: '+status)
+        action = '阅读推理压缩月报' if row['id']=='compression' and row['topic_url'].endswith('#view-home') else '查看方向专题'
         groups += ('<section class="im-domain" id="domain-'+escape(row['id'],quote=True)+'"><header><div>'
                    '<span class="im-status im-status--'+status+'">'+LABELS[status]+'</span><h2>'+escape(row['title'])+'</h2>'
-                   '<p>'+escape(row['intro'])+'</p></div><a href="'+safe_href(row['topic_url'])+'">查看方向专题</a></header>'
+                   '<p>'+escape(row['intro'])+'</p></div><a href="'+safe_href(row['topic_url'])+'">'+action+'</a></header>'
                    '<div class="im-subtopics">'+''.join(render_subtopic(item, row['id']) for item in children)+'</div></section>')
+    number=int(data['month'][5:])
+    year=data['month'][:4]
+    previous='<a href="november-2026.html">11 月历史洞察</a>' if data['month']=='2026-12' else '<a href="december-2026.html">12 月最新洞察</a>'
+    audit_href=data.get('source_review_url','source-audit-20261124.html')
     return ('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            '<title>AI Infra 11月洞察</title>'
+            f'<title>AI Infra {number}月洞察</title>'
             '<link rel="stylesheet" href="infra-monthly.css"></head><body class="im-page">'
             '<a class="im-skip" href="#main">跳到正文</a><header class="im-header"><a href="/ai-infra/">极智 · AI Infra</a>'
-            '<span>2026 年 11 月</span><a href="/ai-infra/">返回技术地图</a></header><main id="main">'
-            '<div class="im-hero"><span class="im-eyebrow">AI INFRA / MONTHLY REVIEW</span><h1>11月 AI Infra 洞察</h1>'
+            f'<span>{year} 年 {number} 月</span>{previous}<a href="/ai-infra/">返回技术地图</a></header><main id="main">'
+            f'<div class="im-hero"><span class="im-eyebrow">AI INFRA / MONTHLY REVIEW</span><h1>{number}月 AI Infra 洞察</h1>'
             '<p>'+escape(data['scope'])+'</p><div class="im-meta"><span>研究月份 '+escape(data['month'])+'</span>'
             '<span>核对日期 '+escape(data['reviewed_at'])+'</span><span>专题研究与本期进展</span></div></div>'
-            +summary+'<div class="im-guide"><strong>按研究方向查看</strong><p>先看每个二级专题的覆盖状态，再进入原专题或查阅已核对的证据。<a href="source-audit-20261124.html">查看本轮信息源覆盖</a></p>'
+            +summary+'<div class="im-guide"><strong>按研究方向查看</strong><p>按专题查看核对范围和原始证据。<a href="'+safe_href(audit_href)+'">查看来源核查台账</a></p>'
             '<nav aria-label="按方向跳转">'+nav+'</nav></div>'+groups+'</main>'
             '<footer>本页是研究审阅稿。公开材料、研究判断与设备实测应分别核验。</footer></body></html>')
 
 def build(root):
-    root = Path(root)
-    source = root/'research'/'ai-infra'/'november_2026.json'
-    if not source.is_file():
+    root=Path(root)
+    target=root/'dist/ai-infra'
+    issues=[]
+    for stem, page in [('november_2026','november-2026'),('december_2026','december-2026')]:
+        path=root/'research/ai-infra'/(stem+'.json')
+        if not path.exists():
+            continue
+        data=json.loads(path.read_text(encoding='utf-8'))
+        if any(not entry['date'].startswith(data['month']) or entry['date']>data['reviewed_at']
+               for g in data['domains'] for sub in g['subtopics'] for entry in sub.get('events', [])):
+            raise ValueError('Evidence date outside the monthly report')
+        issues.append((data,page+'.html'))
+        (target/issues[-1][1]).write_text(render_page(data), encoding='utf-8')
+    if not issues:
         return
-    data = json.loads(source.read_text(encoding='utf-8'))
-    target = root/'dist'/'ai-infra'
-    target.mkdir(parents=True, exist_ok=True)
-    (target/'november-2026.html').write_text(render_page(data), encoding='utf-8')
-    shutil.copy2(root/'content'/'infra-monthly.css', target/'infra-monthly.css')
-    map_file = target/'index.html'
-    html = map_file.read_text(encoding='utf-8')
-    html = html.replace('本轮聚焦目录与技术内容预览，没有新增月度论文统计', '11月进展见本期审阅，证据范围与未实测边界见各条记录')
-    if 'class="im-map-entry"' not in html:
-        html = html.replace('</head>', '<link rel="stylesheet" href="infra-monthly.css"></head>', 1)
-        entry = ('<div class="im-map-entry"><div><strong>11月 AI Infra 洞察</strong>'
-                 '<span>六个方向的研究覆盖与专题入口</span></div>'
-                 '<a href="november-2026.html">查看本期审阅</a></div>')
-        html, count = re.subn(r'(<section class="map-intro">.*?</section>)',lambda m:m.group(1)+entry,html,count=1,flags=re.S)
-        if count != 1:
-            raise ValueError('AI Infra root-map introduction was not found')
-    map_file.write_text(html, encoding='utf-8')
-    for domain in data['domains']:
-        for item in domain['subtopics']:
-            if item['status'] == 'canonical':
+    shutil.copy2(root/'content'/'infra-monthly.css',target/'infra-monthly.css')
+    latest,link=issues[-1]
+    number=int(latest['month'][5:])
+    def insert(filename, pattern, block):
+        path=target/filename
+        text=path.read_text(encoding='utf-8')
+        text=text.replace('本轮聚焦目录与技术内容预览，没有新增月度论文统计',f'{number}月进展见本期审阅，证据范围见各条记录')
+        text=re.sub(r'<div class="im-map-entry"[^>]*>.*?</div>.*?</div>|<p class="im-topic-monthly">.*?</p>', '', text, flags=re.S)
+        if 'infra-monthly.css' not in text:
+            text=text.replace('</head>','<link rel="stylesheet" href="infra-monthly.css"></head>',1)
+        text,count=re.subn(pattern,lambda m:m.group(0)+block,text,count=1,flags=re.S)
+        if count!=1:
+            raise ValueError('Missing monthly entry target '+filename)
+        path.write_text(text,encoding='utf-8')
+    archive=''.join(f'<a href="{fn}">{int(d["month"][5:])} 月归档</a>' for d,fn in reversed(issues[:-1]))
+    reports=''.join(f'<a href="{safe_href(href)}" style="border:1px solid #47777e;border-radius:8px;padding:10px 12px">{label}</a>'
+                    for label,href in report_links(latest))
+    count=sum(len(d['subtopics']) for d in latest['domains'])
+    insert('index.html',r'<section class="map-intro">.*?</section>',
+           f'<div class="im-map-entry" style="flex-wrap:wrap;gap:12px 18px"><div><strong>{number} 月 AI Infra 洞察</strong>'
+           f'<span>{len(latest["domains"])} 个方向 · {count} 个子技术 · 截至 {latest["reviewed_at"]}</span></div>'
+           f'<a href="{link}">本期总览</a>{reports}{archive}</div>')
+    for domain in latest['domains']:
+        for row in [domain]+domain['subtopics']:
+            page=row['topic_url'].split('#')[0]
+            if row.get('status')=='canonical' or not re.fullmatch(r'[a-z0-9-]+\.html',page) or page=='operators.html' or row==domain and not (target/page).exists():
                 continue
-            filename = item['topic_url']
-            if not re.fullmatch(r'[a-z0-9-]+\.html', filename):
-                raise ValueError('Monthly topic must point to a local topic page: '+filename)
-            topic_file = target/filename
-            topic_html = topic_file.read_text(encoding='utf-8')
-            if 'class="im-topic-monthly"' not in topic_html:
-                topic_html = topic_html.replace('</head>', '<link rel="stylesheet" href="infra-monthly.css"></head>', 1)
-                link = '<p class="im-topic-monthly"><a href="november-2026.html#'+subtopic_anchor(domain['id'], item['id'])+'">查看11月本专题动态 →</a><span>2026 年 11 月</span></p>'
-                topic_html, count = re.subn(r'(<main\b[^>]*>.*?<h1\b[^>]*>.*?</h1>)', lambda m:m.group(1)+link, topic_html, count=1, flags=re.S)
-                if count != 1:
-                    raise ValueError('Topic heading not found: '+filename)
-                topic_file.write_text(topic_html, encoding='utf-8')
-    print('AI Infra November draft generated; coverage statuses and canonical links preserved')
+            anchor='domain-'+domain['id'] if row==domain else subtopic_anchor(domain['id'],row['id'])
+            actions=''.join(f'<a href="{fn}#{anchor}">{int(d["month"][5:])} 月进展</a>' for d,fn in reversed(issues))
+            insert(page,r'<main\b[^>]*>.*?<h1\b[^>]*>.*?</h1>',f'<p class="im-topic-monthly">{actions}</p>')
+    print('AI Infra monthly pages', [x[1] for x in issues])

@@ -1360,5 +1360,50 @@ details.insight-loop>.source-health{color:#c8e3e9;background:#103244;border-colo
 .month-priorities{padding:22px 24px;border-radius:12px;background:#eaf3f7}.month-priorities h4{font-size:21px;margin:0 0 16px;color:#173e53}.month-priorities ol{padding-left:24px}.month-priorities li{margin:12px 0}.month-priorities>p{font-size:15px;line-height:1.85}
 .month-boundaries{margin:22px 0 0;padding:17px 0;border-top:1px solid #c9dce5}.month-boundaries summary{cursor:pointer;font-size:16px;font-weight:650}
 .current-kind-heading{padding-top:16px;border-top:1px solid #c6dce6;color:#1d526a;font-size:23px}
+.report-hero .ccn-home{color:#a5efe3;padding-block:6px;line-height:1.75;text-decoration:underline;text-underline-offset:4px}
+.rail .private-note a{color:#bbf6ed;text-decoration:underline;text-underline-offset:3px;font-size:13px;line-height:1.8}
+.month-guide p a,.month-report p a,.month-judgments a{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;color:#0b6475}
+.month-guide nav a{gap:4px}
+.month-judgments article{display:flex;flex-direction:column}
+.month-judgments article p{flex:1}
+.month-judgments article .judgment-action{margin-top:8px}
+.analysis-cards .structured-advice dt,.analysis-cards .structured-advice dd{font-size:15px;line-height:1.8}
+.analysis-cards .analysis-evidence strong{font-size:14px;color:#35566a}
+.analysis-cards .analysis-evidence a.source-link{font-size:14px}
+#analysis>.source-policy>summary{padding:10px 14px;min-height:44px;font-size:14px}
+.month-selection{padding-top:12px;border-top:1px solid #cee2eb;font-size:14px}
+.month-selection summary,.recent-history>summary{font-weight:650;color:#23647a;padding-block:9px}
+.month-selection p{font-size:14px;line-height:1.85}
+.month-guide nav a:first-child{color:#fff;background:#126775;border-color:#126775}
+.month-guide nav a:first-child:hover{background:#0b505e}
+.month-judgments .judgment-action{display:block;width:fit-content;margin-top:14px;padding-block:8px;color:#0b5968}
+.month-judgments article:target,.structured-advice:target,.literature-entry:target,.recent-paper:target{outline:2px solid #278893;outline-offset:3px}
+.literature-entry,.recent-paper,.month-judgments article,.structured-advice,.month-report,[data-update-kind]{scroll-margin-top:106px;overflow-wrap:anywhere}
+.literature-entry .entry-line,.literature-meta,.literature-check{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
+.literature-entry .entry-line{justify-content:space-between;font-size:14px;color:#38586b}
+.entry-line .publication-return{color:#096677;text-underline-offset:4px;padding-block:7px;line-height:1.6}
+.literature-entry h4,.recent-paper h4{margin:8px 0 12px}
+.literature-meta .evidence-basis{display:inline-block;background:#e6f4f3;color:#0c5d66;border-radius:5px;font-weight:650;padding:4px 9px;font-size:13px}
+.literature-brief dt,.literature-check,.literature-check small{font-size:13px;color:#395b6e}
+.literature-brief dd,.evidence-use p,.literature-details p{font-size:15px;line-height:1.8}
+.literature-check a{font-size:14px;font-weight:700;color:#0d6577}
+.literature-check small{margin-left:auto}
+.literature-details summary,.recent-history>summary{font-size:15px;min-height:44px}
+.literature-details h5{font-size:15px;color:#153f56;margin:18px 0 6px}
+.recent-history{margin:12px 0 22px;padding:3px 14px;border:1px solid #d5e5e9;border-radius:9px}
+.analysis-evidence .source-link{display:inline-flex;flex-direction:column;align-items:flex-start;gap:3px;font-size:14px;padding:9px 13px;border:1px solid #c7dce4;border-radius:8px;background:#fff;line-height:1.5;text-decoration:none}
+.analysis-evidence .source-link:hover{border-color:#38899a;background:#edf8fb}
+.analysis-evidence .source-link small{font-size:12px;color:#4b6a7b}
+@media(max-width:720px){
+  .literature-entry .entry-line{font-size:13px;gap:3px 9px}
+  .month-guide nav a:first-child{grid-column:1/-1;text-align:center}
+  .month-guide nav a,.analysis-evidence .source-link,.entry-line .publication-return{min-height:44px;display:flex;align-items:center;justify-content:center}
+  .literature-check small{margin-left:0}.literature-check{gap:4px 10px;padding:10px 12px}
+  .literature-check span{flex-basis:100%}
+  .literature-entry .literature-meta,.recent-paper .literature-meta{font-size:12px}
+  .literature-brief dd,.evidence-use p{font-size:15px}
+  .literature-entry,.recent-paper,.month-judgments article,.structured-advice,.month-report,[data-update-kind]{scroll-margin-top:78px}
+  .analysis-evidence .source-link{flex:1 1 148px;text-align:center;padding:9px}
+}
 @media(max-width:1050px){.month-judgments{grid-template-columns:1fr}.month-judgments article{padding:20px}.month-judgments h4{font-size:22px}}
 @media(max-width:600px){.month-guide,.month-report{padding:20px 17px}.month-guide nav{display:grid;grid-template-columns:1fr 1fr}.month-guide nav a{font-size:14px;padding:10px}.month-priorities{padding:20px 16px}.month-thesis{font-size:17px}}

@@ -49,3 +49,31 @@ ascend-032rc1-nov,mapping,cost,工程前提,Prefill亲和及KV传输改变副本
 llmd-async-qos-nov,sharing,quota,工程对照,提供租户预算、借用与背压的可解释基线；与Duru的任务慢化反馈属于不同控制方式。
 llmd-sglang-tiered-nov,mapping,cost,工程对照,分层缓存改变副本命中与回载成本；不能只以命中率排名路由，也不能把扩卡收益记为算法收益。
 kinference-launch-nov,mapping,cost,需求信号,表明模型服务控制面的产品化需求，不作为缓存路由或Agent调度性能的实证。
+js2-nov,workflow,list,机制与结果补证,按任务预测剩余调用数排序，低负载启用投机解码。批量过临界点后切回普通解码，省去草稿生成与验证开销。
+dynamo17-nov,mapping,cost,工程对照,按请求期限排队和准入，在传输岛内联合选 worker 与 KV 源。跨池路由同时观察池负载和会话亲和。
+uipath-maestro-flow-nov,workflow,list,工程对照,已启动分支集合为依赖推进提供可观测条件，分支启动次序和资源份额仍由各自策略决定。
+dec-tandem,workflow,list,调度机制,先找出多轮争用出现的并发区间，再决定是否引入程序级状态。
+dec-tandem,mapping,cost,调度机制,先找出多轮争用出现的并发区间，再决定是否引入程序级状态。
+dec-tandem,sharing,quota,调度机制,先找出多轮争用出现的并发区间，再决定是否引入程序级状态。
+dec-toolkv,workflow,adaptive,调度机制,用整单完成时间验收。先拆开模型排队、缓存搬运和外部等待，才能解释收益。
+dec-toolkv,mapping,cost,调度机制,用整单完成时间验收。先拆开模型排队、缓存搬运和外部等待，才能解释收益。
+dec-rampmeter,sharing,quota,调度机制,只有能保护新用户等待上限时，才值得按未来缓存需求做准入。
+dec-rampmeter,sharing,elastic,调度机制,只有能保护新用户等待上限时，才值得按未来缓存需求做准入。
+dec-symbiosys,workflow,adaptive,调度机制,先用同一工作流验证负载感知分派，质量不降后再放开工作流改写。
+dec-symbiosys,mapping,flow,调度机制,先用同一工作流验证负载感知分派，质量不降后再放开工作流改写。
+dec-cokv,mapping,cost,调度机制,只有远端取页代价小于排队差额，迁移才值得。
+dec-cokv,mapping,placement,调度机制,只有远端取页代价小于排队差额，迁移才值得。
+dec-urgency,workflow,list,调度机制,先确认服务容量能满足基本目标，再用排序减少临界超时。
+dec-urgency,sharing,service,调度机制,先确认服务容量能满足基本目标，再用排序减少临界超时。
+dec-peakshift,workflow,critical,调度机制,适用于峰值短且允许错开启动的工具。先保护有外部期限的调用。
+dec-peakshift,sharing,multiresource,调度机制,适用于峰值短且允许错开启动的工具。先保护有外部期限的调用。
+dec-uvac,mapping,placement,调度机制,比较容量必须固定时延目标、挂起策略和失败统计口径。
+dec-uvac,sharing,multiresource,调度机制,比较容量必须固定时延目标、挂起策略和失败统计口径。
+dec-ascend-load,mapping,cost,工程对照,在昇腾上先验证回载依赖正确，再比较亲和与均衡路由。
+dec-dynamo-cancel,sharing,quota,工程对照,验收准入策略要统计拒绝后的残余计算与资源释放时间。
+dec-dynamo-cancel,workflow,adaptive,工程对照,验收准入策略要统计拒绝后的残余计算与资源释放时间。
+dec-llmd-flow,sharing,service,工程对照,分组保护要连同重试一起验收，避免拒绝转化为下一波突发。
+dec-llmd-flow,sharing,quota,工程对照,分组保护要连同重试一起验收，避免拒绝转化为下一波突发。
+dec-ucm-async,workflow,adaptive,工程对照,可作为 ToolKV 的异步执行对照。预测何时回载和支持异步执行是两种能力。
+dec-ucm-async,mapping,cost,工程对照,可作为 ToolKV 的异步执行对照。预测何时回载和支持异步执行是两种能力。
+dec-temporal-fair,sharing,service,工程对照,先用分组字段复盘最长等待，再决定是否改变优先级。

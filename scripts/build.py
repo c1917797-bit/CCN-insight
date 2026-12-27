@@ -39,6 +39,10 @@ with (out / 'sources.csv').open('w', encoding='utf-8-sig', newline='') as stream
     csv.writer(stream).writerows(matrix)
 page = '''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Infra 信息源表格</title><style>body{font:16px/1.7 system-ui;margin:30px auto;padding:0 20px;max-width:1400px;color:#173043;background:#f5f8fa}a{color:#087d79}input{padding:12px;width:min(90%,600px);margin:18px 0;border:1px solid #bdd0d8;border-radius:8px}table{border-collapse:collapse;background:white;width:100%}th,td{padding:16px;text-align:left;border-bottom:1px solid #dfe7eb;vertical-align:top}th{background:#e5f3f2}td:nth-child(3){width:40%}.scroll{overflow:auto}h1{margin-bottom:4px}</style><a href="index.html">← CCN 首页</a><h1>AI Infra 信息源</h1><p>同一信息源合并展示，旗下采集入口保留。目录快照不代表所有内容已核验。</p>'''
 page += f'<p>{len(families)} 个信息源主体 · {len(channels)} 个采集入口 · <a href="sources.csv" download>下载完整 CSV 表格</a></p>'
+if (ROOT/'research/ai-infra/december-source-sweep-20261227.json').is_file():
+    page += '<p><a href="/ai-infra/source-review-december.html">查阅 12 月来源核查台账</a></p>'
+if (ROOT/'research/ai-infra/november-source-sweep-20261202.json').is_file():
+    page += '<p><a href="/ai-infra/source-review-november.html">查阅 11 月来源核查台账</a></p>'
 page += '<input id="q" aria-label="搜索信息源" placeholder="搜索名称、分类或研究方向"><div class="scroll"><table><thead><tr><th>分类</th><th>信息源</th><th>定位与选择理由</th><th>入口链接</th></tr></thead><tbody>' + ''.join(body) + '</tbody></table></div><script>document.getElementById("q").addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();document.querySelectorAll("tbody tr").forEach(r=>r.hidden=!r.textContent.toLowerCase().includes(q))})</script></html>'
 (out / 'sources.html').write_text(page, encoding='utf-8')
 if (out / 'ai-infra').exists():

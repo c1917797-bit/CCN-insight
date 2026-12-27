@@ -1,4 +1,37 @@
 /* Expert atlas: one map, source-linked topic judgments and open research arguments. */
+.digest-choices{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:18px 0 10px}
+.digest-choices button,.candidate-review-filters button{appearance:none;cursor:pointer;background:#fff;border:1px solid #bfd4de;color:#1c4359;padding:8px 13px;border-radius:8px;font:inherit;line-height:1.5;font-weight:600;font-size:14px;min-height:40px}
+.digest-choices button:hover,.candidate-review-filters button:hover{border-color:#087776;background:#edf8f7}
+.digest-choices button[aria-pressed=true]{color:white;border-color:#096869;background:#096869}
+.digest-choices .digest-skip{color:#075e67;border-color:transparent;background:transparent}
+.digest-match{color:#486175;font-size:13px}
+.monthly-digest-themes.monthly-by-question{align-items:start;gap:16px;margin-top:12px}
+.monthly-by-question>.monthly-digest-theme[hidden]{display:none!important}
+.monthly-by-question>.monthly-digest-theme{padding:20px 22px;overflow-wrap:anywhere;border-top:1px solid #cbdde7}
+.monthly-by-question .digest-category{display:inline-block;font-size:13px;color:#0c6868;letter-spacing:.04em;font-weight:650;margin-bottom:8px}
+.monthly-by-question .monthly-digest-highlight-notes,.monthly-digest-comparisons details{padding:8px 0;margin:0;border-top:1px solid #e3ecf2}
+.monthly-by-question summary,.monthly-digest-comparisons summary{cursor:pointer;color:#08656a;font-size:14px;font-weight:600}
+.monthly-digest-comparisons{scroll-margin-top:100px}
+.monthly-digest-sources .digest-locator{display:block;color:#546679;font-size:13px;margin:2px 0 7px;line-height:1.55}
+.candidate-review .monthly-digest-actions{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px}
+@media(max-width:720px){.digest-choices button{padding:7px 10px}.monthly-by-question>.monthly-digest-theme{padding:15px}.monthly-digest-themes.monthly-by-question{grid-template-columns:1fr}}
+.candidate-review{margin:16px 0 22px;padding:14px 18px;background:#f5fafb;border:1px solid #cfe2e6;border-radius:12px;overflow-wrap:anywhere}
+.candidate-review summary{font-weight:700;color:#075e67;cursor:pointer}
+.candidate-review summary:hover,.candidate-review-list a:hover{text-decoration:underline}
+.candidate-review[open] summary{margin-bottom:10px}
+.candidate-review-filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:15px 0 10px;scroll-margin-top:100px}
+.candidate-review-filters input,.candidate-review-filters select,.candidate-review-nav button{font:inherit;font-size:14px;min-width:0;max-width:100%;padding:8px 10px;color:#193452;background:white;border:1px solid #bed4df;border-radius:7px}
+.candidate-review-filters input{flex:2 1 235px}
+.candidate-review-filters select{flex:1 1 130px}
+.candidate-review-list{margin:0;padding:0 0 0 2.4em;background:#fff;border-radius:8px}
+.candidate-review-list li{padding:14px 12px 14px 3px;border-bottom:1px solid #deeaee;font-size:15px}
+.candidate-review-list li>a:first-child{color:#133e61;font-size:16px;font-weight:650;line-height:1.55}
+.candidate-review-list li p{margin:5px 0;font-size:14px;line-height:1.7}
+.candidate-review .meta{font-size:13px;color:#536879}
+.candidate-review-list .candidate-review-topic{display:inline-block;margin:3px 8px 0 0;padding:3px 8px;color:#056267;background:#e6f4f3;font-size:12px;border-radius:5px}
+.candidate-review-nav:not([hidden]){display:flex;align-items:center;justify-content:center;gap:16px;margin-top:12px}
+.candidate-review-nav button{cursor:pointer}.candidate-review-nav button:disabled{opacity:.5;cursor:default}
+@media(max-width:600px){.candidate-review{padding:12px}.candidate-review-filters input{flex-basis:100%}.candidate-review-filters select{flex-basis:42%}.candidate-review-list{padding-left:1.9em}}
 .compression-research-workbench{--atlas-accent:#5b52c8;--atlas-ink:#19243a;--atlas-muted:#677389;--atlas-rule:#e0e5ef}
 body[data-compression-view="topics"] #representative-routes,body[data-compression-view="topics"] #knowledge{display:none!important}
 body[data-compression-view="topics"] #map>h2{display:none}

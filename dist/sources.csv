@@ -67,7 +67,7 @@
 热点资讯,,X @_akhaliq,备用信息源，具体覆盖范围与入选理由尚待补充。,X @_akhaliq,https://x.com/_akhaliq,P2,True
 热点资讯,,X @swyx,备用信息源，具体覆盖范围与入选理由尚待补充。,X @swyx,https://x.com/swyx,P2,True
 热点资讯,,a16z AI,备用信息源，具体覆盖范围与入选理由尚待补充。,a16z AI,https://a16z.com/ai,P2,True
-热点资讯,,中国信通院AI安全,备用信息源，具体覆盖范围与入选理由尚待补充。,中国信通院AI安全,https://www.caict.ac.cn,P2,True
+热点资讯,,中国信通院AI安全,备用信息源，具体覆盖范围与入选理由尚待补充。,中国信通院 · 鲸智社区,https://www.caict.ac.cn,P2,True
 热点资讯,,云栖社区,备用信息源，具体覆盖范围与入选理由尚待补充。,云栖社区,https://yq.aliyun.com,P2,True
 热点资讯,,字节安全研究,备用信息源，具体覆盖范围与入选理由尚待补充。,字节安全研究,https://security.bytedance.com,P2,True
 热点资讯,,思否,备用信息源，具体覆盖范围与入选理由尚待补充。,思否,https://segmentfault.com/t/ai,P2,True
@@ -140,7 +140,7 @@
 产业界,general,Firecracker,备用信息源，具体覆盖范围与入选理由尚待补充。,Firecracker,https://firecracker-microvm.io,P2,True
 产业界,general,Fireworks AI · 推理动态,Fireworks AI 的官方模型服务与推理技术博客。本专题关注推理服务提供商的一手工程案例，关注低精度、缓存与成本；数值需完整配置。,Fireworks AI · 推理动态,https://fireworks.ai/blog,P1,True
 产业界,general,FlashAttention,高效注意力计算方法的实现入口。本专题关注FlashAttention官方算子实现是KV压缩和稀疏注意力落地的重要性能基线。,FlashAttention,https://github.com/Dao-AILab/flash-attention,P0,True
-产业界,general,FlashAttention Blog,备用信息源，具体覆盖范围与入选理由尚待补充。,FlashAttention Blog,https://flashattention.ai,P2,True
+产业界,general,FlashAttention Blog,备用信息源，具体覆盖范围与入选理由尚待补充。,FlashAttention · 官方发布,https://flashattention.ai,P2,True
 产业界,general,FlashInfer,大模型推理注意力等算子的开源内核项目。本专题关注FlashInfer官方入口与发布文章，关注低精度、分页KV及注意力算子。,FlashInfer,https://flashinfer.ai,P0,True
 产业界,general,GAIA Benchmark,备用信息源，具体覆盖范围与入选理由尚待补充。,GAIA Benchmark,https://huggingface.co/datasets/gaia-benchmark/GAIA,P2,True
 产业界,general,GPQA Diamond,备用信息源，具体覆盖范围与入选理由尚待补充。,GPQA Diamond,https://github.com/openai/evals,P2,True
@@ -176,7 +176,7 @@
 产业界,general,KubeRay,备用信息源，具体覆盖范围与入选理由尚待补充。,KubeRay,https://github.com/ray-project/kuberay,P2,True
 产业界,general,Kubeflow,备用信息源，具体覆盖范围与入选理由尚待补充。,Kubeflow,https://www.kubeflow.org,P2,True
 产业界,general,Kubernetes,备用信息源，具体覆盖范围与入选理由尚待补充。,Kubernetes,https://kubernetes.io,P2,True
-产业界,general,Kuzu,备用信息源，具体覆盖范围与入选理由尚待补充。,Kuzu,https://kuzudb.com,P2,True
+产业界,general,Kuzu,备用信息源，具体覆盖范围与入选理由尚待补充。,Kùzu · 历史文档,https://kuzudb.com,P2,True
 产业界,general,LLM-Perf,备用信息源，具体覆盖范围与入选理由尚待补充。,LLM-Perf,https://llmperf.com,P2,True
 产业界,general,LMCache,大模型推理的 KV 缓存管理与复用项目。本专题关注可达的LMCache官方仓库，覆盖KV复用和分层存储；不把卸载等同有损压缩。,LMCache,https://github.com/LMCache/LMCache,P0,True
 产业界,general,LMCache,备用信息源，具体覆盖范围与入选理由尚待补充。,LMCache,https://github.com/hao-ai-lab/LMCache,P2,True
