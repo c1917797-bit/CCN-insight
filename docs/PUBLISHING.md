@@ -1,22 +1,24 @@
-# 主仓库与发布
+# GitHub 主仓库自动发布
 
-## 权威来源
+主仓库为 [c1917797-bit/CCN-insight](https://github.com/c1917797-bit/CCN-insight)。自 2026 年 12 月 29 日起，向 `main` 推送或合并网站内容、数据和前端改动后，GitHub Actions 自动发布 [CCN 主站](https://ccn-insight-four.sunshinepmy.chatgpt.site/) 与 [Agent 调度独立站](https://cloud-core-agent-scheduling-preview.sunshinepmy.chatgpt.site/business_insight/cloud_core/agent_orchestration/)。运行在云端，维护者无需保持电脑开机。其他分支和拉取请求仅构建与校验。Irigit 的独立服务和资料采集任务保持原状。
 
-- 主仓库：`c1917797-bit/CCN-insight`，网站源码与内容修改首先在这里提交。
-- 正式站：`https://ccn-insight-four.sunshinepmy.chatgpt.site/`。
-- Sites 项目：`appgprj_6ad8b74cbb048191b7b6aaf46ad43a89`，只作为发布镜像。
-- TableGit 与 LRIGIT works：外部资料来源及旧应用，不是 CCN 网站主仓库。
+## 日常维护
 
-## 发布步骤
+1. 在主仓修改原稿。推理压缩的数据在 `data/compression/`，阅读器在 `original-reader/site/`，AI Infra 原稿在 `research/ai-infra/`，Agent 原稿在 `research/agent-scheduling/`。生成页会在构建中重写。完整保留仓库跟踪的 `dist/` 静态资源，包括首页的 CSS 和 JS。
+2. 可在本地运行 `python scripts/build.py` 和 `python scripts/verify.py` 预览。构建先生成最新数据视图，再生成 AI Infra、主站与 Agent 独立版本。
+3. 合并或推送到 `main`。打开 [Actions 发布记录](https://github.com/c1917797-bit/CCN-insight/actions/workflows/build.yml) 查看对应提交。正常情况下无需再操作 Sites。检查 `release` 成功，且 [CCN 状态](https://ccn-insight-four.sunshinepmy.chatgpt.site/__ccn/status) 和 [Agent 状态](https://cloud-core-agent-scheduling-preview.sunshinepmy.chatgpt.site/__ccn/status) 中的 `ready` 均为 `true`，`sha` 均与主分支最新提交一致。
 
-1. 修改主仓库源码、内容或样式。根技术原稿在 `research/ai-infra/`，正式导航与整合逻辑在 `publish_infra.py`。
-2. 若改动原稿生成程序，先运行 `python research/ai-infra/build.py`。
-3. 运行 `python scripts/build.py` 和 `python scripts/verify.py`，检查实际页面。
-4. 提交并推送主仓库，记录提交 SHA。
-5. 将构建产物 `dist/` 同步到已绑定的 Sites 发布工作区，保留其 `.openai/hosting.json` 身份配置。使用 Sites 支持的源码同步与部署流程。
-6. 部署成功后记录 GitHub 提交、Sites 源码提交、版本号及部署状态。不能把 GitHub 推送成功等同于网站发布成功。
+## 发生失败时
 
-目前没有设置 GitHub 到 Sites 的自动同步。账号、令牌、浏览器会话与 `.openai` 身份文件不得提交到公开主仓库。
+- 构建、校验或任一站点准备失败时，两站保留原版。先看失败步骤。修复源文件后推送新提交，临时网络错误可在 Actions 重跑当前主分支任务，也可以在主分支使用 Run workflow。
+- 同一时间只有一个发布任务。准备完成后再次核对主分支，已过时的任务跳过。两个站点依次切换，切换中断或回读失败时先看两站的状态，再重跑最新任务。需撤回内容时，在 GitHub 还原对应改动并提交到 `main`，触发新一次发布。
+- 任务先校验打包内容，两个站点都准备好才切换。上线后检查实际提交号、版本清单摘要与页面标记。托管平台可能向 HTML 添加脚本，因此不以整个网页的字节相同为验收条件。
+
+## 发布程序维护
+
+`.github/workflows/build.yml` 将构建与发布分开。只有主仓 `main` 的发布任务可以请求短期身份凭证。服务核对仓库与所有者编号、工作流、分支、提交、事件和目标站点。服务只接受已检查的静态文件类型。两个站点各自保存文件包及当前版本索引，访客访问原网址即可。请保护主分支写权限，评审发布工作流的修改，避免将令牌或本地配置提交到仓库。
+
+网站内容的版本以 GitHub 提交和两站的状态为准。Sites 的部署版本只记录发布服务升级，日常发布不创建新 Sites 版本。若需变更 `deployment/auto/worker.mjs` 等服务器逻辑，单独通过对应 Sites 项目升级，保留其存储绑定和上线内容。不要用静态目录覆盖发布服务。初次接入记录见 [发布服务版本](../deployment/ccn-automatic-publication.json)。
 
 ## 读者如何获得新版本
 
@@ -24,4 +26,4 @@
 
 打开页面或切回标签页时，浏览器联网核对当前页的版本。只在版本不同的情况下重新载入，保留用户指定的查询参数和章节。部署时同时更新 HTML、依赖文件和版本清单。首次接入前已经打开的旧页需要普通重开一次。
 
-发布前运行 `python scripts/verify.py`、`node scripts/test_page_freshness.cjs` 和 `node scripts/test_reader_freshness.cjs`。保留缓存验收首页、AI Infra、站内及独立 Agent 调度、月刊和历史深链接。两个 Agent 入口分别部署，详见 [Agent 发布说明](AGENT-REPORT-PUBLISHING.md)。如托管端使用共享附件地址，先核对附件内容一致，再按托管页的实际链接重算该页及目录的版本。
+发布前运行 `python scripts/verify.py`、`node scripts/test_page_freshness.cjs` 和 `node scripts/test_reader_freshness.cjs`。保留缓存验收首页、AI Infra、站内及独立 Agent 调度、月刊和历史深链接。独立站校验范围见 [Agent 发布说明](AGENT-REPORT-PUBLISHING.md)。

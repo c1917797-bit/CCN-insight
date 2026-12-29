@@ -69,6 +69,22 @@ class ReleaseTests(unittest.TestCase):
         a.post.assert_not_called()
 
     @patch.object(pub, 'request')
+    @patch.object(pub.time, 'sleep')
+    def test_verify_served_page_and_exact_manifest(self, sleep, request):
+        state = dict(sha=SHA, site='ccn', run=42, attempt=1, ready=True)
+        raw = pub.encode(dict(schema='ccn.pages.v1', pages={'index.html': 'v2'}))
+        page = b'<script data-ccn-version="v2"></script><script>edge()</script>'
+        files = {'ccn-versions.json': [hashlib.sha256(raw).hexdigest()]}
+        server = pub.Publisher(dict(state, files=files), {})
+        request.side_effect = [state, raw, page]
+        server.verify()
+        self.assertEqual(request.call_args.kwargs['revision'], SHA)
+        for bad in ([state, raw, b'old'], [state, raw + b' ', page], [dict(state, run=41)]):
+            request.side_effect = bad * 5
+            with self.assertRaises(pub.ReleaseError):
+                server.verify()
+
+    @patch.object(pub, 'request')
     def test_token_scoping_and_rotation(self, request):
         server = pub.Publisher({'site': 'agent'}, {})
         env = {'ACTIONS_ID_TOKEN_REQUEST_URL': 'https://pipelines.actions.githubusercontent.com/token?job=123',

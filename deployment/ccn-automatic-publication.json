@@ -1,0 +1,29 @@
+{
+  "workflow": "https://github.com/c1917797-bit/CCN-insight/actions/workflows/build.yml",
+  "branch": "main",
+  "bootstrap_commit": "32b3b0aa99610c53ca570ecfa5b794bf663268ac",
+  "sites": [
+    {
+      "project_id": "appgprj_6ad8b74cbb048191b7b6aaf46ad43a89",
+      "url": "https://ccn-insight-four.sunshinepmy.chatgpt.site",
+      "version_id": "appgprj_6ad8b74cbb048191b7b6aaf46ad43a89~appgver_4c121b55917081918c1f339b49339b7c",
+      "version_number": 62,
+      "deployment_id": "appgdep_6b336fba886c8191a2bb3ced84946962",
+      "status": "succeeded",
+      "source_commit": "38172958c34b2aefe8718f73ddaf2ffb31bd4047",
+      "updated_at": "2026-12-29T08:31:03.636504+00:00",
+      "active_version": "https://ccn-insight-four.sunshinepmy.chatgpt.site/__ccn/status"
+    },
+    {
+      "project_id": "appgprj_6acf4d01d4a48191a167ab0a3ff7b192",
+      "url": "https://cloud-core-agent-scheduling-preview.sunshinepmy.chatgpt.site",
+      "version_id": "appgprj_6acf4d01d4a48191a167ab0a3ff7b192~appgver_c1fea0ec1d04819194ae098b601bab3e",
+      "version_number": 43,
+      "deployment_id": "appgdep_6b336e2ef4748191b3892ddd87d78f88",
+      "status": "succeeded",
+      "source_commit": "8fa0e728910470074437ad67489937b7e42a324b",
+      "updated_at": "2026-12-29T08:24:29.777651+00:00",
+      "active_version": "https://cloud-core-agent-scheduling-preview.sunshinepmy.chatgpt.site/__ccn/status"
+    }
+  ]
+}

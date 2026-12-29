@@ -103,12 +103,14 @@ class NoRedirect(HTTPRedirectHandler):
 HTTP = build_opener(NoRedirect())
 
 
-def request(url, headers=None, body=None, *, decode=True):
+def request(url, headers=None, body=None, *, decode=True, revision=None):
     """Never include response text, credentials, or signed URLs in logs."""
     req = Request(url, data=body, headers={'User-Agent': 'CCN-release/1', **(headers or {})})
     for retry in range(5):
         try:
             with HTTP.open(req, timeout=90) as response:
+                if revision and response.headers.get('X-CCN-Revision') != revision:
+                    raise ValueError('Stale publication')
                 raw = response.read()
                 if response.headers.get('Content-Encoding', '').lower() == 'gzip':
                     raw = gzip.decompress(raw)
@@ -184,12 +186,16 @@ class Publisher:
             state = request(self.origin + '/__ccn/status' + query)
             if state.get('ready') is True and all(state.get(k) == self.manifest[k] for k in ('site','sha','run','attempt')):
                 base = self.origin + '/' + prefix
-                versions = request(base + 'ccn-versions.json' + query)
-                page = request(base + query, decode=False)
+                # The edge can append a script to HTML. Check the exact release bytes of
+                # the JSON manifest, then match the page's release header and version.
+                version_file = 'ccn-versions.json'
+                raw = request(base + version_file + query, decode=False, revision=self.manifest['sha'])
+                versions = json.loads(raw)
+                page = request(base + query, decode=False, revision=self.manifest['sha'])
                 marker = versions['pages']['index.html']
                 if (versions.get('schema') == 'ccn.pages.v1'
                         and f'data-ccn-version="{marker}"'.encode() in page
-                        and hashlib.sha256(page).hexdigest() == self.manifest['files'][prefix+'index.html'][-1]):
+                        and hashlib.sha256(raw).hexdigest() == self.manifest['files'][prefix+version_file][-1]):
                     print(f'{self.site}: live {self.manifest["sha"]} at {self.origin}')
                     return
             if trial < 4:

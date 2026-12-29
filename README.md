@@ -8,7 +8,7 @@
 
 极智、极稳、极简、极优的独立内容仓库。首页源码、内容快照与 AI Infra 迁移资料均在此维护。
 
-**本仓库是 CCN 网站的主仓库。** 正式站：https://ccn-insight-four.sunshinepmy.chatgpt.site/ 。Sites 仅承担发布镜像与托管，当前为人工同步，不是自动部署。维护流程见 [发布说明](docs/PUBLISHING.md)。
+**本仓库是 CCN 网站的主仓库。** 推送或合并到 `main` 后，GitHub Actions 自动构建并检查，校验通过后发布到 [CCN 正式站](https://ccn-insight-four.sunshinepmy.chatgpt.site/) 与 [Agent 调度独立站](https://cloud-core-agent-scheduling-preview.sunshinepmy.chatgpt.site/business_insight/cloud_core/agent_orchestration/)。查看 [发布进度](https://github.com/c1917797-bit/CCN-insight/actions/workflows/build.yml) 和 [维护说明](docs/PUBLISHING.md)。
 
 ## 快速运行
 
@@ -33,13 +33,13 @@ python -m http.server 8781 --directory dist
 | `vendor/ai-infra/` | AI Infra 应用源码副本、资源与维护工具 |
 | `docs/` | 迁移范围、数据审计和文件清单 |
 | `scripts/` | 构建与完整性检查 |
-| `.github/workflows/` | 自动构建、验证并保存静态站点构建产物 |
+| `.github/workflows/` | 自动构建、验证，主分支通过后发布并核对线上版本 |
 
 ## 当前独立程度
 
 **首页、信息源表格、AI Infra 根技术地图及本地推理压缩阅读器能够独立运行。** 推理压缩的16个专题、动态、报告与已登记附件通过本地数据适配读取，构建和阅读不需要连接原TableGit；外部论文链接仍保留为原始出处。
 
-公开部署版本以Sites发布回执为准；GitHub提交本身不等于网站已上线。原站运行服务、权限和账号没有因此迁入本仓库，也未建立双站自动发布。Agent报告已另行迁入research/agent-scheduling/，原独立网址继续作为发布镜像。原版阅读器在 `original-reader/site/`，`vendor/ai-infra/` 是较早的应用副本；详见 [TableGit迁移说明](docs/TABLEGIT-MIGRATION.md)。
+以 [主站版本](https://ccn-insight-four.sunshinepmy.chatgpt.site/__ccn/status) 和 [Agent 版本](https://cloud-core-agent-scheduling-preview.sunshinepmy.chatgpt.site/__ccn/status) 的 `sha` 核对已上线的提交。原站 Irigit 的运行服务、权限与账号独立维护。原版阅读器在 `original-reader/site/`，`vendor/ai-infra/` 是较早的应用副本。详见 [TableGit 迁移说明](docs/TABLEGIT-MIGRATION.md)。
 
 ## 如何维护
 
@@ -60,4 +60,4 @@ python -m http.server 8781 --directory dist
 
 ## Agent 调度报告（2026-10-23）
 
-Agent 报告已纳入本仓库，唯一维护源为 `research/agent-scheduling/`。原独立网址与导航保持不变；Sites 只作发布镜像。运行 `python scripts/build_agent_report.py` 和 `python scripts/verify_agent_report.py`。详见 [Agent 发布说明](docs/AGENT-REPORT-PUBLISHING.md)。没有配置自动发布，当前主仓库内的推理压缩未因本次迁移被改写。
+Agent 报告的唯一维护源为 `research/agent-scheduling/`。站内与独立入口使用同一次构建自动发布。可运行 `python scripts/build_agent_report.py` 和 `python scripts/verify_agent_report.py`。详见 [Agent 发布说明](docs/AGENT-REPORT-PUBLISHING.md)。

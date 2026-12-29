@@ -1,5 +1,9 @@
 # CCN 网站维护说明
 
+## 当前发布流程（2026-12-29，优先于下方历史记录）
+
+主仓 main 的推送与合并会触发 GitHub Actions 自动构建、检查和发布 CCN 与 Agent 独立站。参见 docs/PUBLISHING.md。日常内容与前端更新不要另行上传静态目录覆盖 Sites 发布服务。检查对应工作流和两站 /__ccn/status 的 sha 后再确认上线。外部 Irigit 继续单独维护。
+
 ## 两站线上共源已完成（2026-10-29，优先于此前待发布记录）
 
 原站与 CCN 两个网站首页保持不变。原站 `business_insight/cloud_core/` 的七个入口文件已发布，推理压缩入口现在直接进入同一份 CCN 阅读器；以后只在本仓维护内容和阅读器，构建并发布 CCN 一次后两个入口共同使用。GitHub 推送本身仍不等于 CCN 部署。回执：`deployment/compression-shared-entry-publication.json`；浏览器实测：`docs/shared-compression-entry-online-qa-20261029.json`。
@@ -28,7 +32,7 @@
 
 - `https://github.com/c1917797-bit/CCN-insight` 是用户指定的唯一网站主仓库。
 - CCN 正式站 `https://ccn-insight-four.sunshinepmy.chatgpt.site/` 由 Sites 托管；Sites 源码仓库是发布镜像，不是主编辑位置。
-- 所有网站修改先在本仓库完成、验证并推送，再同步到 Sites 发布。记录主仓库提交与发布版本的对应关系；不得声称已配置自动同步。
+- 所有网站修改先在本仓库完成、验证并推送。记录主仓库提交与 GitHub Actions 发布结果的对应关系。
 - `research/ai-infra/` 保存根技术研究源码和快照，`publish_infra.py` 将其整合为 `/ai-infra/`。不要只改生成后的 `dist/ai-infra/`。
 - TableGit 是外部来源数据与旧应用的服务。修改原站必须有明确任务授权，不会因更新本仓库自动同步。
 - 延续旧站的月度动态、报告、归档以及 Agent 仍为外部链接；不能宣称后端及附件已全部迁移。

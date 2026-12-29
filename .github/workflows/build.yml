@@ -1,4 +1,4 @@
-name: Build and validate
+name: Build, validate and publish CCN
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
@@ -81,21 +81,11 @@ jobs:
         with:
           name: agent-reports
           path: checked/agent
-      - name: Activate checked Agent edition
+      - uses: actions/download-artifact@v4
+        with:
+          name: ccn-static-site
+          path: checked/ccn
+      - name: Publish both verified editions and read back the active commits
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          python - <<'PY'
-          import sys, os
-          sys.path.insert(0, 'scripts')
-          import publish_ccn as pub
-          env = os.environ
-          sha = env['GITHUB_SHA']
-          try:
-              if pub.latest(sha):
-                  data = pub.pack('checked/agent', 'agent', sha, int(env['GITHUB_RUN_ID']), int(env['GITHUB_RUN_ATTEMPT']))
-                  pub.publish([pub.Publisher(*data)], sha)
-          except pub.ReleaseError as exc:
-              print(f'::error::{exc}')
-              raise SystemExit(1)
-          PY
+        run: python scripts/publish_ccn.py checked/ccn checked/agent

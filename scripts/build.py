@@ -10,6 +10,8 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 if (ROOT / 'data/compression/manifest.json').exists():
     subprocess.run([sys.executable, '-X', 'utf8', str(ROOT / 'scripts/materialize_compression.py')], cwd=ROOT, check=True)
+# Render the current source after regenerating its inputs, before portal integration.
+subprocess.run([sys.executable, '-X', 'utf8', str(ROOT / 'research/ai-infra/build.py')], cwd=ROOT, check=True)
 subprocess.run([sys.executable, '-X', 'utf8', str(ROOT / 'build.py')], cwd=ROOT, check=True)
 def rows(name):
     pack = json.loads((ROOT / 'data/directory' / (name + '.json')).read_text(encoding='utf-8'))
