@@ -1,3 +1,11 @@
+# CCN v60 已上线 · 推理压缩阅读器自动更新
+
+2026 年 12 月 29 日已发布到 CCN 原网址。GitHub 提交为 660b644，详见[发布记录](../deployment/ccn-reader-auto-refresh-v60.json)。本次只更新阅读器与版本选择逻辑，月刊内容仍截至 12 月 27 日。
+
+对外分享[本期洞察](https://ccn-insight-four.sunshinepmy.chatgpt.site/business_insight/cloud_core/#view-updates)时省略月份与版本，便于读者跟随最新一期。回看历史结论时保留具体月份、版本和案例。旧版已开的标签页需普通刷新一次。此后在联网打开页面、返回标签页时检查版本，有变化再切换。
+
+以后修改阅读器请运行 `node scripts/test_reader_freshness.cjs` 并重建。发布后保留浏览器缓存，核对最新入口、固定月份的深链接与月刊版本。不要依赖强制刷新完成验收。
+
 # CCN v59 已上线 · 12 月推理压缩技术月刊与跨月对照
 
 本次内容截至 2026 年 12 月 27 日。主数据仍在 ic_monthly_scopes 的 ic-2026-12-reviewed-20261227-v2，digest_json.public_issue 为中文外发月刊。10 篇文章、5 条对照与 9 个修订案例是不同集合。2026 年 12 月 29 日已发布至 CCN 原网址，保留公开访问。GitHub 内容提交为 3396acc，详见[发布记录](../deployment/ccn-december-public-issue-v59.json)。

@@ -1,0 +1,27 @@
+{
+  "cutoff": "2026-12-27",
+  "github_content_commit": "660b644ccfef4e6d7fca0a2e0791b663351fbc83",
+  "sites": [
+    {
+      "project_id": "appgprj_6ad8b74cbb048191b7b6aaf46ad43a89",
+      "url": "https://ccn-insight-four.sunshinepmy.chatgpt.site",
+      "version_id": "appgprj_6ad8b74cbb048191b7b6aaf46ad43a89~appgver_bada72eb79988191ac5d2fbd7db5f76c",
+      "version_number": 60,
+      "deployment_id": "appgdep_6b3367a7efa48191a899afd892763d30",
+      "status": "succeeded",
+      "source_commit": "4a3a15972bb1f9a8fe286b5b85aa7d869d3eeb91",
+      "updated_at": "2026-12-29T07:56:40.366672+00:00"
+    }
+  ],
+  "scope": "ic-2026-12-reviewed-20261227-v2",
+  "content_version": "compression-5653a5dfac5d2d7e56d9",
+  "ui_revision": "bb45046e7d3a29957189",
+  "reader_url": "https://ccn-insight-four.sunshinepmy.chatgpt.site/business_insight/cloud_core/#view-updates",
+  "verification": [
+    "Compared the 14 changed compression module files with the release tree. No change to the editorial content or cutoff.",
+    "Local stale-cache simulation exercised three successive links in one browser tab. The reader switched to the new revision and retained selected cases.",
+    "All five public reader pages returned HTTP 200 with the new UI revision. The deployed release marker matched and the public adapter included a no-store check and visibility handling.",
+    "A previously open v59 tab displayed the v60 monthly issue link on ordinary reload without clearing browser data or using the forced refresh control. Tabs running pre-v60 scripts need one ordinary reopening.",
+    "The unpinned public entry showed the December v2 monthly issue. A pinned November v6 link opened the November KV execution finding."
+  ]
+}
