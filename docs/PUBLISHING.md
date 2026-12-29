@@ -1,5 +1,16 @@
 # GitHub 主仓库自动发布
 
+## 无人值守的月度追踪
+
+[月度工作流](https://github.com/c1917797-bit/CCN-insight/actions/workflows/monthly.yml) 在 GitHub 托管的 Linux 机器运行。北京时间月末最后一天 23:30 启动，次月 4 日 11:17 按 UTC 事件日期补查上个月。定时执行可能排队，首次部署和修改该工作流时也会触发当月运行。需要补跑时选择 Run workflow，在 main 输入 YYYY-MM。主站的[月度追踪](https://ccn-insight-four.sunshinepmy.chatgpt.site/monthly/)保留历史月份。
+
+1. 在只读任务中检索公开论文索引、每日推荐、项目发行记录和技术博客。版本、日期与来源入口随原稿保存。只临时处理摘要和章节，不把整篇原文、凭据或私有数据提交到主仓。
+2. 云端使用校验过的模型和推理程序从候选原文中选取证据片段。模型没有工具调用权限，仅返回片段编号。下载或摘读失败时保留题录与核查建议，单独标出未获得摘读。免训练等标注来自关键词，研究结论与实测数字仍需独立核查。
+3. 只有论文和项目发行都有有效记录，且已有月份的覆盖没有异常骤降时，才生成 `data/compression/cloud-monthly/YYYY-MM.json`。重复执行按论文编号或发布链接去重，本轮未重获的旧条目标出留档日。月报窗口和采集日分开，未访问到的来源在页底列出。自动追踪不改写审阅版的研究结论、资料日期或核查统计。
+4. 独立发布任务接收经过构建和校验的单个月份 JSON。只提交这一文件，不强推。用工作流显式触发既有 build.yml，随后读取正式页面、条数、月份目录与两个站点的提交号。遇到并发更新、权限或校验错误，检查该次 Actions 日志，修复后补跑。若只差发布，手动运行 build.yml 即可。
+
+维护入口包括 `scripts/ccn_cloud_academic.py`、`scripts/ccn_cloud_industry.py`、`scripts/ccn_cloud_month.py`、`scripts/ccn_cloud_analysis.py` 与 `scripts/ccn_cloud_render.py`。运行 `python -m unittest discover -s scripts -p 'test_ccn_cloud_*.py'` 进行离线回归。自动更新会向 main 增加内容提交，下一次本地编辑前先同步远端。
+
 主仓库为 [c1917797-bit/CCN-insight](https://github.com/c1917797-bit/CCN-insight)。自 2026 年 12 月 29 日起，向 `main` 推送或合并网站内容、数据和前端改动后，GitHub Actions 自动发布 [CCN 主站](https://ccn-insight-four.sunshinepmy.chatgpt.site/) 与 [Agent 调度独立站](https://cloud-core-agent-scheduling-preview.sunshinepmy.chatgpt.site/business_insight/cloud_core/agent_orchestration/)。运行在云端，维护者无需保持电脑开机。其他分支和拉取请求仅构建与校验。Irigit 的独立服务和资料采集任务保持原状。
 
 ## 日常维护

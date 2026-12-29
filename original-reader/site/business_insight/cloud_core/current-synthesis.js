@@ -242,6 +242,7 @@ function renderMonthlyDigest(model){
  const windowLabel=word('证据窗口','Evidence window')+' · '+d.window_start+' — '+d.cutoff+(edition?' · '+edition:'');
  header.append(el('p',word('推理压缩 · 月度洞察','Inference compression · Monthly insight'),'monthly-digest-eyebrow'),el(home?'h3':'h2',home?word('核心判断','Central assessment'):pick(d,'title')),el('p',windowLabel,'monthly-digest-date'));
  if(home||!d.overview_theme_ids)header.append(el('p',pick(d,'thesis'),'monthly-digest-thesis'));
+ globalThis.CCNTrainingFree?.cloud?.(root,current.locale,new URLSearchParams(location.search).has('month')?d.period_id:'');
  root.append(header);
  if(!home)globalThis.CCNTrainingFree?.mount(root,d,current.locale,current.topics);
  else globalThis.CCNTrainingFree?.shortcut(root,d,current.locale);

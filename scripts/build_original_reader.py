@@ -24,6 +24,8 @@ def build():
     export_ledgers(data/'monthly-digests')
     from scripts import site_freshness
     issues = data/'monthly-digests'
+    from ccn_cloud_render import export_cloud
+    export_cloud(ROOT,target,issues)
     pages = {p.name:p.read_text(encoding='utf-8') for p in issues.glob('*.html')}
     (issues/site_freshness.MANIFEST).write_bytes(site_freshness.manifest(pages).encode())
     ui_digest=reader_fingerprint(source,adapter_path,version,data/'monthly-digests')

@@ -187,5 +187,21 @@
    if(root.isConnected&&!root.closest('[hidden]')&&new URLSearchParams(location.search).get('study')===preferred.id)root.scrollIntoView({block:'start'});
   });
  }
- globalThis.CCNTrainingFree=Object.freeze({mount,shortcut,entry,entryLink});
+ let cloudIndex;
+ function cloud(parent,locale,month='',topic=''){
+  if(locale==='en'||!globalThis.CCNReaderRelease)return;
+  const box=el('div','','tf-shortcut');box.hidden=true;parent.append(box);
+  if(!cloudIndex)cloudIndex=fetch('local-content/monthly-digests/cloud-index.json'+(globalThis.CCNReaderRelease.assetQuery||''))
+   .then(r=>r.ok?r.json():null).catch(()=>null);
+  cloudIndex.then(d=>{
+   if(!box.isConnected||!d?.months?.length)return;
+   const months=month==='archive'?d.months:month?[month]:d.months.slice(0,1);
+   const anchor=d.topics?.[topic]?'#'+d.topics[topic]:'';
+   if(!months.every(m=>/^20\d\d-\d\d$/.test(m)&&d.months.includes(m)))return;
+   box.append(el('strong','月度追踪 · 自动初筛'));
+   for(const m of months)box.append(link(m+(anchor?' 相关线索':' 论文与产业动态')+' →','/monthly/'+m+'.html'+anchor));
+   box.hidden=false;
+  });
+ }
+ globalThis.CCNTrainingFree=Object.freeze({mount,shortcut,entry,entryLink,cloud});
 })();

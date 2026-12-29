@@ -1,4 +1,5 @@
 {
+  "月度调度追踪 ↗": "Monthly scheduling tracker ↗",
   "云核 / 调度研究": "Cloud Core / Scheduling Research",
   "模型跑得更快，为什么用户还在等？": "Why do users still wait when models run faster?",
   "从任务排队、缓存搬运到工具返回，分开看每一步节省的时间和整项任务的收益。同样的调度策略，在低负载与高并发下可能得出相反结论。": "Separate queueing, cache transfers and tool waits from total task time. The same scheduler may behave differently under light and heavy loads.",

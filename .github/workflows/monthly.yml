@@ -1,0 +1,121 @@
+name: Monthly CCN research
+on:
+  schedule:
+    # 23:30 Beijing. Python checks the last calendar day, including leap years.
+    - cron: '30 15 28-31 * *'
+    # Recover month-end releases, delayed announcements and late indexing.
+    - cron: '17 3 4 * *'
+  workflow_dispatch:
+    inputs:
+      month:
+        description: 'UTC publication month (YYYY-MM). Leave blank for current month.'
+        required: false
+        type: string
+  push:
+    branches: [main]
+    paths: ['.github/workflows/monthly.yml']
+
+permissions:
+  contents: read
+concurrency:
+  group: ccn-monthly-research
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    if: github.repository == 'c1917797-bit/CCN-insight' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      month: ${{ steps.date.outputs.month }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/ccn_cloud_month.py
+          sparse-checkout-cone-mode: false
+      - id: date
+        env:
+          REQUESTED: ${{ inputs.month }}
+          TIMER: ${{ github.event.schedule }}
+        run: |
+          why=manual
+          if [[ "$TIMER" == '30 15 28-31 * *' ]]; then why=closing; fi
+          if [[ "$TIMER" == '17 3 4 * *' ]]; then why=catchup; fi
+          month=$(python3 scripts/ccn_cloud_month.py --plan "$why" --month "$REQUESTED")
+          echo "month=$month" >> "$GITHUB_OUTPUT"
+  research:
+    needs: plan
+    if: needs.plan.outputs.month != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 38
+    env:
+      MONTH: ${{ needs.plan.outputs.month }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Test date boundaries, sources, research and publication filters
+        run: python -m unittest discover -s scripts -p 'test_ccn_cloud_*.py'
+      - name: Prepare optional CPU model with pinned files
+        continue-on-error: true
+        timeout-minutes: 7
+        run: bash scripts/ccn_cloud_setup.sh
+      - name: Check papers, releases and industry feeds and extract evidence
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python scripts/ccn_cloud_month.py --month "$MONTH" --analyze
+      - name: Validate report in a clean build
+        run: |
+          python scripts/build.py
+          python scripts/verify.py
+          python scripts/verify_original_reader.py
+          python scripts/verify_agent_report.py
+          test -s "dist/monthly/$MONTH.html"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: monthly-data
+          path: data/compression/cloud-monthly/${{ needs.plan.outputs.month }}.json
+          if-no-files-found: error
+          retention-days: 7
+  publish:
+    needs: [plan, research]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: write
+    env:
+      MONTH: ${{ needs.plan.outputs.month }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: monthly-data
+          path: ${{ runner.temp }}/ccn-month
+      - name: Commit only the validated JSON file and run the existing release workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ $MONTH =~ ^20[0-9][0-9]-(0[1-9]|1[012])$ ]]
+          file="data/compression/cloud-monthly/$MONTH.json"
+          test ! -L "$RUNNER_TEMP/ccn-month/$MONTH.json"
+          install -D -m 0644 "$RUNNER_TEMP/ccn-month/$MONTH.json" "$file"
+          python3 scripts/ccn_cloud_month.py --month "$MONTH" --validate
+          git add -- "$file"
+          if ! git diff --cached --quiet -- "$file"; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Update CCN research for $MONTH" -- "$file"
+            git push origin HEAD:main
+          fi
+          sha=$(git rev-parse HEAD)
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$sha"
+          # Push with GITHUB_TOKEN does not fire the push workflow.
+          gh workflow run build.yml --ref main
+          echo "REVISION=$sha" >> "$GITHUB_ENV"
+      - name: Verify the new month and both live revisions
+        run: |
+          python3 scripts/ccn_cloud_check.py "$MONTH" "$REVISION"

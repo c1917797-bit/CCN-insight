@@ -416,6 +416,7 @@ function renderReports() {
   const requestedMonth=new URLSearchParams(location.search).get('archiveMonth');
   const detailMonth=months.some(row=>row.period_id===requestedMonth)?requestedMonth:'';
   parent.dataset.archiveDetail=detailMonth;
+  globalThis.CCNTrainingFree?.cloud?.(parent,state.locale,detailMonth||'archive');
   parent.append(element('h3',detailMonth?mapText(detailMonth.replace('-', ' 年 ')+' 月洞察',detailMonth+' insight'):mapText('按月份查看洞察','Browse insights by month')));
   if(detailMonth){const back=new URL('index.html',location.href);back.searchParams.set('month',detailMonth);back.searchParams.delete('scope');back.searchParams.delete('archiveMonth');back.hash='view-reports';const link=element('a',mapText('返回全部月份','Back to all months'));link.href=back.pathname+back.search+back.hash;parent.append(link);}
   else parent.append(element('p',mapText('选择一个月份，阅读该月的洞察与报告。','Choose a month to read its insight and report.'),'reader-note'));
@@ -557,6 +558,7 @@ function renderChannels(){
  if(!state.directoryReady||!Array.isArray(state.data.source_families))return;
  const parent=$('channel-cards');parent.replaceChildren();parent.removeAttribute('role');parent.removeAttribute('aria-labelledby');
  globalThis.CCNTrainingFree?.entry(parent,state.locale);
+ globalThis.CCNTrainingFree?.cloud?.(parent,state.locale);
  const coverageLink=element('a',mapText('查看资料覆盖与阅读状态 →','View collection and review coverage →'),'source-coverage-link');coverageLink.href='#source-inventory-audit';parent.append(coverageLink);
  if(document.querySelector('script[src^="local-content-adapter.js"]')){
   const run=currentCollectionRun(),scope=(state.scopes||[]).find(row=>row.scope_id===state.scope);
@@ -2111,6 +2113,7 @@ function renderTopicMonth(parent){
  section.append(status);
  const digest=edition.digest_json?JSON.parse(edition.digest_json):null;
  globalThis.CCNTrainingFree?.shortcut(section,digest,state.locale,compressionTopicId());
+ globalThis.CCNTrainingFree?.cloud?.(section,state.locale,'',compressionTopicId());
  if(digest?.candidate_audit)candidateAuditIndex(section,digest,compressionTopicId());
  if(!papers.length){
   section.append(element('p',digest?.recheck?mapText('首轮未收录本专题论文。','No papers in the initial selection.'):mapText('本版暂无入选本专题的论文。','This edition contains no selected papers for this topic.')),link);return;

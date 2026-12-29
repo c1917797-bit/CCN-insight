@@ -1,0 +1,139 @@
+"""Build the searchable machine-sourced annex, separate from reviewed conclusions."""
+from collections import Counter
+import html
+import json
+from pathlib import Path
+from ccn_cloud_month import EVENTS, LANES, TAGS, TOPICS, validate
+
+BASE='/business_insight/cloud_core/'
+CSS="""
+:root{color-scheme:light;--text:#142f42;--soft:#516a7b;--green:#00695f;--border:#d9e3ea}
+*{box-sizing:border-box}body{margin:0;background:#f4f7f9;font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif;color:var(--text);overflow-wrap:anywhere}
+main,nav{max-width:1160px;margin:auto;padding:20px 4%}nav,aside,.filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav a:first-child{margin-right:auto;font-size:18px;font-weight:750}a{color:var(--green);text-decoration:none}a:hover{text-decoration:underline}
+header{background:linear-gradient(115deg,#112c44,#005b5c);color:white;padding:28px 4%;border-radius:16px}header b{font-size:14px;color:#95efe0}
+h1,h2,h3{line-height:1.35;letter-spacing:-.02em}h1{font-size:clamp(24px,4vw,36px);margin:10px 0}h2{font-size:23px;margin:28px 0 12px}
+h3{margin:8px 0}p{margin:9px 0}header p{max-width:54em}small,summary,.meta{font-size:14px;color:var(--soft)}
+article,section,details,aside a{background:white;border:1px solid var(--border);border-radius:12px;padding:17px}
+aside{margin:14px 0;gap:8px}aside a{font-size:14px;padding:5px 13px}aside .active,aside a:hover{color:white;background:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:12px}
+article b,section b{color:var(--green)}blockquote{margin:10px 0;padding:6px 12px;border-left:3px solid #65bbb5;background:#f0f7f7;font-size:14px}
+.filters>*{border:1px solid #adc1cb;min-height:44px;background:white;border-radius:8px;padding:9px;font:inherit;color:var(--text);min-width:0}
+input{flex:1 1 270px}button{cursor:pointer}ol,ul{list-style:none;padding:0;margin:6px 0}li{padding:10px 0;border-top:1px solid var(--border)}
+li a{display:block;font-weight:620}li[hidden],button[hidden]{display:none}summary{cursor:pointer;font-weight:700;color:var(--green)}
+details{margin-top:15px}details summary~div{padding:10px 0;border-top:1px solid var(--border)}details p{color:var(--soft);font-size:14px}
+footer{padding:24px 0;color:var(--soft)}#more{background:var(--green);color:white;border:0;border-radius:8px;padding:10px 18px;font:inherit}
+@media(max-width:620px){main{padding-top:2px}.filters{gap:7px}.filters select{max-width:100%;flex:auto;font-size:14px}nav{font-size:14px;gap:9px}article,section,details{padding:13px}}
+"""
+JS="""
+const q=document.querySelector('#q'),area=document.querySelector('#area'),type=document.querySelector('#type'),tag=document.querySelector('#tag'),more=document.querySelector('#more');
+const rows=Array.from(document.querySelectorAll('#hits li'),li=>[li,li.textContent.toLowerCase()]);let limit=32;
+function draw(){
+ const words=q.value.trim().toLowerCase().split(/\\s+/).filter(Boolean);let n=0;
+ for(const [li,s] of rows){
+  const show=(!area.value||li.dataset.areas.split(' ').includes(area.value))&&(!type.value||li.dataset.type===type.value)&&(!tag.value||li.dataset.tag===tag.value)&&words.every(w=>s.includes(w));
+  if(show)n++;li.hidden=!show||n>limit;
+ }
+ document.querySelector('#status').textContent='共 '+n+' 条 · 显示 '+Math.min(limit,n)+' 条';
+ more.hidden=n<=limit;
+}
+for(const input of [q,area,type,tag])input.addEventListener('input',()=>{limit=32;draw()});
+function route(){
+ const lane=location.hash.slice(1);
+ if([...area.options].some(o=>o.value===lane)){
+   area.value=lane;type.value=tag.value=q.value='';limit=32;draw();
+   if(lane)document.querySelector('#catalog').scrollIntoView();
+ }
+}
+document.querySelector('#reset').onclick=()=>{area.value=type.value=tag.value=q.value='';history.replaceState(null,'',location.pathname);limit=32;draw()};
+more.onclick=()=>{limit+=40;draw()};
+window.addEventListener('hashchange',route);draw();route();
+"""
+
+def esc(value):
+    return html.escape(str(value),quote=True)
+
+def source(r):
+    return f'<a href="{esc(r["url"])}" rel="noopener noreferrer" target="_blank">{esc(r["title"])} ↗</a>'
+
+def select(key,name,opts):
+    return '<select aria-label="'+name+'" id="'+key+'"><option value="">'+name+'</option>'+''.join(
+        f'<option value="{esc(k)}">{esc(v)}</option>' for k,v in opts.items())+'</select>'
+
+def render(d,months):
+    month=d['period']
+    rows=d['rows']
+    checks=d['checks']
+    current=[r for r in rows if 'last_seen' not in r]
+    events=Counter(r['event'] for r in current)
+    highlights=[r for r in current if r.get('analysis')]
+    incomplete=sum(c['status']!='ok' for c in checks)
+    title=month+' · 推理压缩与 AI Infra 追踪'
+    out=[f'<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{title}</title><style>{CSS}</style></head><body>',
+         f'<nav><a href="/">极智 · CCN</a><a href="{BASE}#view-updates">审阅版洞察</a><a href="{BASE}#view-library">技术专题</a><a href="#audit">来源核查</a></nav>',
+         f'<main><header><b>月度追踪 · 自动初筛</b><h1>{title}</h1>',
+         f'<p>UTC 事件窗口 {month}-01 至 {d["cutoff"]}，检索于 {d["checked"]}。按论文首投、往期修订、框架发行与行业动态分列。</p>',
+         f'<p>本次命中 {events["first"]} 篇首投、{events["revision"]} 篇修订、{events["release"]} 项发布、{events["news"]} 条资讯。下方保留原始出处，自动筛选不能证明免训练条件或实测收益。</p></header>',
+         '<aside aria-label="历史月份">'+''.join(f'<a href="{m}.html" class="{"active" if m==month else ""}">{m}</a>' for m in months)+'</aside>']
+    if highlights:
+        out.append(f'<h2>先看这 {len(highlights)} 条原文摘读</h2><p class="meta">按方向抽样，模型辅助选取公开段落。具体结果以作者实验为准，尚未人工复核。</p><div class="grid">')
+        for r in highlights:
+            a=r['analysis']
+            where='原文章节' if a['level']=='section' else '摘要'
+            out.append(f'<article><small>{LANES[r["lanes"][0]][0]} · {where} · {r["date"]}</small><h3>{source(r)}</h3><p>{esc(a["method"])}</p><blockquote>{esc(a["evidence"])}</blockquote><p><b>待核实　</b>{esc(a["limit"])}</p></article>')
+        out.append('</div>')
+    else:
+        out.append('<p>本次没有通过校验的自动摘读。以下为题录、原始链接与建议验证的问题。</p>')
+    out.append('<h2>各方向有哪些新线索</h2><p class="meta">每条按主要方向计数。点进目录可交叉检索，数量多不代表收益更高。</p><div class="grid">')
+    for key,(name,plan) in LANES.items():
+        subset=[r for r in current if r['lanes'][0]==key]
+        if not subset:
+            continue
+        lead=next((r for r in subset if r['event']=='first'),subset[0])
+        counts=Counter(r['event'] for r in subset)
+        stats=' · '.join(f'{EVENTS[k]} {counts[k]}' for k in EVENTS if counts[k])
+        out.append(f'<article><h3><a href="#{key}">{name} →</a></h3><small>{stats}</small><p>{source(lead)}</p><p><b>怎么验证　</b>{plan}</p></article>')
+    out.append('</div><h2 id="catalog">本月线索目录</h2><section><div class="filters"><input type="search" id="q" placeholder="查论文编号、方法、框架或版本" aria-label="查论文编号、方法、框架或版本">')
+    out.extend([select('area','全部方向',{k:v[0] for k,v in LANES.items()}),select('type','全部事件',EVENTS),select('tag','训练条件',TAGS),
+                '<button type="button" id="reset">重置</button></div><p id="status" role="status"></p><ol id="hits">'])
+    for i,r in enumerate(rows):
+        tag=TAGS[r['tag']] if r['kind']=='paper' else ''
+        extra=' · 本轮未重获，留档于 '+esc(r['last_seen']) if r.get('last_seen') else ''
+        ident=r['id'] if r['kind']=='paper' else ''
+        meta=' · '.join(esc(s) for s in [r['date'],EVENTS[r['event']],r['source'],ident+r['version'],tag] if s)
+        out.append(f'<li data-areas="{" ".join(r["lanes"])}" data-type="{r["event"]}" data-tag="{r["tag"]}"><small>{meta}{extra}</small>{source(r)}</li>')
+    out.append('</ol><button id="more" type="button">再看 40 条</button></section>')
+    out.append(f'<details id="audit"><summary>来源核查 · {len(checks)} 个检索入口，{incomplete} 个不完整或失败</summary><p>使用 arXiv 多学科标题检索、Hugging Face 每日推荐、项目发行记录和公开订阅。先按编号去重，再按题名和摘要中的技术词筛选，优先保留直接涉及压缩、免训练与实测的信号。推荐日不代替论文日期。下列数量均为主题筛选前的记录，各入口可能重叠。订阅窗口、延迟收录和检索词都会造成遗漏。</p>')
+    for c in checks:
+        status={'ok':'已查询','failed':'未取到','partial':'部分覆盖'}[c['status']]
+        out.append(f'<div><a href="{esc(c["url"])}" rel="noopener noreferrer" target="_blank">{esc(c["source"])} ↗</a> · {status} · {c["count"]} 条<p>{esc(c["note"])}</p></div>')
+    out.append(f'</details><footer><a href="{BASE}#view-reports">返回审阅版洞察归档 →</a></footer></main><script>{JS}</script></body></html>')
+    return ''.join(out)
+
+def export_cloud(root,dist,issues):
+    months=[]
+    source=root/'data/compression/cloud-monthly'
+    for p in sorted(source.glob('*.json'), reverse=True):
+        d=json.loads(p.read_text('utf8'))
+        validate(d)
+        if p.stem!=d['period']:
+            raise ValueError('Mismatched monthly report')
+        months.append(p.stem)
+    if not months:
+        (issues/'cloud-index.json').write_text('{"months":[]}',encoding='utf8')
+        return
+    folder=dist/'monthly'
+    folder.mkdir(exist_ok=True)
+    for m in months:
+        d=json.loads((source/(m+'.json')).read_text('utf8'))
+        page=render(d,months)
+        (folder/(m+'.html')).write_text(page,encoding='utf8')
+        if m==months[0]:
+            (folder/'index.html').write_text(page,encoding='utf8')
+    (issues/'cloud-index.json').write_text(json.dumps({'months':months,'topics':TOPICS}),encoding='utf8')
+    for path,marker,link in [
+        (dist/'index.html','<a class="secondary" href="/business_insight/cloud_core/index.html?',f'<a class="secondary" href="/monthly/">{months[0]} 月度追踪</a>'),
+        (dist/'ai-infra/index.html','<a href="methods.html">研究方法</a>','<a href="/monthly/">月度追踪</a>')]:
+        s=path.read_text('utf8')
+        if marker in s and link not in s:
+            path.write_text(s.replace(marker,link+marker,1),encoding='utf8')

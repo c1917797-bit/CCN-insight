@@ -17,6 +17,8 @@ ROOT = HERE / 'site'
 BASE = '/business_insight/cloud_core/agent_orchestration/'
 
 def shell(title, body):
+    month_dir=HERE.parents[1] / 'data/compression/cloud-monthly'
+    monthly='<p><a href="https://ccn-insight-four.sunshinepmy.chatgpt.site/monthly/#agent">月度调度追踪 ↗</a></p>' if any(month_dir.glob('*.json')) else ''
     assets = ROOT / BASE.lstrip('/')
     css_version = sha256((assets / 'draft.css').read_bytes()).hexdigest()[:12]
     js_version = sha256((assets / 'draft.js').read_bytes()).hexdigest()[:12]
@@ -36,7 +38,7 @@ def shell(title, body):
     return f'''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{description}"><meta name="theme-color" content="#0c2538"><title>{escape(title)} · 云核研究预览</title><link rel="stylesheet" href="{BASE}draft.{css_version}.css"><script defer src="{BASE}draft.{js_version}.js"></script></head>
 <body data-page-kind="{page_kind}"><a class="skip-link" href="#main-content">跳到正文</a><div class="reading-progress" aria-hidden="true"><span></span></div>
 <aside class="rail"><a class="brand" href="{BASE}"><span class="brand-symbol" aria-hidden="true">◈</span> 云核 / 调度研究</a><p class="rail-note">AGENT SCHEDULING<br>任务 · 服务 · 资源</p>
-<nav aria-label="阅读路径"><a data-nav-scope="primary" href="{BASE}#sources">01 信息来源</a><a data-nav-scope="primary" href="{BASE}#map">02 技术地图</a><a data-nav-scope="primary" href="{BASE}#updates">03 本期动态</a><a data-nav-scope="primary" href="{BASE}#analysis">04 分析结论</a><a data-nav-scope="primary" href="{BASE}#archive">05 洞察归档</a></nav>{map_nav}<div class="private-note"><strong>调度研究 · {CUTOFF}</strong><p><a href="{BASE}#current-agent-insight">本月关键判断</a></p><a href="https://ccn-insight-four.sunshinepmy.chatgpt.site/">← CCN 首页</a></div></aside>
+<nav aria-label="阅读路径"><a data-nav-scope="primary" href="{BASE}#sources">01 信息来源</a><a data-nav-scope="primary" href="{BASE}#map">02 技术地图</a><a data-nav-scope="primary" href="{BASE}#updates">03 本期动态</a><a data-nav-scope="primary" href="{BASE}#analysis">04 分析结论</a><a data-nav-scope="primary" href="{BASE}#archive">05 洞察归档</a></nav>{map_nav}<div class="private-note">{monthly}<strong>调度研究 · {CUTOFF}</strong><p><a href="{BASE}#current-agent-insight">本月关键判断</a></p><a href="https://ccn-insight-four.sunshinepmy.chatgpt.site/">← CCN 首页</a></div></aside>
 <main id="main-content" tabindex="-1">{body}</main><footer>架构编排 · {CUTOFF} · 动态证据截至 {CUTOFF} · 精选论文与工程发布 · 尚无云核实测结论</footer></body></html>'''
 
 def home():
