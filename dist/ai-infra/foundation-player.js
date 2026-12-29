@@ -1,5 +1,5 @@
-import './lri-motion-scene.js';
-import {renderLessonSVG,lessonArithmetic} from './foundation-scenes.js?v=foundation-lessons-v5';
+import './lri-motion-scene.js?v=3187f69fc36c';
+import {renderLessonSVG,lessonArithmetic} from './foundation-scenes.js?v=f41246424408';
 /* One instructional clock. Each instance owns its scene, controls and lifecycle. */
 const CSS=`
 :host{--lesson-scroll-offset:calc(120px + env(safe-area-inset-top,0px));display:block;scroll-margin-block-start:var(--lesson-scroll-offset);min-width:0;max-width:100%;margin:20px 0;color:#18314b;font:16px/1.55 Arial,"Microsoft YaHei",sans-serif}

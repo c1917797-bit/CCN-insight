@@ -58,3 +58,5 @@ if (ROOT / 'original-reader/SOURCE-MANIFEST.json').exists():
 
 # Agent report shares this repository; existing public navigation stays unchanged.
 subprocess.run([sys.executable, '-X', 'utf8', str(ROOT / 'scripts/build_agent_report.py')], cwd=ROOT, check=True)
+from site_freshness import finish
+finish()

@@ -22,6 +22,10 @@ def build():
     adapter_sha=hashlib.sha256(adapter_path.read_bytes()).hexdigest()[:16]
     from scripts.monthly_digest import export_ledgers
     export_ledgers(data/'monthly-digests')
+    from scripts import site_freshness
+    issues = data/'monthly-digests'
+    pages = {p.name:p.read_text(encoding='utf-8') for p in issues.glob('*.html')}
+    (issues/site_freshness.MANIFEST).write_bytes(site_freshness.manifest(pages).encode())
     ui_digest=reader_fingerprint(source,adapter_path,version,data/'monthly-digests')
     adapter=f'<script src="local-content-adapter.js?v={revision}&amp;script={adapter_sha}&amp;ui={ui_digest}"></script>'
     inventory=[]

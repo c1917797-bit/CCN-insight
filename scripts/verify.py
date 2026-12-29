@@ -33,3 +33,5 @@ for folder in (ROOT / 'data/tables').iterdir():
             count += 1
 assert count == 10953, count
 print(f'PASS: {len(f)} families, {len(c)} channels, source joins, 10953 legacy rows, portal artifacts')
+from site_freshness import finish
+finish(verify=True)

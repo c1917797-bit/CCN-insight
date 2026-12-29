@@ -68,8 +68,8 @@ def build(root):
             return ''
         rows.sort(key=lambda row: row['date'], reverse=True)
         return ('<aside class="op-topic-monthly" aria-label="11月新增线索">'
-                '<div><span>本期关联</span><h3>11月新增线索</h3>'
-                '<p>事件、条件与来源保留在本期动态；本期资料核对至'+e(monthly['reviewed_at'])+'。</p></div><ul>'
+                '<div><span>历史关联</span><h3>11月新增线索</h3>'
+                '<p><a href="december-2026.html#domain-operators">查看 12 月算子进展</a> · 以下资料核对至'+e(monthly['reviewed_at'])+'。</p></div><ul>'
                 + ''.join('<li><a href="operators.html#nov-event-'+e(row['id'],quote=True)+'">'
                           +e(row['title'])+'</a><small>'+e(row['date'])+'</small></li>'
                           for row in rows)
@@ -230,7 +230,7 @@ def build(root):
         body+=references(used);outline.append(('references','资料依据'))
         return shell(route['title'],body,outline,branch['id'])
 
-    overview=render_overview(corpus,structure,guide,changes,index,citations,hero,section,references,shell,boundaries,sources,events,monthly)
+    overview=render_overview(corpus,structure,guide,changes,index,citations,hero,section,references,shell,boundaries,sources,events,monthly,json.loads((root/'research/ai-infra/december_2026.json').read_text(encoding='utf-8')))
     (out/'operators.html').write_text(overview,encoding='utf-8')
 
     for key,filename in [('compute','operators-1.html'),('communication','operators-2.html')]:

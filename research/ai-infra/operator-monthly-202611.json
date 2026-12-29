@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "month": "2026-11",
-  "reviewed_at": "2026-11-24",
-  "scope": "本期覆盖11月1日至24日。按已登记的arXiv、官方文档和项目发布做定向检索与章节核对，不代表所有信息源全量扫描。论文与版本说明是公开证据；未在本站或目标设备复现。",
+  "reviewed_at": "2026-12-02",
+  "scope": "覆盖 11 月 1—30 日，12 月 2 日补审。对 arXiv、官方项目和文档进行定向核对，来源入口台账另列。没有把定向取样描述成全量深读。",
   "judgment": "本月最值得追踪的是资源约束生成初始配置、目标设备感知的图级融合、可解释的瓶颈反馈，以及更严格的正确性验收。GPU方案的技术思路可以参考，具体实现和效果必须在目标昇腾设备上验证。",
   "events": [
     {
@@ -24,7 +24,10 @@
       "topic": "operators-transfer-compression.html",
       "topic_label": "传输表示与编码",
       "related_topics": [
-        {"url": "operators-fusion-launch.html", "label": "融合与启动优化"}
+        {
+          "url": "operators-fusion-launch.html",
+          "label": "融合与启动优化"
+        }
       ]
     },
     {
@@ -255,6 +258,25 @@
       ]
     },
     {
+      "id": "flashattention-4-beta41",
+      "date": "2026-11-25",
+      "date_basis": "Dao-AILab 官方预发布版本日期",
+      "kind": "产业版本",
+      "priority": "跟踪",
+      "title": "FlashAttention 4 beta 41：MXFP8 因果注意力在边界块保留 BF16",
+      "platform": "NVIDIA Blackwell SM100 · CuTe",
+      "challenge": "V 的缩放因子由 32 个键位置共享，因果边界块中的未来位置可能通过缩放影响当前输出。",
+      "route": "布局与低精度执行",
+      "mechanism": "对于查询块的因果边界，PV 计算使用 BF16 注意力概率与原始 BF16 V。完全可见的较早块使用 E4M3 注意力概率与 MXFP8 V，两条路径写入同一输出累加器。",
+      "result": "官方预发布版列出了原生 MXFP8 PV 的因果前向实现及 BF16 边界处理。发布说明未报告整模型推理收益。",
+      "insight": "核对低精度注意力时，应验证缩放分组穿过因果边界的情况，并计入边界回退和原始 BF16 V 的保留成本。",
+      "boundary": "证据限于 SM100 的预发布内核与指定布局。KV Cache 实际驻留字节、生产服务表现及昇腾支持需要单独核对。",
+      "source": "https://github.com/Dao-AILab/flash-attention/releases/tag/fa4-v4.0.0.beta41",
+      "locator": "What's Changed 中的 #3022，原合入记录的因果边界处理说明",
+      "topic": "operators-layout-low-precision.html",
+      "topic_label": "布局与低精度执行"
+    },
+    {
       "id": "cannbot-dsl-083",
       "date": "2026-11-12",
       "date_basis": "PyPI上架日期，官方版本说明",
@@ -307,6 +329,25 @@
           "label": "数据搬运与片上复用"
         }
       ]
+    },
+    {
+      "id": "mi300x-mxfp4-lut",
+      "date": "2026-11-26",
+      "date_basis": "AMD ROCm 官方文章时间",
+      "kind": "产业工程报告",
+      "priority": "重点研读",
+      "title": "MI300X：MXFP4 解包查表改进 BF16 MoE 算子",
+      "platform": "AMD Instinct MI300X · AITER / FlyDSL",
+      "challenge": "低比特权重解包挤占标量与向量指令发射",
+      "route": "融合与启动优化",
+      "mechanism": "MXFP4 E2M1 权重以 E8M0 分组缩放，查表解包成 BF16 后交给矩阵核。",
+      "result": "单卡、同 tile、合成路由 1—8192 token 时，两个 MoE GEMM 合计加速 2.02–2.38 倍，对照为未合入的参考解包。",
+      "insight": "按硬件区分低比特存储、解包和实际矩阵计算，并单测解包、排序和完整请求开销。",
+      "boundary": "未计路由排序和整模型服务时延。比较只说明该版本解包优化，不能代替目标硬件实测。",
+      "source": "https://rocm.blogs.amd.com/artificial-intelligence/gfx942-moe-mxfp4/README.html#kernel-time-on-mi300x",
+      "locator": "Table 7，a16wmix kernels，Limitations",
+      "topic": "operators-fusion-launch.html",
+      "topic_label": "融合与启动优化"
     }
   ],
   "experiments": [

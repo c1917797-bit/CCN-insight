@@ -1,4 +1,4 @@
-import { readSelectedLanguage, subscribeSelectedLanguage, normalizeSelectedLanguage } from './lri-selected-language.js';
+import { readSelectedLanguage, subscribeSelectedLanguage, normalizeSelectedLanguage } from './lri-selected-language.js?v=8f9dca650985';
 
 /* LRI Motion Scene: instance-owned clock, responsive layout and lifecycle.
  * SVG files remain declarative assets. Shadow DOM is not a security sandbox.

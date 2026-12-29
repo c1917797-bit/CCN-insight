@@ -1,5 +1,5 @@
-import './foundation-player.js';
-const response=await fetch('compression-lessons.json');
+import './foundation-player.js?v=f59d40e3fa9a';
+const response=await fetch('compression-lessons.json?v=83028ad062af');
 if(!response.ok)throw new Error('原理课程读取失败');
 const data=await response.json();
 for(const player of document.querySelectorAll('lri-foundation-lesson')){

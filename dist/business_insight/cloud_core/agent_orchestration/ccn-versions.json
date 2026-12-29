@@ -1,0 +1,28 @@
+{
+  "pages": {
+    "acceptance.html": "4f6d9a1204d5e1f3d729",
+    "agent-routing.html": "51600e541e04061417af",
+    "coordination.html": "6c50b3e3e4b81d199d39",
+    "decision-admission.html": "885e85812d9aa5bf93ee",
+    "decision-allocation.html": "769844380ebb2ee00c18",
+    "decision-dispatch.html": "93ad93a697580f4b5f31",
+    "decision-ordering.html": "9209b10c1cf739d55afc",
+    "heft-coffee.html": "8d371bfdf26edfcaf142",
+    "index.html": "f20e389c9eb447f7e8a0",
+    "inference-batching.html": "fdabc54c5464008bbcec",
+    "intake.html": "bbcfe63d43b6e1241340",
+    "model-routing.html": "9dc3bf474ab1271d8943",
+    "planning.html": "e57e8e18ce7d106a084e",
+    "reading-murakkab.html": "9ce8b5e5a751a1c4b9d5",
+    "recovery.html": "8cf1fd64607161c3c956",
+    "research-mapping.html": "fd444867e4448859e90b",
+    "research-sharing.html": "4ec1395b816bc7e6e9ac",
+    "research-workflow.html": "57ca00d24105abf5ba32",
+    "resource-placement.html": "a64face41285b1c90978",
+    "runtime-rescheduling.html": "68bed34c93765dd323d9",
+    "scheduling.html": "d183ea42e8f38598cb0e",
+    "tool-scheduling.html": "9026d9273a495f401508",
+    "workflow-scheduling.html": "a731a40b0487a8bda56c"
+  },
+  "schema": "ccn.pages.v1"
+}

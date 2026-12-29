@@ -25,16 +25,20 @@ class Page(HTMLParser):
 
 def verify():
     data = json.loads(FEED.read_text(encoding='utf-8'))
-    assert data['month'] == '2026-11' and data['reviewed_at'] == '2026-11-24'
+    assert data['month'] == '2026-11' and data['reviewed_at'] == '2026-12-02'
     assert '定向' in data['scope'] and '全量' in data['scope']
     rows = data['events']
     assert len(rows) >= 12 and len({r['id'] for r in rows}) == len(rows)
     assert {'学术论文','产业版本','产业工程报告'} <= {r['kind'] for r in rows}
     page = Page(OUT / 'operators.html')
+    overview = (OUT / 'operators.html').read_text(encoding='utf-8')
+    assert '截至11月24日' not in overview and '11 月 1—30 日' in overview
+    assert 'past-november' in page.ids and 'december-2026.html#domain-operators' in page.links
+    assert overview.index('把内核收益换算到用户等待时间') < overview.index('11 月算子研究回顾')
     assert {'view-updates','november-events','october-events','event-mooncake-v5'} <= page.ids
     assert 'details' not in page.tags
     for row in rows:
-        assert row['date'].startswith('2026-11') and date.fromisoformat(row['date']) <= date.fromisoformat(data['reviewed_at'])
+        assert row['date'].startswith('2026-11') and date.fromisoformat(row['date']) <= date.fromisoformat('2026-11-30')
         assert row['priority'] in {'重点研读','跟踪'}
         for key in ['title','date_basis','platform','challenge','route','mechanism','result','insight','boundary','locator']:
             assert isinstance(row.get(key),str) and row[key].strip(), (row['id'],key)
@@ -56,7 +60,8 @@ def verify():
             assert url in page.links, (row['id'], url)
             assert target_page.links.count('operators.html#nov-event-' + row['id']) == 1, (row['id'], url)
             if target_anchor: assert target_anchor in target_page.ids, (row['id'], url)
-            assert '本期资料核对至'+data['reviewed_at'] in (OUT / target).read_text(encoding='utf-8')
+            assert '以下资料核对至'+data['reviewed_at'] in (OUT / target).read_text(encoding='utf-8')
+            assert 'december-2026.html#domain-operators' in target_page.links
         if row.get('date_source'): assert urlsplit(row['date_source']).scheme == 'https'
     # These mechanisms do not have a directly reviewed event in this monthly set.
     # An empty state is preferable to implying that an unrelated paper covers them.

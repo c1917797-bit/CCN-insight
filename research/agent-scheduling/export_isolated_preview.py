@@ -6,8 +6,11 @@ import hashlib
 import json
 import re
 import zipfile
+import sys
 
 ROOT = Path(__file__).parent
+sys.path.insert(0, str(ROOT.resolve().parents[1]))
+from scripts import site_freshness
 BASE = 'business_insight/cloud_core/agent_orchestration/'
 SOURCE = ROOT / 'site' / BASE
 OUT = ROOT / 'outputs'
@@ -83,6 +86,13 @@ def main():
         files[BASE + f'{stem}.{version}.{extension}'] = content
     assets = evidence_assets()
     files.update(assets)
+    pages = {}
+    for name in sorted(files):
+        if name.endswith('.html'):
+            filename = Path(name).name
+            files[name] = pages[filename] = site_freshness.stamp(filename, files[name])
+    files[BASE + site_freshness.RUNTIME] = site_freshness.JS
+    files[BASE + site_freshness.MANIFEST] = site_freshness.manifest(pages)
     entry = '/' + BASE + 'index.html'
     files['index.html'] = f'''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>Agent 调度研究报告</title>
 <script>location.replace("{entry}" + location.search + (location.hash || "#analysis"));</script>

@@ -1,6 +1,7 @@
 from pathlib import Path
 import json,re
 from html import escape
+from urllib.parse import urlsplit
 root=Path(__file__).resolve().parents[1]; src=root/'research/ai-infra/imported'; out=root/'dist/ai-infra'
 import sys
 sys.path.insert(0,str(root))
@@ -26,6 +27,6 @@ for filename in ['compression.html','compression-foundations.html']:
     html=(out/filename).read_text(encoding='utf-8')
     for href in re.findall(r'(?:href|src)="([^"]+)"',html):
         if href.startswith(('http','/','#')): continue
-        assert (out/href.split('#')[0]).exists(), href
+        assert (out/urlsplit(href).path).exists(), href
 assert sum(1 for x in topics)==16
 print(f'PASS: {len(topics)} dossiers, {len(cards)} complete cards, {len(refs)} resolved citations; local lessons and navigation')

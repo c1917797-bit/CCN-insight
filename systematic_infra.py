@@ -27,7 +27,7 @@ def render_topic(topic):
     routes, evidence, plans = topic.get('routes'), topic.get('evidence'), topic.get('validation')
     if not all(isinstance(x, list) and len(x) >= 2 for x in (routes, evidence, plans)):
         raise ValueError('Each topic requires at least two routes, sources, and validation plans')
-    overview = ('<div class="sys-overview"><p class="sys-meta">系统研究 · 核对至 2026-11-24</p><p><strong>研究问题：</strong>'+escape(topic['question'])+'</p>'
+    overview = ('<div class="sys-overview"><p class="sys-meta">基础研究 · 核对至 2026-11-24</p><p><strong>研究问题：</strong>'+escape(topic['question'])+'</p>'
                 '<p><strong>研究边界：</strong>'+escape(topic['boundary'])+'</p></div>')
     cards = []
     for item in routes:
@@ -85,7 +85,7 @@ def build(root):
         html, count = re.subn(r'(<section class="prose action-panel" id="action">.*?)(</section>)', lambda m: m.group(1)+plans+m.group(2), html, count=1, flags=re.S)
         if count != 1:
             raise ValueError('Missing action in '+topic['id'])
-        html, count = re.subn(r'(<section class="prose" id="references">.*?)(</section>)', lambda m: m.group(1)+'<p><a href="source-audit-20261124.html">查看本轮信息源覆盖与候选</a></p>'+m.group(2), html, count=1, flags=re.S)
+        html, count = re.subn(r'(<section class="prose" id="references">.*?)(</section>)', lambda m: m.group(1)+'<p><a href="source-audit-20261124.html">查看 11 月 24 日的来源与候选</a></p>'+m.group(2), html, count=1, flags=re.S)
         if count != 1:
             raise ValueError('Missing source section in '+topic['id'])
         html = html.replace('</head>', '<link rel="stylesheet" href="systematic-infra.css"></head>', 1)

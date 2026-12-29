@@ -4,6 +4,7 @@ from html import escape
 from math import isfinite
 import re
 from urllib.parse import urlsplit
+from scripts.site_freshness import stamp
 
 
 def h(value):
@@ -119,7 +120,7 @@ def render(digest):
     toc = ''.join(f'<a href="#{key}"><span>{i+1:02}</span>{h(articles[i]["title"])}</a>'
                   for i, key in enumerate(ids))
     body = ''.join(_article(a, i, articles) for i, a in enumerate(articles))
-    return f"""<!doctype html>
+    page = f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="referrer" content="no-referrer">
 <style>{_CSS}</style></head>
@@ -147,6 +148,7 @@ def render(digest):
 </main>
 <footer class="wrap">文中数据来自所列论文及项目公开材料。各项测试的模型、硬件和负载不同，结果应在对应条件下解读。</footer>
 <script>{_JS}</script></body></html>"""
+    return stamp(digest['scope_id'] + '-issue.html', page, inline=True)
 
 
 _CSS = """

@@ -325,7 +325,7 @@ def export_ledgers(output):
             from scripts.public_issue import render
             from scripts.issue_links import validate_issue
             history = validate_issue(digest, tables)
-            (output / (scope['scope_id']+'-issue.html')).write_text(render(digest), encoding='utf-8')
+            (output / (scope['scope_id']+'-issue.html')).write_bytes(render(digest).encode('utf-8'))
             if history:
                 (output / (scope['scope_id']+'-history.json')).write_text(
                     json.dumps(history, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')

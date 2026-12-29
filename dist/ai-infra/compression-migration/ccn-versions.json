@@ -1,0 +1,17 @@
+{
+  "pages": {
+    "archive.html": "4d482b7bb40f211a1019",
+    "candidates-1.html": "395137673a9d3d4807be",
+    "candidates-2.html": "a41f0bfac1db4038002d",
+    "index.html": "0b689ebc52a6e8d2d3e4",
+    "insights.html": "024b9e1884adf42c8ae2",
+    "report-ascend-2026-10-20261008-v1.html": "5367851aabc20b13ca34",
+    "report-ascend-2026-10-20261008-v2.html": "d156e4220c4a6ec1f3d2",
+    "report-ascend-2026-10-20261008-v3.html": "4270dbd226c56285973f",
+    "report-ascend-2026-10-20261009-v4.html": "33d70190e2edbf05c9ff",
+    "report-ascend-2026-10-20261009-v5.html": "220e7375c77c7572335c",
+    "report-ascend-2026-10-20261015-v6.html": "6f09070760cede450c96",
+    "updates.html": "874217933eb38464437d"
+  },
+  "schema": "ccn.pages.v1"
+}

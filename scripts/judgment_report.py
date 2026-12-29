@@ -5,6 +5,7 @@ import math
 from pathlib import Path
 import re
 from urllib.parse import urlencode
+from scripts.site_freshness import stamp
 
 DECISIONS = dict(promote='纳入专题', track='保留观察', exclude='不纳入本期', pending='待核')
 DEPTH = dict(scan='全文文本筛查', sections='全文文本筛查及重点段落核对', full='逐页细读')
@@ -127,5 +128,6 @@ def render(digest, labels, papers):
 <a href="{topic}">{esc(labels[c["topic"]])} →</a></footer>
 </div></article>''')
     shell = Path(__file__).with_name('judgment_report.html').read_text('utf8')
-    return (shell.replace('@@NAV@@',''.join(links)).replace('@@SLIDES@@',''.join(slides))
+    page = (shell.replace('@@NAV@@',''.join(links)).replace('@@SLIDES@@',''.join(slides))
             .replace('@@DATE@@',esc(rev['date'])).replace('@@PERIOD@@',esc(period)))
+    return stamp(digest['scope_id'] + '-report.html', page, inline=True)
