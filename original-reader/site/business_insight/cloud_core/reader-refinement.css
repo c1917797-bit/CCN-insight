@@ -662,3 +662,67 @@ body[data-compression-view="updates"] #monthly{margin-top:12px;padding-top:0}
  .revision-content dl{grid-template-columns:minmax(0,1fr);gap:2px}
  .revision-content dd+dt{margin-top:7px}
 }
+/* Training-free evidence, scoped to the current reviewed edition. */
+.tf-shortcut{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;margin:12px 0;padding:13px 18px;border:1px solid #cadee3;background:#f3f9f9;border-radius:12px;font-size:14px;line-height:1.75;color:#12344a}
+.tf-shortcut a,.tf-guide a{color:#006d71;text-underline-offset:3px;overflow-wrap:anywhere}
+.tf-shortcut a:hover,.tf-guide a:hover{text-decoration:underline}
+.tf-shortcut strong{color:#154758}
+#monthly .tf-guide{display:block;--ink:#132f43;--muted:#526a80;--line:#d5e1e9;container-type:inline-size;margin:16px 0 20px;padding:0;min-width:0;background:#fff;border:1px solid #cbdae5;border-radius:16px;overflow:clip;box-shadow:0 6px 22px #14385008;color:var(--ink);scroll-margin-top:106px}
+.tf-guide *{box-sizing:border-box}
+#monthly .tf-heading{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;margin:0;padding:18px 22px;background:linear-gradient(112deg,#112f45,#0e4459 70%,#126263);color:#eaffff;border:0;border-radius:0}
+#monthly .tf-heading h3{margin:0;color:white;font-size:21px;line-height:1.35;letter-spacing:.03em}
+.tf-heading span{font-size:13px;color:#cbebee}
+#monthly .tf-switch{display:flex;flex-wrap:wrap;gap:7px;margin:16px 20px 10px;padding:0}
+#monthly .tf-guide button{cursor:pointer;min-height:36px;border:1px solid var(--line);border-radius:8px;padding:6px 13px;color:#31506a;font:inherit;font-weight:600;font-size:14px;line-height:1.55;background:white;box-shadow:none;text-align:left;white-space:normal}
+#monthly .tf-guide button:hover{border-color:#308c89;background:#f3fafa}
+#monthly .tf-guide button[aria-pressed=true]{color:white;background:#096c6c;border-color:#096c6c}
+.tf-guide :is(button,input,select,a,summary):focus-visible{outline:3px solid #1d82ba;outline-offset:2px}
+#monthly .tf-guide p{font-size:15px;line-height:1.78;color:#304d64;margin:10px 0;max-width:none;overflow-wrap:anywhere}
+#monthly .tf-guide .tf-lead{font-size:clamp(17px,2.1cqw,20px);line-height:1.5;margin:12px 21px 4px;color:var(--ink);font-weight:750}
+#monthly .tf-guide .tf-why{font-size:14px;color:var(--muted);margin:0 21px 12px}
+#monthly .tf-tools{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;margin:14px 20px}
+#monthly .tf-tools :is(input,select){min-width:0;width:100%;height:39px;background:#fff;border:1px solid #c8d8e3;border-radius:8px;font-size:14px;padding:0 10px;color:var(--ink)}
+.tf-count{font-size:13px;color:var(--muted);white-space:nowrap;min-width:3.3em;text-align:right}
+#monthly .tf-board{border-block:1px solid var(--line);display:grid;grid-template-columns:minmax(224px,29%) minmax(0,1fr);align-items:stretch}
+#monthly .tf-list{position:relative;display:flex;flex-direction:column;gap:7px;padding:12px;min-height:100%;height:0;max-height:100%;overflow:auto;scrollbar-width:thin;scrollbar-color:#97bdc2 #edf4f6;overscroll-behavior:contain;background:#f4f8fa;border-right:1px solid var(--line)}
+#monthly .tf-list button{display:grid;gap:2px;padding:11px 12px;flex-shrink:0;width:100%;min-height:0;overflow-wrap:anywhere;font-weight:400}
+#monthly .tf-list button[aria-pressed=true]{background:#e2f5f2;color:#035757;border-color:#489993;box-shadow:inset 4px 0 #087772}
+#monthly .tf-list button span{font-size:12px;line-height:1.5;color:var(--muted);font-variant-numeric:tabular-nums}
+#monthly .tf-list button strong{font-size:15px;color:inherit;line-height:1.55}
+#monthly .tf-list button small{color:inherit;font-size:13px;line-height:1.55}
+#monthly .tf-panel{padding:21px 24px;min-width:0;border:0;background:#fff;margin:0;border-radius:0;box-shadow:none}
+#monthly .tf-meta{display:flex;gap:6px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap;color:var(--muted);font-size:13px}
+#monthly .tf-meta strong{font-size:15px;color:#153f5d}
+#monthly .tf-meta span:last-child{margin-left:auto}
+#monthly .tf-meta span:nth-child(2){color:#08665d;background:#e6f4f1;padding:3px 8px;border-radius:5px;font-weight:600}
+.tf-shortcut[hidden]{display:none}
+@media(max-width:760px){#monthly .tf-guide{scroll-margin-top:160px}}
+#monthly .tf-guide h4{font-size:clamp(18px,2.3cqw,23px);line-height:1.5;margin:12px 0 5px;color:var(--ink);overflow-wrap:anywhere}
+#monthly .tf-guide .tf-setup{font-size:13px;color:var(--muted);margin:4px 0 12px}
+#monthly .tf-result{padding:12px 15px;border-radius:9px;background:#eef6fa}
+#monthly .tf-result p{margin:0;color:#113a55;font-variant-numeric:tabular-nums}
+#monthly .tf-guide p strong{color:#00706c;margin-right:10px;display:inline-block}
+#monthly .tf-links{display:flex;gap:7px 17px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px;margin:14px 0 0;font-size:14px;line-height:1.65}
+#monthly .tf-guide details{padding:0 20px;margin:0;border:none;border-bottom:1px solid var(--line);border-radius:0;background:white;box-shadow:none}
+#monthly .tf-guide details:last-child{border-bottom:0}
+#monthly .tf-guide summary{padding:13px 0;cursor:pointer;font-size:14px;color:#155671;font-weight:650;line-height:1.65}
+#monthly .tf-guide details[open]{padding-bottom:14px}
+#monthly .tf-watch p+p{border-top:1px solid var(--line);padding-top:10px}
+#monthly .tf-watch time{color:var(--muted);font:13px ui-monospace,monospace;margin-right:10px}
+#monthly .tf-watch a{display:inline-block;font-weight:650;margin-right:12px}
+#monthly .tf-guide details .tf-switch{margin:3px 0 12px}
+#monthly .tf-lab-body{background:#f4f9fa;padding:12px 16px;border-radius:10px}
+#monthly .tf-lab-body h4{margin-top:0;font-size:17px}
+@container(max-width:735px){
+ #monthly .tf-board{display:block}
+ #monthly .tf-list{display:flex;flex-direction:row;align-items:stretch;min-height:0;max-height:none;height:auto;border:0;border-bottom:1px solid var(--line);scroll-snap-type:x proximity;overscroll-behavior:auto}
+ #monthly .tf-list button{width:min(222px,72cqw);scroll-snap-align:start}
+ #monthly .tf-panel{padding:15px}
+ #monthly .tf-tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;margin:10px 14px}
+ #monthly .tf-tools input{grid-column:1/-1}
+ #monthly .tf-switch{margin:12px 14px}
+ #monthly .tf-guide .tf-lead,#monthly .tf-guide .tf-why{margin-inline:14px}
+ #monthly .tf-heading{padding:14px}
+ #monthly .tf-guide button{padding:6px 9px;font-size:13px}
+ #monthly .tf-guide details{padding-inline:14px}
+}

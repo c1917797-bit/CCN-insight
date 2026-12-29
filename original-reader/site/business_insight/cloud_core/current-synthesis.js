@@ -243,6 +243,8 @@ function renderMonthlyDigest(model){
  header.append(el('p',word('推理压缩 · 月度洞察','Inference compression · Monthly insight'),'monthly-digest-eyebrow'),el(home?'h3':'h2',home?word('核心判断','Central assessment'):pick(d,'title')),el('p',windowLabel,'monthly-digest-date'));
  if(home||!d.overview_theme_ids)header.append(el('p',pick(d,'thesis'),'monthly-digest-thesis'));
  root.append(header);
+ if(!home)globalThis.CCNTrainingFree?.mount(root,d,current.locale,current.topics);
+ else globalThis.CCNTrainingFree?.shortcut(root,d,current.locale);
  issueReader(d,root,header,home,word);
  if(d.candidate_audit)globalThis.CCNReviewIndex?.(root,d);
  if(!home){

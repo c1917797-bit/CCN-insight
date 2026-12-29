@@ -9,6 +9,7 @@ import csv
 import datetime as dt
 import io
 import json
+import re
 from pathlib import Path
 import sys
 from urllib.parse import urlsplit
@@ -72,6 +73,69 @@ def validate_editorial_chain(scope_id, period, cutoff, tables, materials):
     if selected != material.keys() or len(stories) != len(selected):
         raise ValueError('The monthly selection must retain one story per reviewed paper')
     return selected
+
+
+def validate_training_free(d, materials, topics):
+    """Keep the research reading list independent of the historical screening decisions."""
+    f = d['training_free']
+    period = d['period_id']
+    reviewed = date(f['reviewed'])
+    if reviewed < d['cutoff'] or not f.get('coverage') or not d.get('candidate_audit'):
+        raise ValueError('Missing research coverage or invalid review date')
+    pool = {r['paper_id']: r for r in materials if r['review_status'] != 'discovery_only'}
+    if f['first_published'] != sum(r['verified_first_published'].startswith(period) for r in pool.values()):
+        raise ValueError('Incorrect submission-month count')
+    if [t['id'] for t in f['tracks']] != ['vision', 'text', 'control']:
+        raise ValueError('Study tracks must separate modalities from trained controls')
+    entries, seen = {}, set()
+    for e in f['entries']:
+        for k in ('id', 'name', 'locator', 'tag', 'question', 'metric', 'setup', 'mechanism', 'result', 'caveat', 'test'):
+            if not isinstance(e.get(k), str) or not e[k].strip():
+                raise ValueError('Missing study field: ' + k)
+        if e['id'] in entries or not re.fullmatch('[a-z0-9-]+', e['id']) or date(e['date']) > reviewed:
+            raise ValueError('Invalid or duplicate study')
+        entries[e['id']] = e
+        if e['track'] not in {'vision','text','control'} or e['prep'] not in {'online','calib','grad','runtime','fit'} or (
+                (e['prep'] == 'fit') != (e['track'] == 'control')):
+            raise ValueError('Parameter fitting must be a separate control')
+        if not e['topics'] or not set(e['topics']) <= topics:
+            raise ValueError('Unknown study topic')
+        u = urlsplit(e['url'])
+        paper = e.get('paper')
+        if paper:
+            if not re.fullmatch(r'\d{4}\.\d{4,5}v[1-9]\d*', paper) or u.netloc != 'arxiv.org' or u.path not in ('/pdf/'+paper, '/html/'+paper):
+                raise ValueError('Study must cite its exact arXiv revision')
+            key = paper.split('v')[0]
+            if key in pool and (e.get('candidate') != key or pool[key]['verified_first_published'] != e['date']):
+                raise ValueError('Study does not match the discovery ledger')
+            if key not in pool and 'candidate' in e:
+                raise ValueError('Extra source included in original ledger count')
+        else:
+            key = e['url']
+            if 'candidate' in e:
+                raise ValueError('Engineering records are not paper candidates')
+        if key in seen:
+            raise ValueError('Duplicate study source')
+        seen.add(key)
+    for day, paper, name, question in f.get('watch', []):
+        key = paper.split('v')[0]
+        if (not re.fullmatch(r'\d{4}\.\d{4,5}v[1-9]\d*', paper) or key in seen
+                or date(day) > reviewed or not name.strip() or not question.strip()):
+            raise ValueError('Invalid or duplicate follow-up reference')
+        seen.add(key)
+    for t in f['tracks']:
+        if entries[t['first']]['track'] != t['id'] or not all(t.get(k) for k in ('lead','label','why')):
+            raise ValueError('Invalid study track')
+    if not f['protocols'] or not f['links']:
+        raise ValueError('No experimental protocols or implementation references')
+    for row in f['protocols']:
+        if len(row) < 6 or not all(row[:5]) or not set(row[5:]) <= entries.keys():
+            raise ValueError('Incomplete study protocol or unknown study')
+    urls = [e[k] for e in f['entries'] for k in ('url','code') if k in e] + [url for name,url,note in f['links']]
+    for url in urls:
+        u = urlsplit(url)
+        if u.scheme != 'https' or u.netloc not in {'github.com', 'arxiv.org', 'docs.vllm.ai'}:
+            raise ValueError('Invalid study reference')
 
 
 def validate_digest(scope, tables):
@@ -164,6 +228,8 @@ def validate_digest(scope, tables):
             if not item.get(f, '').strip():
                 raise ValueError('Incomplete comparison')
     materials = [r for r in tables[MATERIAL_TABLE] if r['scope_id'] == scope['scope_id']]
+    if 'training_free' in d:
+        validate_training_free(d, materials, topics)
     if len({r['paper_id'] for r in materials}) != len(materials):
         raise ValueError('Duplicate paper in the discovery ledger')
     for row in materials:
@@ -301,12 +367,17 @@ def export_candidates(output, tables, digest, materials):
 
 def export_ledgers(output):
     tables = canonical_tables()
+    guides = []
     legacy_periods = set()
     for scope in tables['ic_monthly_scopes']:
         if not scope.get('digest_json'):
             continue
         validate_digest(scope, tables)
         digest = json.loads(scope['digest_json'])
+        if digest.get('training_free'):
+            guides.append(dict(period_id=digest['period_id'], scope_id=digest['scope_id'],
+                               reviewed=digest['training_free']['reviewed'],
+                               tracks=[{k:t[k] for k in ('first','label')} for t in digest['training_free']['tracks'][:2]]))
         materials = [r for r in tables[MATERIAL_TABLE] if r['scope_id'] == scope['scope_id']]
         matrix = [['论文ID', '标题', '发现日期列表', '发现入口', '发现入口publishedAt（未核实原始首发）', '原文核实首发日期', '关键词命中', '阅读层级', '选择状态', '理由或核查边界', '原文', '版本', '核查定位']]
         for r in sorted(materials, key=lambda r: (not r['keyword_candidate'], r['paper_id'])):
@@ -339,6 +410,9 @@ def export_ledgers(output):
             if scope['period_id'] not in legacy_periods:
                 (output / f'{scope["period_id"]}-{name}.csv').write_bytes(blob)
         legacy_periods.add(scope['period_id'])
+    if guides:
+        last = max(guides, key=lambda x: (x['period_id'],x['reviewed'],x['scope_id']))
+        (output / 'training-free-index.json').write_bytes(json.dumps(last, ensure_ascii=False).encode())
 
 
 if __name__ == '__main__':

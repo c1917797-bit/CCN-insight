@@ -556,6 +556,7 @@ function renderSourceEntryLinks(entries,sources,parent){
 function renderChannels(){
  if(!state.directoryReady||!Array.isArray(state.data.source_families))return;
  const parent=$('channel-cards');parent.replaceChildren();parent.removeAttribute('role');parent.removeAttribute('aria-labelledby');
+ globalThis.CCNTrainingFree?.entry(parent,state.locale);
  const coverageLink=element('a',mapText('查看资料覆盖与阅读状态 →','View collection and review coverage →'),'source-coverage-link');coverageLink.href='#source-inventory-audit';parent.append(coverageLink);
  if(document.querySelector('script[src^="local-content-adapter.js"]')){
   const run=currentCollectionRun(),scope=(state.scopes||[]).find(row=>row.scope_id===state.scope);
@@ -2019,6 +2020,17 @@ function candidateAuditIndex(parent,d,topicId=''){
    const level=makeSelect(mapText('全部阅读深度','All review levels'),r?{deep:mapText('首轮正文','First pass sections'),recheck:mapText('本轮全文复核','All follow-up checks'),sections:mapText('本轮重点段落','Follow-up sections'),...(r.depth.scan?{scan:mapText('全文文本筛查','Text screening')}:{} )}:{deep:mapText('正文指定章节','Selected sections'),abstract:mapText('仅摘要','Abstract only')});
    const batch=makeSelect(mapText('全部批次','All batches'),{new:mapText('关键词补查','Follow-up'),first:mapText('关键词首轮','Initial'),targeted:mapText('定向补充','Targeted')});
    const cross=makeSelect(mapText('全部研究领域','All research areas'),{agent:mapText('关联 Agent 调度','Also in Agent scheduling')});
+   const research=d.training_free&&state.locale!=='en'?makeSelect('全部研究线索',{verified:'免训练专题已核',vision:'多模态线索',text:'语言模型线索',free:'免训练或 PTQ 线索'}):null;
+   const reviewed=new Set(d.training_free?.entries.filter(e=>e.track!=='control').map(e=>e.candidate).filter(Boolean));
+   function inResearch(p){
+    if(!research?.value)return true;
+    if(research.value==='verified')return reviewed.has(p.id);
+    const text=[p.title,p.reason,p.recheck?.finding_zh].join(' ');
+    const match={vision:/multimodal|multi-modal|vision.language|\b(?:vlms?|mllms?)\b|visual|video|image|audio|多模态|视觉|图文|视频|音频/i,
+     text:/\b(?:llms?|slms?|lms?|moe|gdn)\b|language model|linear attention|text generation|语言模型|线性注意力|文本生成/i,
+     free:/training[ -]free|post[ -]training|\bPTQ\b|without (?:re)?training|免训练|无需训练|训练后量化/i};
+    return match[research.value].test(text);
+   }
    const clear=element('button',mapText('重置筛选','Reset'));clear.type='button';controls.append(clear);
    const list=element('ol','','candidate-review-list'),nav=element('div','','candidate-review-nav');
    const prev=element('button',mapText('上一页','Previous')),next=element('button',mapText('下一页','Next')),counter=element('span');
@@ -2028,11 +2040,12 @@ function candidateAuditIndex(parent,d,topicId=''){
    const origin=p=>p.targeted?'targeted':p.first?'first':'new';
    const render=()=>{
     const query=search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    const matches=papers.filter(p=>(!topics.value||subjects(p).includes(topics.value))&&(!choice.value||p.status===choice.value||p.recheck?.decision===choice.value)
+    const matches=papers.filter(p=>inResearch(p)&&(!topics.value||subjects(p).includes(topics.value))&&(!choice.value||p.status===choice.value||p.recheck?.decision===choice.value)
      &&(!level.value||level.value===(p.deep?'deep':'abstract')||(p.recheck&&(level.value==='recheck'||level.value===p.recheck.depth)))&&(!batch.value||origin(p)===batch.value)&&(!cross.value||p.agent)
      &&query.every(s=>[p.id+p.version,p.title,p.reason,p.locator,p.recheck?.finding_zh,p.recheck?.locator,p.recheck?.limit_zh,...subjects(p).map(k=>labels[k]),p.agent?'Agent 调度 '+p.agent_locator:''].join(' ').toLowerCase().includes(s)));
     const from=pageNo*8,to=Math.min(from+8,matches.length);
     status.textContent=matches.length?mapText('共 '+matches.length+' 篇 · 显示 '+(from+1)+'–'+to,matches.length+' results · '+(from+1)+'–'+to):mapText('当前组合没有匹配论文，可更换方向或关键词。','No results. Try another topic or term.');
+    if(research?.value&&research.value!=='verified')status.textContent+=' · 关键词线索，需逐篇确认训练条件';
     list.replaceChildren();list.start=from+1;
     for(const p of matches.slice(from,to)){
      const li=element('li'),a=element('a',p.title+' ↗');a.href='https://arxiv.org/abs/'+p.id+p.version;a.target='_blank';a.rel='noopener noreferrer';
@@ -2050,6 +2063,8 @@ function candidateAuditIndex(parent,d,topicId=''){
       const tag=element('a',labels[id],'candidate-review-topic');
       tag.href='topic.html?'+new URLSearchParams({topic:id,month:d.period_id,scope:d.scope_id,paper:p.id})+'#topic-monthly-review';li.append(tag);
      }
+     const focus=d.training_free?.entries.find(row=>row.candidate===p.id);
+     if(focus&&state.locale!=='en'&&globalThis.CCNTrainingFree)li.append(globalThis.CCNTrainingFree.entryLink(d,focus));
      if(p.agent){
       const report=element('a',mapText('Agent 调度 · '+p.agent_status+' · ','Agent scheduling · ')+p.agent_locator+' →','candidate-review-topic');
       report.href='agent_orchestration/#publication-'+encodeURIComponent(p.agent);li.append(report);
@@ -2060,7 +2075,7 @@ function candidateAuditIndex(parent,d,topicId=''){
     counter.textContent=(pageNo+1)+' / '+Math.ceil(matches.length/8);
    };
    controls.addEventListener('input',()=>{pageNo=0;render();});
-   clear.addEventListener('click',()=>{for(const node of [search,choice,level,batch,cross])node.value='';topics.value=topicId;pageNo=0;render();search.focus();});
+   clear.addEventListener('click',()=>{for(const node of [search,choice,level,batch,cross,research])if(node)node.value='';topics.value=topicId;pageNo=0;render();search.focus();});
    for(const [node,delta] of [[prev,-1],[next,1]])node.addEventListener('click',()=>{pageNo+=delta;render();controls.scrollIntoView({block:'start'});});
    render();
   }catch(e){loaded=false;status.textContent=mapText('暂时无法读取。可下载核对表，或收起后重试。','Index unavailable. Download the CSV or reopen to retry.');}
@@ -2095,6 +2110,7 @@ function renderTopicMonth(parent){
  const status=element('p',windowText+(checked?mapText(' · 本专题月度证据最近核对 ',' · Latest topic evidence check ')+checked:''),'meta');
  section.append(status);
  const digest=edition.digest_json?JSON.parse(edition.digest_json):null;
+ globalThis.CCNTrainingFree?.shortcut(section,digest,state.locale,compressionTopicId());
  if(digest?.candidate_audit)candidateAuditIndex(section,digest,compressionTopicId());
  if(!papers.length){
   section.append(element('p',digest?.recheck?mapText('首轮未收录本专题论文。','No papers in the initial selection.'):mapText('本版暂无入选本专题的论文。','This edition contains no selected papers for this topic.')),link);return;
@@ -2392,6 +2408,7 @@ function renderTopicCatalog(){
  const heading=element('header','','topic-catalog-head');
  heading.append(element('p',mapText('持续研究 · 专题目录','CONTINUOUS RESEARCH · TOPICS'),'science-eyebrow'),element('h3',mapText('技术专题','Research topics')),element('p',mapText('按研究问题查找专题，直接阅读原理、技术路线、原文结果与比较判断。','Find a topic by research question and open its principles, methods, primary results and comparisons.')));
  const mapLink=element('a',mapText('查看技术地图 →','View the technology map →'));mapLink.href='#view-topics';mapLink.dataset.view='topics';heading.append(mapLink);root.append(heading);
+ globalThis.CCNTrainingFree?.entry(heading,state.locale);
  const topics=ordered(state.data.compression_topics),controls=element('div','','topic-catalog-controls');
  const search=element('input');search.type='search';search.id='topic-catalog-query';search.value=topicCatalogState.query;search.placeholder=mapText('搜索专题或研究问题，例如 权重、量化、KV','Search topics or questions, e.g. weights, quantization, KV');search.setAttribute('aria-label',mapText('搜索技术专题','Search research topics'));
  const filter=(field,labelText,allText)=>{const select=element('select');select.setAttribute('aria-label',labelText);const all=element('option',allText);all.value='';select.append(all);const seen=new Set();for(const topic of topics){const id=topic[field];if(seen.has(id))continue;seen.add(id);const option=element('option',title(mapTerm(id)));option.value=id;select.append(option);}return select;};

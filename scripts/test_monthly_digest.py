@@ -6,6 +6,24 @@ from monthly_digest import canonical_tables, validate_digest, csv_text
 
 
 class MonthlyDigestContracts(unittest.TestCase):
+    def test_training_free_guide(self):
+        from monthly_digest import validate_training_free
+        scope = next(r for r in self.tables['ic_monthly_scopes'] if r['scope_id'] == 'ic-2026-12-reviewed-20261227-v2')
+        data = json.loads(scope['digest_json'])
+        pool = [r for r in self.tables['ic_monthly_materials'] if r['scope_id'] == scope['scope_id']]
+        topics = {r['compression_topic_id'] for r in self.tables['ic_compression_topics']}
+        validate_training_free(data, pool, topics)
+        for key, value in [('track','control'), ('prep','fit'), ('topics',['no-topic']), ('url','http://example.org')]:
+            invalid = copy.deepcopy(data)
+            invalid['training_free']['entries'][0][key] = value
+            with self.assertRaises(ValueError):
+                validate_training_free(invalid,pool,topics)
+        invalid = copy.deepcopy(data)
+        guide = invalid['training_free']
+        guide['watch'][0][1] = next(e['paper'] for e in guide['entries'] if e.get('paper'))
+        with self.assertRaises(ValueError):
+            validate_training_free(invalid, pool, topics)
+
     @classmethod
     def setUpClass(cls):
         cls.tables = canonical_tables()
