@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from urllib.parse import urlencode
 from ccn_cloud_month import EVENTS, LANES, TAGS, TOPICS, validate
+from ccn_inference_review import projection
 
 BASE='/business_insight/cloud_core/'
 CSS="""
@@ -18,6 +19,8 @@ h3{margin:8px 0}p{margin:9px 0}header p{max-width:54em}small,summary,.meta{font-
 article,section,details,aside a{background:white;border:1px solid var(--border);border-radius:12px;padding:17px}
 aside{margin:14px 0;gap:8px}aside a{font-size:14px;padding:5px 13px}aside .active,aside a:hover{color:white;background:var(--green)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:12px}
+.ai-focus{border-left:5px solid var(--green);background:#effaf8;margin:15px 0}
+.ai-focus h2{margin:0 0 8px}.ai-focus aside{padding:0;margin-bottom:0}
 article b,section b{color:var(--green)}blockquote{margin:10px 0;padding:6px 12px;border-left:3px solid #65bbb5;background:#f0f7f7;font-size:14px}
 .filters>*{border:1px solid #adc1cb;min-height:44px;background:white;border-radius:8px;padding:9px;font:inherit;color:var(--text);min-width:0}
 input{flex:1 1 270px}button{cursor:pointer}ol,ul{list-style:none;padding:0;margin:6px 0}li{padding:10px 0;border-top:1px solid var(--border)}
@@ -84,7 +87,22 @@ def reviewed_index(root):
             catalog.setdefault(number,[]).append((guide['reviewed'],link,study))
     return catalog
 
-def render(d,months,catalog=None):
+def review_data(root,d,catalog):
+    review=projection(d,catalog)
+    if review['items']:
+        table=root/'data/compression/tables/ic_compression_topics/rows.jsonl'
+        topics=[v['row'] for v in map(json.loads,table.read_text('utf8').splitlines()) if not v.get('deleted')]
+        review['topic_names']={t['compression_topic_id']:t['title_zh'] for t in topics}
+        for item in review['items']:
+            if not all(review['topic_names'].get(k) for k in item['topics']):
+                raise ValueError('Missing review topic title')
+    return review
+
+def review_topic(month,item,topic):
+    query=urlencode({'topic':topic,'reviewMonth':month,'reviewPaper':item['id']})
+    return BASE+'topic.html?'+query+'#topic-monthly-review'
+
+def render(d,months,catalog=None,review_data=None):
     month=d['period']
     rows=d['rows']
     checks=d['checks']
@@ -95,7 +113,9 @@ def render(d,months,catalog=None):
         if versions:
             cross[r['id']]=max(versions,key=lambda v:(v[2]['paper']==r['id']+r['version'],v[0]))
     events=Counter(r['event'] for r in current)
-    highlights=[r for r in current if r.get('analysis')]
+    reviews=review_data or projection(d,catalog or {})
+    by_id={item['id']:item for item in reviews['items']}
+    highlights=[r for r in current if r.get('analysis') and r['id'] not in by_id]
     incomplete=sum(c['status']!='ok' for c in checks)
     title=month+' · 推理压缩与 AI Infra 追踪'
     out=[f'<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{title}</title><style>{CSS}</style></head><body>',
@@ -104,6 +124,20 @@ def render(d,months,catalog=None):
          f'<p>UTC 事件窗口 {month}-01 至 {d["cutoff"]}，检索于 {d["checked"]}。按论文首投、往期修订、框架发行与行业动态分列。</p>',
          f'<p>本次命中 {events["first"]} 篇首投、{events["revision"]} 篇修订、{events["release"]} 项发布、{events["news"]} 条资讯。下方保留原始出处，自动筛选不能证明免训练条件或实测收益。</p></header>',
          '<aside aria-label="历史月份">'+''.join(f'<a href="{m}.html" class="{"active" if m==month else ""}">{m}</a>' for m in months)+'</aside>']
+    if by_id:
+        topics={}
+        for item in by_id.values():
+            for topic in item['topics']:
+                topics.setdefault(topic,item)
+        lead=next(iter(by_id.values()))
+        out.append(f'<section class="ai-focus"><h2>推理压缩 · AI 复核重点</h2>'
+                   f'<p><b>{esc(lead["name"])}</b>　{esc(lead["judgment"])}</p>'
+                   f'<p class="meta">覆盖 {len(by_id)} 篇论文、{len(topics)} 个专题。核对范围按摘要与正文片段区分，实验数据取自作者。</p>'
+                   f'<aside><a class="active" href="{BASE}index.html?reviewMonth={month}#view-updates">查看本期判断与验证方案 →</a>')
+        for topic,item in topics.items():
+            name=reviews.get('topic_names',{}).get(topic,LANES[TOPICS[topic]][0])
+            out.append(f'<a href="{esc(review_topic(month,item,topic))}">{esc(name)} →</a>')
+        out.append('</aside></section>')
     if cross:
         out.append(f'<aside><a href="#reviewed">专题对照 · {len(cross)} 篇</a><a href="#catalog">检索全部线索</a></aside>')
         out.append('<details id="reviewed"><summary>已核对的专题与实验条件</summary><p>按论文编号关联历次核对记录。链接标明所读版本。遇到新修订时，应重新对照实验条件。</p>')
@@ -133,7 +167,7 @@ def render(d,months,catalog=None):
             where={'section':'模型选读 · 正文','abstract':'模型选读 · 摘要','keyword':'关键词定位 · 摘要'}[a['level']]
             out.append(f'<article><small>{LANES[r["lanes"][0]][0]} · {where} · {r["date"]}</small><h3>{source(r)}</h3><p>{esc(a["method"])}</p><blockquote>… {esc(a["evidence"])} …</blockquote><p><b>待核实　</b>{esc(a["limit"])}</p></article>')
         out.append('</div></details>')
-    else:
+    elif not by_id:
         out.append('<p>本次没有通过校验的自动摘读。以下为题录、原始链接与建议验证的问题。</p>')
     out.append('<h2>各方向有哪些新线索</h2><p class="meta">每条按主要方向计数。点进目录可交叉检索，数量多不代表收益更高。</p><div class="grid">')
     for key,(name,plan) in LANES.items():
@@ -153,9 +187,13 @@ def render(d,months,catalog=None):
         ident=r['id'] if r['kind']=='paper' else ''
         meta=' · '.join(esc(s) for s in [r['date'],EVENTS[r['event']],r['source'],ident+r['version'],tag] if s)
         review=''
+        if r['id'] in by_id:
+            item=by_id[r['id']]
+            link=review_topic(month,item,item['topics'][0])
+            review=f'<a href="{esc(link)}">本期 AI 复核 · {esc(item["paper"])} →</a>'
         if r['id'] in cross:
             day,url,item=cross[r['id']]
-            review=f'<a href="{esc(url)}">专题 · {esc(item["name"])} · 查看实验与限制（{esc(item["paper"])}）→</a>'
+            review+=f'<a href="{esc(url)}">专题 · {esc(item["name"])} · 查看实验与限制（{esc(item["paper"])}）→</a>'
         out.append(f'<li data-areas="{" ".join(r["lanes"])}" data-type="{r["event"]}" data-tag="{r["tag"]}"><small>{meta}{extra}</small>{source(r)}{review}</li>')
     out.append('</ol><button id="more" type="button">再看 40 条</button></section>')
     out.append(f'<details id="audit"><summary>来源核查 · {len(checks)} 个检索入口，{incomplete} 个不完整或失败</summary><p>使用 arXiv 多学科标题检索、Hugging Face 每日推荐、项目发行记录和公开订阅。先按编号去重，再按题名和摘要中的技术词筛选，优先保留直接涉及压缩、免训练与实测的信号。推荐日不代替论文日期。下列数量均为主题筛选前的记录，各入口可能重叠。订阅窗口、延迟收录和检索词都会造成遗漏。</p>')
@@ -167,6 +205,7 @@ def render(d,months,catalog=None):
 
 def export_cloud(root,dist,issues):
     months=[]
+    review_months=[]
     source=root/'data/compression/cloud-monthly'
     for p in sorted(source.glob('*.json'), reverse=True):
         d=json.loads(p.read_text('utf8'))
@@ -175,18 +214,22 @@ def export_cloud(root,dist,issues):
             raise ValueError('Mismatched monthly report')
         months.append(p.stem)
     if not months:
-        (issues/'cloud-index.json').write_text('{"months":[]}',encoding='utf8')
+        (issues/'cloud-index.json').write_text('{"months":[],"review_months":[]}',encoding='utf8')
         return
     folder=dist/'monthly'
     folder.mkdir(exist_ok=True)
     catalog=reviewed_index(root)
     for m in months:
         d=json.loads((source/(m+'.json')).read_text('utf8'))
-        page=render(d,months,catalog)
+        reviews=review_data(root,d,catalog)
+        if reviews['items']:
+            review_months.append(m)
+            (issues/f'ai-review-{m}.json').write_text(json.dumps(reviews,ensure_ascii=False),encoding='utf8')
+        page=render(d,months,catalog,reviews)
         (folder/(m+'.html')).write_text(page,encoding='utf8')
         if m==months[0]:
             (folder/'index.html').write_text(page,encoding='utf8')
-    (issues/'cloud-index.json').write_text(json.dumps({'months':months,'topics':TOPICS}),encoding='utf8')
+    (issues/'cloud-index.json').write_text(json.dumps({'months':months,'topics':TOPICS,'review_months':review_months}),encoding='utf8')
     for path,marker,link in [
         (dist/'index.html','<a class="secondary" href="/business_insight/cloud_core/index.html?',f'<a class="secondary" href="/monthly/">{months[0]} 月度追踪</a>'),
         (dist/'ai-infra/index.html','<a href="methods.html">研究方法</a>','<a href="/monthly/">月度追踪</a>')]:

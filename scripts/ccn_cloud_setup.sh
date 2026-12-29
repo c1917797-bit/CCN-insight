@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Optional model in an isolated GitHub Actions runner. Do not source this script.
+# Review model in an isolated GitHub Actions runner. Do not source this script.
 set -euo pipefail
 test "$GITHUB_ACTIONS" = true
 test "$RUNNER_OS" = Linux && test "$RUNNER_ARCH" = X64

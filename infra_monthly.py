@@ -17,6 +17,13 @@ def latest_compression_link(scopes):
     month, scope = newest['period_id'], newest['scope_id']
     if not re.fullmatch(r'\d{4}-(0[1-9]|1[0-2])', month) or not re.fullmatch('ic-'+month+'-reviewed-[a-zA-Z0-9-]+', scope):
         raise ValueError('Invalid reviewed compression issue')
+    for path in sorted((Path(__file__).parent/'data/compression/cloud-monthly').glob('????-??.json'), reverse=True):
+        if path.stem<=month:
+            break
+        issue=json.loads(path.read_text(encoding='utf8'))
+        if issue['period']==path.stem and any(r.get('ai_review') and not r.get('last_seen') for r in issue['rows']):
+            return (f'{int(path.stem[-2:])} 月推理压缩洞察',
+                    f'/business_insight/cloud_core/index.html?reviewMonth={path.stem}#view-updates')
     return (f'{int(month[-2:])} 月推理压缩洞察',
             f'/business_insight/cloud_core/index.html?month={month}&scope={scope}#view-home')
 

@@ -4,13 +4,43 @@ import os
 from pathlib import Path
 import sys
 import time
+from html import unescape
 from urllib.request import urlopen
+from ccn_cloud_render import BASE, review_data, reviewed_index, review_topic
+
+def verify_review(expected, index, report, read):
+    month=expected['period']
+    if not expected['items']:
+        if month in index.get('review_months',[]):
+            raise ValueError('Unexpected review month')
+        return
+    available=index.get('review_months',[])
+    if (month not in available or available!=sorted(set(available),reverse=True)
+            or not set(available)<=set(index['months'])):
+        raise ValueError('Invalid review index')
+    data=json.loads(read('local-content/monthly-digests/ai-review-'+month+'.json'))
+    if data!=expected:
+        raise ValueError('Monthly and topic projections disagree with the source')
+    links=unescape(report)
+    if BASE+'index.html?reviewMonth='+month+'#view-updates' not in links:
+        raise ValueError('Monthly review link missing')
+    for item in data['items']:
+        if (item['paper']!=item['id']+item['version'] or not item['topics']
+                or not all(data['topic_names'].get(t) for t in item['topics'])
+                or not all(item[k].strip() for k in ('limit','judgment','method','excerpt'))
+                or review_topic(month,item,item['topics'][0]) not in links):
+            raise ValueError('Incomplete monthly review or topic link')
+    for script in ('reader-entry.js','topic-entry.js'):
+        if 'CCNCloudReview' not in read(script):
+            raise ValueError('Review not wired into '+script)
 
 def check(month, sha):
     base = 'https://ccn-insight-four.sunshinepmy.chatgpt.site'
     agent = 'https://cloud-core-agent-scheduling-preview.sunshinepmy.chatgpt.site'
     report = base+'/monthly/'+month+'.html'
     row = json.loads((Path('data/compression/cloud-monthly')/(month+'.json')).read_text('utf8'))
+    root=Path(__file__).resolve().parents[1]
+    expected=review_data(root,row,reviewed_index(root))
     def read(url, verify=False):
         with urlopen(url+'?release='+str(time.time_ns()),timeout=15) as result:
             if verify and result.headers.get('X-CCN-Revision') != sha:
@@ -24,12 +54,13 @@ def check(month, sha):
                 index=json.loads(read(base+'/business_insight/cloud_core/local-content/monthly-digests/cloud-index.json',True))
                 if (month in index['months'] and row['cutoff'] in html and
                         html.count('<li data-areas=')==len(row['rows'])):
+                    verify_review(expected,index,html,lambda path:read(base+BASE+path,True))
                     print('Verified',sha,report)
                     with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf8') as fp:
-                        fp.write(f'已验证 [{month} 月度追踪]({report}) · {len(row["rows"])} 条 · 两站已上线 {sha[:8]}\n')
+                        fp.write(f'已验证 [{month} 月度追踪]({report}) · {len(row["rows"])} 条 · {len(expected["items"])} 篇复核 · 两站已上线 {sha[:8]}\n')
                     return
-        except (OSError,ValueError):
-            pass
+        except (OSError,ValueError,KeyError) as error:
+            print('Waiting for live monthly data:',type(error).__name__,flush=True)
         time.sleep(20)
     raise RuntimeError('Monthly publication not confirmed. Inspect build.yml and the active revision.')
 

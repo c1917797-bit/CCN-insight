@@ -199,7 +199,11 @@
    const anchor=d.topics?.[topic]?'#'+d.topics[topic]:'';
    if(!months.every(m=>/^20\d\d-\d\d$/.test(m)&&d.months.includes(m)))return;
    box.append(el('strong','月度追踪 · 自动初筛'));
-   for(const m of months)box.append(link(m+(anchor?' 相关线索':' 论文与产业动态')+' →','/monthly/'+m+'.html'+anchor));
+   for(const m of months){
+    if(month==='archive'&&d.review_months?.includes(m))
+     box.append(link(m+' 复核与研究判断 →','index.html?reviewMonth='+m+'#view-updates'));
+    box.append(link(m+(anchor?' 相关线索':' 论文与产业动态')+' →','/monthly/'+m+'.html'+anchor));
+   }
    box.hidden=false;
   });
  }

@@ -60,7 +60,7 @@ const state = {
   data: {compression_topics: [topic], compression_topic_concepts: [], source_refs: []},
 };
 const context = {
-  state, location: {pathname: '/business_insight/cloud_core/topic.html', search: '?topic=' + topic.compression_topic_id, hash: '#' + targetId},
+  state, URL, location: {href:'http://localhost/business_insight/cloud_core/topic.html?topic='+topic.compression_topic_id,pathname: '/business_insight/cloud_core/topic.html', search: '?topic=' + topic.compression_topic_id, hash: '#' + targetId},
   document: {dispatchEvent() {}, title: ''}, Event: function Event() {},
   history: {replaceState(state, title, url) { this.url = url; }},
   $: id => id === targetId ? target : null,
@@ -85,6 +85,7 @@ const context = {
 };
 vm.createContext(context);
 vm.runInContext([
+  extract('function readingQuery(', 'function selectScientificFocus('),
   extract('function openResearchTarget(', 'function revealHashTarget('),
   extract('function revealHashTarget(', 'function disclosure('),
   extract('function bindResearchJump(', '// Topic facts stay'),

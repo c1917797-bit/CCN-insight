@@ -181,6 +181,7 @@ function renderWeightThreads(locale, view = 'overview') {
   };
   vm.createContext(local);
   vm.runInContext([
+    extract('function readingQuery(', 'function selectScientificFocus('),
     extract('function researchView(', 'function researchNav('),
     extract('function appendResearchText(', 'function renderGroupedKnowledge('),
     extract('function weightTopicCitations(', 'function configureWeightCase('),

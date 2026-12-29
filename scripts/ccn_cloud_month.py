@@ -158,6 +158,11 @@ def validate(d):
             or not r['title'] or not r['source'] or not isinstance(r['score'],int)):
             raise ValueError('Invalid record')
         seen.add(r['id'])
+        if 'ai_review' in r:
+            from ccn_inference_review import validate_review
+            validate_review(r,d['checked'],set(TOPICS))
+            if 'analysis' in r:
+                raise ValueError('Duplicate excerpt for reviewed study')
         if 'analysis' in r:
             a=r['analysis']
             if a['level'] not in ('abstract','section','keyword') or not all(isinstance(a[k],str) and 0<len(a[k])<=320 and not FORBIDDEN.search(a[k]) for k in ('method','limit','evidence')):
@@ -198,10 +203,16 @@ def collect(period, today, path, with_model=False):
             raise ValueError('Unexpected fall in '+kind+' coverage')
     # No GitHub token is passed to the optional local model process.
     os.environ.pop('GITHUB_TOKEN',None)
-    analyses={}
+    analyses,reviews={},{}
     if with_model:
-        from ccn_cloud_analysis import abstract_fallback
-        batch=shortlist(rows)
+        from ccn_cloud_analysis import abstract_fallback, review_papers
+        from ccn_inference_review import capture
+        from ccn_cloud_render import reviewed_index
+        reviews=capture(rows,today.isoformat(),reviewed_index(ROOT),review_papers)
+        if not reviews:
+            raise RuntimeError('No fresh two-pass review passed. Keeping the last published edition.')
+        print(f"::notice::{len(reviews)} new version-bound reviews for {period}",flush=True)
+        batch=shortlist([r for r in rows if r['id'] not in reviews])
         try:
             from ccn_cloud_analysis import analyze
             analyses=analyze(batch)
@@ -215,7 +226,15 @@ def collect(period, today, path, with_model=False):
     for r in rows:
         r.pop('abstract')
         prior=old.pop(r['id'],None)
-        if prior and all(prior[k]==r[k] for k in ('url','title','version','date')) and prior.get('analysis'):
+        same=prior and all(prior[k]==r[k] for k in ('url','title','version','date'))
+        review=reviews.get(r['id'])
+        saved=prior.get('ai_review') if same else None
+        if saved and (not review or (saved['level']=='section' and review['level']!='section')):
+            review=saved
+        if review:
+            r['ai_review']=review
+            continue
+        if same and prior.get('analysis'):
             r['analysis']=prior['analysis']
         if r['id'] in analyses:
             r['analysis']=analyses[r['id']]
@@ -227,6 +246,8 @@ def collect(period, today, path, with_model=False):
     counts=validate(data)
     note=f"{period} | {counts['paper']} 篇论文线索 · {counts['industry']} 项产业发布 · {sum('analysis' in r for r in rows)} 篇自动摘读 · {sum(c['status']!='ok' for c in checks)} 个来源不完整"
     print(note)
+    if reviews:
+        note+=f" · {len(reviews)} 篇本轮通过 AI 复核"
     if os.getenv('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf8') as fp:
             fp.write('## '+note+'\n\n')

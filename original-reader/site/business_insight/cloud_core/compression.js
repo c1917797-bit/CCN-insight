@@ -744,7 +744,30 @@ function validateResearch(data) {
   }
   for(const row of channels.values())must(data.channel_categories.some(link=>link.channel_id===row.channel_id),'Channel missing original classification');
 }
+function selectedReviewMonth(){
+ const params=new URLSearchParams(location.search);
+ if(state.editionChoice)return state.period;
+ return params.get('month')||params.get('scope')?.match(/^ic-(\d{4}-\d{2})-/)?.[1]||params.get('reviewMonth')||'';
+}
+function mountMonthlyReview(){
+ if(!globalThis.CCNCloudReview||topicPage()||!['updates','home'].includes(state.view))return;
+ const home=state.view==='home',mount=$(home?'insight-overview':'monthly');
+ if(!mount)return;
+ const id='ccn-review-'+state.view;
+ let host=$(id);
+ if(!host){
+  host=element('div');host.id=id;
+  const before=$(home?'monthly-digest-report':'monthly-digest-overview')||$(home?'analysis-summary':'monthly-paper-matrix');
+  mount.insertBefore(host,before||null);
+ }
+ const view=state.view;
+ globalThis.CCNCloudReview.show(host,{view,locale:state.locale,month:selectedReviewMonth(),topic:state.focusTarget?compressionTopicId():''}).then(()=>{
+  const date=$('period-navigation-date'),month=host.querySelector('.ccn-ai-review:not([hidden])')?.dataset.period;
+  if(date&&host.isConnected&&state.view===view)date.textContent=month||state.period||'';
+ });
+}
 function refreshSynthesis() {
+ mountMonthlyReview();
  if(!topicPage()&&state.revision&&state.period&&state.view==='updates')globalThis.LRICompressionMonthlyCorpus?.refresh({revision:state.revision,period:state.period,locale:state.locale,digest:currentScope()?.digest_json||''});
  else globalThis.LRICompressionMonthlyCorpus?.reset();
  if(topicPage()||!state.scopeReady||!state.revision||!['updates','home','reports'].includes(state.view))return;
@@ -1236,7 +1259,7 @@ function renderTopicCatalogue(parent,currentId){
  const topics=ordered(state.data.compression_topics),current=topics.find(t=>t.compression_topic_id===currentId);if(!current)return;
  const more=researchBlock('topic-report-catalogue',mapText('沿同一问题，继续比较','Continue comparing related approaches'));more.classList.add('topic-report-catalogue');
  for(const [sameMethod,zh,en]of [[true,'相同方法，不同压缩对象','Same method, other targets'],[false,'相同对象，其他机制','Same target, other mechanisms']]){const group=element('div','','topic-catalogue-group');group.append(element('strong',mapText(zh,en)));for(const row of topics.filter(t=>t.compression_topic_id!==currentId&&(sameMethod?t.method_term_id===current.method_term_id:t.target_term_id===current.target_term_id)).slice(0,6))group.append(scientificLink(row.target_term_id,row.method_term_id,mapTopicLabel(row)));more.append(group);}
- const all=element('a',mapText('查看完整技术地图 →','Open the complete technology map →'));all.href='index.html'+(state.period?'?month='+state.period:'')+'#view-topics';more.append(all);parent.append(more);
+ const all=element('a',mapText('查看完整技术地图 →','Open the complete technology map →'));all.href='index.html'+readingQuery()+'#view-topics';more.append(all);parent.append(more);
 }
 
 
@@ -1245,8 +1268,7 @@ function researchView(){
  return ['overview','background','mechanism','industry','literature','comparison','implications'].includes(value)?value:'overview';
 }
 function researchHref(view,key=''){
- const url=new URL('topic.html',location.href);url.searchParams.set('topic',compressionTopicId());
- if(state.period)url.searchParams.set('month',state.period);if(state.scope)url.searchParams.set('scope',state.scope);
+ const url=new URL('topic.html'+readingQuery(compressionTopicId()),location.href);
  url.searchParams.set('view',view);url.searchParams.set('v','58');if(key)url.hash='direction-'+key;
  return url.pathname+url.search+url.hash;
 }
@@ -2092,6 +2114,9 @@ function renderTopicMonth(parent){
  section.dataset.sectionLabel=mapText('本月进展','Monthly evidence');
  const heading=element('h2',mapText('本月进展','Monthly evidence'));
  section.append(heading);parent.append(section);
+ const reviewHost=element('div');
+ section.append(reviewHost);
+ globalThis.CCNCloudReview?.show(reviewHost,{month:selectedReviewMonth(),topic:compressionTopicId(),locale:state.locale,view:'topic'});
  const monthly=state.topicMonth;
  if(!monthly||monthly.error){
   const status=element('p',monthly?.error?mapText('月度证据暂时无法读取。','Monthly evidence is temporarily unavailable.'):mapText('正在读取已核对的月度证据…','Loading reviewed monthly evidence…'),'meta');
@@ -2101,7 +2126,8 @@ function renderTopicMonth(parent){
  }
  const {edition,papers}=monthly;
  if(!edition){section.append(element('p',mapText('所选月份暂无可用审阅版。','No reviewed edition is available for this month.'),'meta'));return;}
- heading.textContent=edition.period_id+' · '+mapText('本月进展','Monthly evidence');
+ heading.textContent=mapText('专题月度进展','Monthly topic progress');
+ section.append(element('h3',edition.period_id+' · '+mapText('专题研读','Research dossier')));
  const update=new URL('index.html',location.href);
  update.searchParams.set('month',edition.period_id);update.searchParams.set('scope',edition.scope_id);update.hash='view-home';
  const link=element('a',mapText('查看本期完整洞察 →','Read this month’s complete insight →'),'science-route-link');
@@ -2113,7 +2139,7 @@ function renderTopicMonth(parent){
  section.append(status);
  const digest=edition.digest_json?JSON.parse(edition.digest_json):null;
  globalThis.CCNTrainingFree?.shortcut(section,digest,state.locale,compressionTopicId());
- globalThis.CCNTrainingFree?.cloud?.(section,state.locale,'',compressionTopicId());
+ globalThis.CCNTrainingFree?.cloud?.(section,state.locale,selectedReviewMonth(),compressionTopicId());
  if(digest?.candidate_audit)candidateAuditIndex(section,digest,compressionTopicId());
  if(!papers.length){
   section.append(element('p',digest?.recheck?mapText('首轮未收录本专题论文。','No papers in the initial selection.'):mapText('本版暂无入选本专题的论文。','This edition contains no selected papers for this topic.')),link);return;
@@ -2247,7 +2273,7 @@ function renderCompressionTopic(parent,cell){
  const id=compressionTopicId(),topic=state.data.compression_topics.find(row=>row.compression_topic_id===id),techniques=techniquesForCell(cell),routes=linkedLineages(cell),dossier=researchDossier();ensureResearchDossier();
  if(id==='parameters-precision'){renderWeightQuantizationTopic(parent,topic,dossier);return;}
  parent.classList.add('research-topic-report','structured-topic');
- const back=element('a',mapText('← 全部技术专题','← All research topics'),'direction-back');back.href='index.html'+(state.period?'?month='+state.period+(state.scope?'&scope='+state.scope:''):'')+'#view-library';back.dataset.compressionTopicBack='true';parent.append(back);
+ const back=element('a',mapText('← 全部技术专题','← All research topics'),'direction-back');back.href='index.html'+readingQuery()+'#view-library';back.dataset.compressionTopicBack='true';parent.append(back);
  const hero=element('header','','direction-hero compression-topic-hero'),badges=element('div','','direction-badges');
  badges.append(element('span',mapText('推理压缩 · 持续研究专题','Inference compression · Living research topic')),element('span',id==='parameters-distillation'?mapText('知识蒸馏 · 主专题','Knowledge distillation · Main topic'):topic.method_term_id==='distillation'?mapText('知识蒸馏 · 关联案例','Knowledge distillation · Related case'):topic.catalog_kind==='matrix'?title(mapTerm(topic.method_term_id)):mapText('关联专题','Related topic')));
  hero.append(badges,element(topicPage()?'h1':'h2',title(topic)),element('p',textOf(topic,'question'),'direction-lead'));
@@ -2286,7 +2312,7 @@ function renderCompressionTopic(parent,cell){
  const accumulation=section('sources'),sourceSet=new Set();const sourceList=element('ol','','topic-report-sources');const sourceRows=dossier?dossier.sources:state.data.source_refs.filter(ref=>techniques.some(t=>t.technique_id===ref.technique_id)).map(ref=>sourceById(ref.source_id));for(const source of sourceRows)if(source&&!sourceSet.has(source.source_id)){sourceSet.add(source.source_id);const entry=element('li');external(entry,source.canonical_url,source.title);sourceList.append(entry);}
  accumulation.append(sourceList);
  external(accumulation,topicSectionRow('problem').evidence_url,mapText('分类与边界综述 →','Taxonomy and boundaries survey →'));accumulation.append(element('p',mapText("本专题持续整理与该对象、方法相关的代表文献，按原始来源去重；当前收录范围尚非完整的系统综述。","This topic collects representative literature for the target and method, deduplicated by primary source. Coverage is not an exhaustive systematic review."),'meta'));
- const timelineLink=element('a',mapText('查看此专题相关的本期动态 →','View current updates related to this topic →'),'science-route-link');timelineLink.dataset.compressionTopicTimeline='true';timelineLink.href='index.html?topic='+id+(state.period?'&month='+state.period:'')+(state.scope?'&scope='+state.scope:'')+'#view-updates';accumulation.append(timelineLink);
+ const timelineLink=element('a',mapText('查看此专题相关的本期动态 →','View current updates related to this topic →'),'science-route-link');timelineLink.dataset.compressionTopicTimeline='true';timelineLink.href='index.html'+readingQuery(id)+'#view-updates';accumulation.append(timelineLink);
  const more=researchBlock('topic-neighbors',mapText('同一对象的其他研究专题','Other topics for this target')),neighbors=element('div','','direction-neighbors');for(const row of ordered(state.data.compression_topics.filter(row=>row.target_term_id===state.focusTarget&&row.compression_topic_id!==id)))neighbors.append(scientificLink(row.target_term_id,row.method_term_id,title(row)));more.append(neighbors);accumulation.append(more);
  composeResearchOverview(parent);const implementation=parent.querySelector('[data-research-card="'+id+'__msmodelslim_implementation"]');if(implementation)industry.append(implementation);parent.querySelector('[data-research-block="topic-neighbors"]')?.remove();renderTopicCatalogue(parent,id);compactResearchCitations(parent);
  applyResearchView(parent);if(topicPage())document.title=title(topic)+' · 推理压缩专题 · 云核';document.dispatchEvent(new Event('lri:sections-changed'));
@@ -2323,6 +2349,7 @@ function persistTopicScope(){
  // An implicit "latest" must stay live on reopen. A requested archive or a
  // user's selection remains pinned to the original month and/or edition.
  const keepMonth=state.editionChoice||url.searchParams.has('month');
+ if(state.editionChoice){url.searchParams.delete('reviewMonth');url.searchParams.delete('reviewPaper');}
  const keepScope=state.editionChoice?state.editionChoice==='scope':url.searchParams.has('scope');
  if(keepMonth&&state.period)url.searchParams.set('month',state.period);
  if(keepScope&&state.scope)url.searchParams.set('scope',state.scope);
@@ -2342,7 +2369,16 @@ function mapTerm(id){return state.data.map_terms.find(row=>row.term_id===id);}
 function scientificDescendants(id){const result=new Set([id]);let changed=true;while(changed){changed=false;for(const row of state.data.map_terms)if(result.has(row.parent_term_id)&&!result.has(row.term_id)){result.add(row.term_id);changed=true;}}return result;}
 function scientificTechniqueIds(id){const terms=scientificDescendants(id);return new Set(state.data.map_assignments.filter(row=>row.subject_kind==='technique'&&terms.has(row.term_id)).map(row=>row.subject_id));}
 function scientificFocusTitle(){return state.focusTarget?title(mapTerm(state.focusTarget))+' × '+title(mapTerm(state.focusMechanism)):'';}
-function scientificLink(target,mechanism,text){const link=element('a',text,'science-route-link');link.href='topic.html?topic='+target+'-'+mechanism+(state.period?'&month='+state.period:'')+(state.scope?'&scope='+state.scope:'');link.dataset.compressionTopicRoute=target+'-'+mechanism;link.dataset.scientificTarget=target;link.dataset.scientificMechanism=mechanism;return link;}
+function scientificLink(target,mechanism,text){const link=element('a',text,'science-route-link');link.href='topic.html'+readingQuery(target+'-'+mechanism);link.dataset.compressionTopicRoute=target+'-'+mechanism;link.dataset.scientificTarget=target;link.dataset.scientificMechanism=mechanism;return link;}
+function readingQuery(topic=''){
+ const src=new URL(location.href).searchParams,dest=new URL('index.html',location.href);
+ if(topic)dest.searchParams.set('topic',topic);
+ if(state.editionChoice){
+  if(state.period)dest.searchParams.set('month',state.period);
+  if(state.editionChoice==='scope'&&state.scope)dest.searchParams.set('scope',state.scope);
+ }else for(const key of ['month','scope','reviewMonth'])if(src.get(key))dest.searchParams.set(key,src.get(key));
+ return dest.search;
+}
 function selectScientificFocus(target,mechanism){
   if(target==='persistent_state')target='kv_cache'; // Preserve links from the former state grouping.
   const targetTerm=mapTerm(target),methodTerm=mapTerm(mechanism);if(!targetTerm||!methodTerm||targetTerm.facet_id!=='target'||!['mechanism','construction'].includes(methodTerm.facet_id))return;
@@ -2391,7 +2427,7 @@ function renderExpertLibrary(parent){
   for(const {c}of cards.slice(0,expertLibraryState.limit)){
    const topic=topicMap.get(c.topic),item=element('article','','expert-library-result'),top=element('div','','expert-library-result-top');top.append(element('span',title(topic),'expert-library-topic'));
    const depth=element('span',c.review_depth==='sections'?mapText('含章节核对','Selected sections checked'):mapText('摘要级记录','Abstract-level record'),'expert-proof-badge');depth.dataset.depth=c.review_depth==='sections'?'section':'abstract';top.append(depth);if(opened[c.id]&&opened[c.id]!==c.hash)top.append(element('span',mapText('资料已更新','Material changed'),'expert-library-updated'));item.append(top);
-   const link=element('a',title(c),'expert-library-title'),url=new URL('topic.html',location.href);url.searchParams.set('topic',c.topic);if(state.period)url.searchParams.set('month',state.period);if(state.scope)url.searchParams.set('scope',state.scope);url.hash=c.anchor;link.href=url.pathname+url.search+url.hash;link.addEventListener('click',()=>rememberExpertOpen(c));item.append(link);
+   const link=element('a',title(c),'expert-library-title'),url=new URL('topic.html'+readingQuery(c.topic),location.href);url.hash=c.anchor;link.href=url.pathname+url.search+url.hash;link.addEventListener('click',()=>rememberExpertOpen(c));item.append(link);
     const lines=(textOf(c,'body')+'\n'+textOf(c,'search_text')).split('\n').filter(Boolean),matching=lines.find(t=>tokens.length&&tokens.some(q=>t.toLocaleLowerCase().includes(q)))||lines[0]||'';item.append(element('p',matching.length>230?matching.slice(0,230)+'…':matching,'expert-library-excerpt'));
    const bottom=element('div','','expert-library-result-bottom'),sources=element('div','','expert-library-sources');for(const source of c.sources.slice(0,2)){const a=element('a',source.title+' ↗');a.href=safeUrl(source.url);a.target='_blank';a.rel='noopener noreferrer';a.title=(state.locale==='en'?source.locator_en:source.locator_zh)+' · '+source.checked_at;sources.append(a);}if(c.sources.length>2)sources.append(element('span','+'+(c.sources.length-2)+mapText(' 个依据',' sources'),'meta'));bottom.append(sources,expertSaveButton(c.id));item.append(bottom);results.append(item);
   }

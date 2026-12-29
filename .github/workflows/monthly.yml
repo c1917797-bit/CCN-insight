@@ -58,17 +58,19 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
-      - name: Test calendar, source parsing, summaries and publication filters
-        run: python -m unittest discover -s scripts -p 'test_ccn_cloud_*.py'
-      - name: Prepare optional CPU model with pinned files
-        continue-on-error: true
+      - name: Test collection, evidence and both reader routes
+        run: |
+          python -m unittest discover -s scripts -p 'test_ccn_cloud_*.py'
+          node scripts/test_cloud_review.cjs
+      - name: Prepare CPU review model with pinned files
         timeout-minutes: 7
         run: bash scripts/ccn_cloud_setup.sh
-      - name: Check papers, releases and industry feeds and extract evidence
+      - name: Review papers against original passages and assign technical topics
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           python scripts/ccn_cloud_month.py --month "$MONTH" --analyze
+          jq -e '[.rows[] | select(.ai_review and (.last_seen|not))] | length>0' "data/compression/cloud-monthly/$MONTH.json"
           jq -r '[.rows[] | .analysis.level // empty] | group_by(.)[] | "\(.[0]): \(length)"' "data/compression/cloud-monthly/$MONTH.json" >> "$GITHUB_STEP_SUMMARY"
       - name: Validate report in a clean build
         run: |
@@ -77,6 +79,7 @@ jobs:
           python scripts/verify_original_reader.py
           python scripts/verify_agent_report.py
           test -s "dist/monthly/$MONTH.html"
+          test -s "dist/business_insight/cloud_core/local-content/monthly-digests/ai-review-$MONTH.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: monthly-data
@@ -108,6 +111,7 @@ jobs:
           test ! -L "$RUNNER_TEMP/ccn-month/$MONTH.json"
           install -D -m 0644 "$RUNNER_TEMP/ccn-month/$MONTH.json" "$file"
           python3 scripts/ccn_cloud_month.py --month "$MONTH" --validate
+          jq -e '[.rows[] | select(.ai_review and (.last_seen|not))] | length>0' "$file"
           git add -- "$file"
           if ! git diff --cached --quiet -- "$file"; then
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Update CCN research for $MONTH" -- "$file"
