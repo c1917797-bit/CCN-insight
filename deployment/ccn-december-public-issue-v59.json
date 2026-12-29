@@ -1,0 +1,28 @@
+{
+  "cutoff": "2026-12-27",
+  "github_content_commit": "3396acc0a8d690aecbc9e101f07b6f68aaa9990e",
+  "sites": [
+    {
+      "project_id": "appgprj_6ad8b74cbb048191b7b6aaf46ad43a89",
+      "url": "https://ccn-insight-four.sunshinepmy.chatgpt.site",
+      "version_id": "appgprj_6ad8b74cbb048191b7b6aaf46ad43a89~appgver_bbe0df67d6488191876975fbb446bc59",
+      "version_number": 59,
+      "deployment_id": "appgdep_6b33641eda608191850db7d0347db3be",
+      "status": "succeeded",
+      "source_commit": "739495478a7332d71cf8d768022eeed37b431401",
+      "updated_at": "2026-12-29T07:41:36.236854+00:00"
+    }
+  ],
+  "scope": "ic-2026-12-reviewed-20261227-v2",
+  "content_version": "compression-5653a5dfac5d2d7e56d9",
+  "ui_revision": "e5f7a66a026b720b8cd9",
+  "report_url": "https://ccn-insight-four.sunshinepmy.chatgpt.site/business_insight/cloud_core/?month=2026-12&scope=ic-2026-12-reviewed-20261227-v2#view-updates",
+  "issue_url": "https://ccn-insight-four.sunshinepmy.chatgpt.site/business_insight/cloud_core/local-content/monthly-digests/ic-2026-12-reviewed-20261227-v2-issue",
+  "compare_url": "https://ccn-insight-four.sunshinepmy.chatgpt.site/business_insight/cloud_core/?month=2026-12&scope=ic-2026-12-reviewed-20261227-v2&compare=sealkv#view-updates",
+  "verification": [
+    "Checked all 31 updated static files against the packaged site tree. Four historic downloads retain their verified shared URLs.",
+    "Public browser confirmed the ten-article issue, five previous-month comparisons and three groups of three revision cases. A cached session required a forced refresh. A subsequent normal opening showed the new issue.",
+    "Opened SealKV, followed the November kv_execution link and returned using the December comparison permalink. Verified ReBasis filtering and the decode estimate control.",
+    "The editorial window ends December 27. The reported experiments are from primary sources, not independent replications."
+  ]
+}
