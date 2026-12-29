@@ -12,6 +12,11 @@ jobs:
           python-version: '3.12'
       - run: python scripts/build.py
       - run: python scripts/verify.py
+      - run: python scripts/verify_original_reader.py
+      - run: python scripts/verify_agent_report.py
+      - run: python scripts/verify_operator_november.py
+      - run: node scripts/test_page_freshness.cjs
+      - run: node scripts/test_reader_freshness.cjs
       - run: python scripts/verify_source_records.py
       - run: python scripts/verify_operator_research.py
       - run: python scripts/verify_operator_platform.py
@@ -38,3 +43,28 @@ jobs:
         with:
           name: ccn-static-site
           path: dist/
+          retention-days: 5
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agent-reports
+          path: research/agent-scheduling/outputs/isolated-preview/
+          retention-days: 5
+          if-no-files-found: error
+  release:
+    if: github.repository == 'c1917797-bit/CCN-insight' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    concurrency:
+      group: ccn-production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check runner identity and production connectivity
+        run: |
+          test -n "$ACTIONS_ID_TOKEN_REQUEST_URL"
+          curl --retry 2 -fsS https://ccn-insight-four.sunshinepmy.chatgpt.site/ccn-versions.json | jq -e '.schema=="ccn.pages.v1"'
+          curl --retry 2 -fsS https://cloud-core-agent-scheduling-preview.sunshinepmy.chatgpt.site/business_insight/cloud_core/agent_orchestration/ccn-versions.json | jq -e '.schema=="ccn.pages.v1"'
