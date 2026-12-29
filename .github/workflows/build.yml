@@ -17,6 +17,7 @@ jobs:
       - run: python scripts/verify_operator_november.py
       - run: node scripts/test_page_freshness.cjs
       - run: node scripts/test_reader_freshness.cjs
+      - run: python scripts/test_publish_ccn.py
       - run: python scripts/verify_source_records.py
       - run: python scripts/verify_operator_research.py
       - run: python scripts/verify_operator_platform.py
@@ -68,3 +69,33 @@ jobs:
           test -n "$ACTIONS_ID_TOKEN_REQUEST_URL"
           curl --retry 2 -fsS https://ccn-insight-four.sunshinepmy.chatgpt.site/ccn-versions.json | jq -e '.schema=="ccn.pages.v1"'
           curl --retry 2 -fsS https://cloud-core-agent-scheduling-preview.sunshinepmy.chatgpt.site/business_insight/cloud_core/agent_orchestration/ccn-versions.json | jq -e '.schema=="ccn.pages.v1"'
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/publish_ccn.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: agent-reports
+          path: checked/agent
+      - name: Activate checked Agent edition
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import sys, os
+          sys.path.insert(0, 'scripts')
+          import publish_ccn as pub
+          env = os.environ
+          sha = env['GITHUB_SHA']
+          try:
+              if pub.latest(sha):
+                  data = pub.pack('checked/agent', 'agent', sha, int(env['GITHUB_RUN_ID']), int(env['GITHUB_RUN_ATTEMPT']))
+                  pub.publish([pub.Publisher(*data)], sha)
+          except pub.ReleaseError as exc:
+              print(f'::error::{exc}')
+              raise SystemExit(1)
+          PY

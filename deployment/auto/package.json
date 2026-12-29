@@ -1,0 +1,12 @@
+{
+  "name": "ccn-release-gateway",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test worker.test.mjs"
+  },
+  "dependencies": {
+    "esbuild": "0.27.7",
+    "jose": "6.3.1"
+  }
+}
