@@ -3,6 +3,7 @@ from collections import Counter
 import html
 import json
 from pathlib import Path
+from urllib.parse import urlencode
 from ccn_cloud_month import EVENTS, LANES, TAGS, TOPICS, validate
 
 BASE='/business_insight/cloud_core/'
@@ -40,6 +41,9 @@ function draw(){
 for(const input of [q,area,type,tag])input.addEventListener('input',()=>{limit=32;draw()});
 function route(){
  const lane=location.hash.slice(1);
+ if(['reviewed','audit'].includes(lane)){
+  const detail=document.getElementById(lane);if(detail)detail.open=true;
+ }
  if([...area.options].some(o=>o.value===lane)){
    area.value=lane;type.value=tag.value=q.value='';limit=32;draw();
    if(lane)document.querySelector('#catalog').scrollIntoView();
@@ -60,11 +64,36 @@ def select(key,name,opts):
     return '<select aria-label="'+name+'" id="'+key+'"><option value="">'+name+'</option>'+''.join(
         f'<option value="{esc(k)}">{esc(v)}</option>' for k,v in opts.items())+'</select>'
 
-def render(d,months):
+def reviewed_index(root):
+    """Track the reviewed revision separately, even if a newer preprint exists."""
+    catalog={}
+    source=root/'data/compression/tables/ic_monthly_scopes/rows.jsonl'
+    for line in source.read_text(encoding='utf8').splitlines():
+        scope=json.loads(line)
+        if scope.get('deleted') or not scope['row'].get('digest_json'):
+            continue
+        digest=json.loads(scope['row']['digest_json'])
+        guide=digest.get('training_free')
+        if not guide:
+            continue
+        for study in guide['entries']:
+            if not study.get('paper'):
+                continue
+            number=study['paper'].split('v')[0]
+            link=BASE+'index.html?'+urlencode({'month':digest['period_id'],'scope':digest['scope_id'],'study':study['id']})+'#view-updates'
+            catalog.setdefault(number,[]).append((guide['reviewed'],link,study))
+    return catalog
+
+def render(d,months,catalog=None):
     month=d['period']
     rows=d['rows']
     checks=d['checks']
     current=[r for r in rows if 'last_seen' not in r]
+    cross={}
+    for r in rows:
+        versions=(catalog or {}).get(r['id'],[])
+        if versions:
+            cross[r['id']]=max(versions,key=lambda v:(v[2]['paper']==r['id']+r['version'],v[0]))
     events=Counter(r['event'] for r in current)
     highlights=[r for r in current if r.get('analysis')]
     incomplete=sum(c['status']!='ok' for c in checks)
@@ -75,13 +104,35 @@ def render(d,months):
          f'<p>UTC 事件窗口 {month}-01 至 {d["cutoff"]}，检索于 {d["checked"]}。按论文首投、往期修订、框架发行与行业动态分列。</p>',
          f'<p>本次命中 {events["first"]} 篇首投、{events["revision"]} 篇修订、{events["release"]} 项发布、{events["news"]} 条资讯。下方保留原始出处，自动筛选不能证明免训练条件或实测收益。</p></header>',
          '<aside aria-label="历史月份">'+''.join(f'<a href="{m}.html" class="{"active" if m==month else ""}">{m}</a>' for m in months)+'</aside>']
+    if cross:
+        out.append(f'<aside><a href="#reviewed">专题对照 · {len(cross)} 篇</a><a href="#catalog">检索全部线索</a></aside>')
+        out.append('<details id="reviewed"><summary>已核对的专题与实验条件</summary><p>按论文编号关联历次核对记录。链接标明所读版本。遇到新修订时，应重新对照实验条件。</p>')
+        for day,url,item in cross.values():
+            out.append(f'<div><a href="{esc(url)}"><b>{esc(item["name"])}</b> · {esc(item["metric"])} →</a><p>{esc(item["setup"])} · {esc(item["paper"])} · {esc(day)} 核对</p></div>')
+        out.append('</details>')
+    picks=[]
+    for lane in ('vision','linear','kv','quant','sparse'):
+        selected=next((r for r in sorted(current,key=lambda x:x['date'],reverse=True)
+                       if r['lanes'][0]==lane and r['id'] in cross
+                       and cross[r['id']][2]['paper']==r['id']+r['version']
+                       and cross[r['id']][2].get('track') in ('vision','text')),None)
+        if selected:
+            picks.append(selected)
+        if len(picks)==3:
+            break
+    if picks:
+        out.append('<h2>值得复查的免训练方法</h2><p class="meta">关联同一版本的专题记录。以下数据来自原作者，尚未在本站复现。</p><div class="grid">')
+        for r in picks:
+            day,url,item=cross[r['id']]
+            out.append(f'<article><small>{esc(item["tag"])} · {esc(item["name"])} · {r["date"]}</small><h3>{esc(item["question"])}</h3><p><b>{esc(item["metric"])}</b></p><p>{esc(item["setup"])}</p><p>{esc(item["caveat"])}</p><a href="{esc(url)}">看原表与验证方案 →</a></article>')
+        out.append('</div>')
     if highlights:
-        out.append(f'<h2>先看这 {len(highlights)} 条原文摘读</h2><p class="meta">按方向抽样。仅引用原文片段，中文提示用于核查方法与实验条件。尚未人工复核。</p><div class="grid">')
+        out.append(f'<details><summary>原文摘读 · {len(highlights)} 条待核查线索</summary><p class="meta">按方向抽样。以下为匹配的原文片段，可能只涉及背景或对照方法。中文提示仅用于核查。</p><div class="grid">')
         for r in highlights:
             a=r['analysis']
             where={'section':'模型选读 · 正文','abstract':'模型选读 · 摘要','keyword':'关键词定位 · 摘要'}[a['level']]
-            out.append(f'<article><small>{LANES[r["lanes"][0]][0]} · {where} · {r["date"]}</small><h3>{source(r)}</h3><p>{esc(a["method"])}</p><blockquote>{esc(a["evidence"])}</blockquote><p><b>待核实　</b>{esc(a["limit"])}</p></article>')
-        out.append('</div>')
+            out.append(f'<article><small>{LANES[r["lanes"][0]][0]} · {where} · {r["date"]}</small><h3>{source(r)}</h3><p>{esc(a["method"])}</p><blockquote>… {esc(a["evidence"])} …</blockquote><p><b>待核实　</b>{esc(a["limit"])}</p></article>')
+        out.append('</div></details>')
     else:
         out.append('<p>本次没有通过校验的自动摘读。以下为题录、原始链接与建议验证的问题。</p>')
     out.append('<h2>各方向有哪些新线索</h2><p class="meta">每条按主要方向计数。点进目录可交叉检索，数量多不代表收益更高。</p><div class="grid">')
@@ -101,7 +152,11 @@ def render(d,months):
         extra=' · 本轮未重获，留档于 '+esc(r['last_seen']) if r.get('last_seen') else ''
         ident=r['id'] if r['kind']=='paper' else ''
         meta=' · '.join(esc(s) for s in [r['date'],EVENTS[r['event']],r['source'],ident+r['version'],tag] if s)
-        out.append(f'<li data-areas="{" ".join(r["lanes"])}" data-type="{r["event"]}" data-tag="{r["tag"]}"><small>{meta}{extra}</small>{source(r)}</li>')
+        review=''
+        if r['id'] in cross:
+            day,url,item=cross[r['id']]
+            review=f'<a href="{esc(url)}">专题 · {esc(item["name"])} · 查看实验与限制（{esc(item["paper"])}）→</a>'
+        out.append(f'<li data-areas="{" ".join(r["lanes"])}" data-type="{r["event"]}" data-tag="{r["tag"]}"><small>{meta}{extra}</small>{source(r)}{review}</li>')
     out.append('</ol><button id="more" type="button">再看 40 条</button></section>')
     out.append(f'<details id="audit"><summary>来源核查 · {len(checks)} 个检索入口，{incomplete} 个不完整或失败</summary><p>使用 arXiv 多学科标题检索、Hugging Face 每日推荐、项目发行记录和公开订阅。先按编号去重，再按题名和摘要中的技术词筛选，优先保留直接涉及压缩、免训练与实测的信号。推荐日不代替论文日期。下列数量均为主题筛选前的记录，各入口可能重叠。订阅窗口、延迟收录和检索词都会造成遗漏。</p>')
     for c in checks:
@@ -124,9 +179,10 @@ def export_cloud(root,dist,issues):
         return
     folder=dist/'monthly'
     folder.mkdir(exist_ok=True)
+    catalog=reviewed_index(root)
     for m in months:
         d=json.loads((source/(m+'.json')).read_text('utf8'))
-        page=render(d,months)
+        page=render(d,months,catalog)
         (folder/(m+'.html')).write_text(page,encoding='utf8')
         if m==months[0]:
             (folder/'index.html').write_text(page,encoding='utf8')

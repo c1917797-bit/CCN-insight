@@ -37,6 +37,10 @@ class CloudTests(unittest.TestCase):
         self.assertIn('compression &lt;b&gt;',text)
         self.assertIn('2026-11.html',text)
         self.assertEqual(text.count('<li data-areas='),2)
+        entry=dict(name='Example method',paper='2612.11111v1',metric='example',setup='example')
+        linked=render(d,['2026-12'],{'2612.11111':[('2026-12-29','/study',entry)]})
+        self.assertIn('专题 · Example method',linked)
+        self.assertEqual(linked.count('<li data-areas='),2)
         for incomplete in [[],rows[:1],rows+rows]:
             with self.assertRaises(ValueError):
                 validate(dict(d,rows=incomplete))
