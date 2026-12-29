@@ -42,18 +42,44 @@
    "version": "v1"
   },
   "2612.01353v1": {
-   "attempts": 2,
+   "attempts": 3,
    "checked": "2026-12-29",
-   "checked_chunks": 103,
-   "chunks": 103,
-   "evidence": [],
-   "modality": "other",
+   "checked_chunks": 27,
+   "chunks": 27,
+   "evidence": [
+    {
+     "kind": "method",
+     "page": 2,
+     "text": "before feeding them to a frozen VideoLLM"
+    },
+    {
+     "kind": "experiment",
+     "page": 24,
+     "text": "median over 195 VideoMME questions"
+    },
+    {
+     "kind": "limit",
+     "page": 25,
+     "text": "At 32 and 48 frames V-CAST is faster"
+    }
+   ],
+   "judgment": "帧内选哪些词元，比微调每帧的额度更值得优先研究。在 Qwen3-VL-8B 的 160 帧消融中，改用注意力排序使三项均分从 63.7 降到 60.6，LongVideoBench 从 58.6 降到 53.6。只关闭额度反馈，三项均分为 63.5，作者认为 0.2 分的差异落在运行波动范围内（表 5、第 17 页）。保留更多不同内容也未必改善回答。LLaVA-Video-7B 保留 1,024 个视觉词元时，去掉历史信息使近重复率从 18.4% 升到 50.3%，四项均分只从 61.1 降到 60.7，差异未达统计显著（第 18 页，p=0.22）。",
+   "limit": "帧少时优势会反转。在 Qwen3-VL-8B 的 32 帧设置下，NOVATE 与 V-CAST 的三项均分为 60.6 和 60.9，另测 97 题的预填充中位时延为 222 和 195 毫秒，不含视觉编码（表 3、18）。算法要先统计整个视频的特征与初始额度，不能直接当作实时流式方案。论文报告的 5.1 倍仅指 LLaVA-OneVision-7B 在 32 帧、名义保留 10% 时的预填充加速，计入视觉编码后首词加速为 1.9 倍（表 2）。",
+   "method": "NOVATE 在视觉编码后、语言模型前裁剪视频词元。先按画面变化分配初始额度，再用此前已选词元能否解释当前帧来调整额度。每帧按注意力初筛，用历史特征的投影残差和局部代表性给候选词元打分，保留高分项并更新历史。送入模型的仍是原始词元。主干冻结，跨模型使用同一组固定参数，按论文流程无需额外训练、反向传播或独立校准集（第 2、5、14 页）。",
+   "modality": "vision",
+   "observed": "作者在 Qwen3-VL-8B 上采样 160 帧，名义预算 1,440 个视觉词元。VideoMME、MLVU、LongVideoBench 三项均分为 63.7，V-CAST 为 61.9（表 3）。另在单张 A800 80GB、批量 1、生成 1 个词元的 195 道 VideoMME 题上，两者实际输入视觉词元的中位数均为 1,372，首词时延中位数分别为 887 和 977 毫秒，同帧数未压缩模型为 2,146 毫秒（表 17）。",
    "pages": 27,
-   "prep": "unknown",
-   "protocol": "pdf-v1",
-   "reason": "other_domain",
+   "prep": "direct",
+   "prep_page": 5,
+   "protocol": "page-review-v1",
+   "reason": "verified",
    "sha256": "171b897e25525eabd01bcb23453bafc647375881fb00b53617ba763ef809d05b",
-   "status": "out_of_scope",
+   "status": "complete",
+   "takeaway": "长视频只留一成视觉词元时，优先保留前面几帧尚未覆盖的细节，再验证动态分配每帧额度是否值得。",
+   "test": "在目标设备上固定帧分辨率、解码长度和实际送入语言模型的词元数，分别用 32、80、160 帧对比 V-CAST、完整 NOVATE、关闭额度反馈和仅按注意力选词元四组。按短暂事件、顺序判断和静态片段统计逐题得失，分别计时视觉编码、历史投影、词元筛选和首词生成，确认在哪个帧数开始同时改善时延与答题质量。",
+   "topics": [
+    "activations-selection"
+   ],
    "version": "v1"
   },
   "2612.01389v1": {

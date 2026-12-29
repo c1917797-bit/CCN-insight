@@ -26,8 +26,9 @@ _EXCLUDED = _rx(r'\b(?:protein|molecular|brain|robotic|drug discovery|image gene
                 r'weather forecast|medical image|graph neural networks?|speech recognition)\b')
 _TRAIN_ONLY = _rx(r'\b(?:pre.training|pretraining|training throughput|optimizer states?|distributed training|'
                   r'gradient compression|training memory|training efficiency|training communication)\b')
-_TARGET = _rx(r'(?:inference|decod|prefill|serving|kv[ -]cache|post.training quanti|token prun|'
-              r'quantiz|low.bit|weight prun|token merg|speculative sampl|recurrent state)')
+_TARGET = _rx(r'(?:inference|decod|prefill|serving|kv[ -]cache|post.training quanti|'
+              r'token[ -](?:prun|merg|compress|reduc|select|evict)|quantiz|quantis|low.bit|'
+              r'weight prun|speculative sampl|recurrent state)')
 _MARK = re.compile(r'(?im)^[ \t]*(?:(?:\d+(?:\.\d+)*|[IVX]+)\.?[ \t]*)?'
                    r'(abstract|introduction|references|bibliography|appendices|appendix|'
                    r'supplementary (?:materials?|results?)|methods?|methodology|experiments?)\b'
@@ -380,16 +381,23 @@ def read_paper(row, doc, infer):
             return dict(state, reason='no_body')
         main = ' '.join(body)
         key = title+' '+' '.join(c[3] for c in _best(pool['method'], (), 4))
-        scope = _ask(infer, 'What is the primary application? V=multimodal language model inference. '
-                      'T=text language model inference. O=unrelated domain or training only.', key, 'VTO')
-        if ((_EXCLUDED.search(title) and not _LLM.search(title))
-                or (_rx(r'\bdiffusion\b').search(title) and not _LLM.search(title))
-                or (_TRAIN_ONLY.search(title) and not _TARGET.search(title))
-                or (scope == 'O' and not (_LLM.search(key) and _TARGET.search(key)))):
+        # A video compression title often omits the model. Include body context and
+        # require independent, positive evidence before excluding a candidate.
+        context=next((x for x in body if _LLM.search(x) and _TARGET.search(x)), '')
+        sample=context.encode()[:700].decode('utf-8','ignore')
+        scope = _ask(infer, 'What is the primary application? V=multimodal language model inference, '
+                      'including image and video token compression. T=text language model inference. '
+                      'O=unrelated domain or training only.', key+'\nBody: '+sample, 'VTO')
+        known=bool(row.get('known') and row.get('topics'))
+        supported=bool(_LLM.search(title+' '+main) and _TARGET.search(title+' '+main))
+        unrelated=(_EXCLUDED.search(title) and not _LLM.search(title)) or (
+            _TRAIN_ONLY.search(title) and not _TARGET.search(title))
+        if scope=='O' and unrelated and not known and not supported:
             return dict(state, status='out_of_scope', reason='other_domain')
-        if not _LLM.search(title+' '+main) or not _TARGET.search(title+' '+main) or scope == 'O':
+        if not supported or (scope=='O' and not known) or (unrelated and not known):
             return dict(state, reason='scope_uncertain')
-        state['modality'] = 'vision' if _VISION.search(key) or scope == 'V' else 'text'
+        state['modality'] = 'vision' if _VISION.search(key) or scope == 'V' or (
+            known and row.get('priority')=='vision') else 'text'
         if len(main.split()) < 70 or (len(pages) == 1 and not re.search(
                 r'(?im)^\s*(?:\d+[. ]*)?(?:introduction|method|experiments?)\b', pages[0])):
             return dict(state, reason='insufficient_body')

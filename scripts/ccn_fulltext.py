@@ -271,7 +271,7 @@ def project(root,d,catalog,review,notes):
             continue
         item=dict(visible,level='fulltext',paper=key,engine=PROTOCOLS[rec['protocol']],name=row['title'].split(': ')[0],training=LABELS[rec['prep']])
         item.update({k:rec[k] for k in ('method','judgment','limit','test','evidence','sha256','modality')})
-        if rec.get('observed'):item['result']=rec['observed']
+        if rec.get('observed'):item['observed']=rec['observed']
         previous=old.pop(row['id'],{})
         ref=match(item,catalog)
         if ref:

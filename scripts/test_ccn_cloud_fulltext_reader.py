@@ -132,6 +132,15 @@ class ReaderTests(unittest.TestCase):
         self.assertEqual(review(BODY+['  '],OfflineEngine())['status'],'unavailable')
         self.assertEqual(review([],OfflineEngine())['status'],'unavailable')
 
+    def test_model_rejection_alone_cannot_discard_video_compression(self):
+        study={**ROW,'title':'NOVATE: Closed-Loop Rate--Distortion Optimization for Training-Free Video Token Compression'}
+        for known,expected in [(False,'pending'),(True,'complete')]:
+            result=read_paper(dict(study,known=known),dict(META,pages=BODY),OfflineEngine(scope='O'))
+            self.assertEqual(result['status'],expected)
+            self.assertEqual(result['checked_chunks'],result['chunks'])
+        result=read_paper(dict(study,known=True),dict(META,pages=BODY[:2]),OfflineEngine(scope='O'))
+        self.assertEqual(result['reason'],'missing_limit')
+
     def test_exclude_non_inference(self):
         for title in ['Protein structure prediction', 'Distributed training for large language models']:
             row = {**ROW,'title':title}

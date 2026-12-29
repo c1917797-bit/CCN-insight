@@ -67,6 +67,7 @@
   row(word('技术方法','Method'),full?item.method:item.mechanism||item.method);
   row(word('实验条件','Setup'),item.setup);
   row(word('同版论文结果','Reported results'),item.result);
+  row(item.result?word('补充实验','Additional experiment'):word('原文对照','Reported comparison'),item.observed);
   row(word('适用边界','Limits'),item.boundary||item.limit);
   if(item.boundary&&item.limit!==item.boundary)row(word('复核要点','Checks'),item.limit);
   row(word('建议验证','Next test'),item.test);
