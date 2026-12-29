@@ -93,7 +93,7 @@
    "url": "https://github.com/kubernetes-sigs/kueue/releases"
   },
   {
-   "count": 0,
+   "count": 1,
    "note": "仅按 GitHub 发布日统计，不含普通标签和未发布合入。",
    "source": "kvcache-ai/Mooncake",
    "status": "ok",
@@ -15673,6 +15673,22 @@
    "title": "ModelEngine-Group/unified-cache-management · 预发布 · nightly/0.11.0-release-20261229",
    "url": "https://github.com/ModelEngine-Group/unified-cache-management/releases/tag/nightly/0.11.0-release-20261229",
    "version": "nightly/0.11.0-release-20261229"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "release",
+   "id": "gh-a1536848267bf27bae6f3af2",
+   "kind": "industry",
+   "lanes": [
+    "kv",
+    "infra"
+   ],
+   "score": 4,
+   "source": "kvcache-ai/Mooncake",
+   "tag": "other",
+   "title": "kvcache-ai/Mooncake · 预发布 · v0.3.15-rc1",
+   "url": "https://github.com/kvcache-ai/Mooncake/releases/tag/v0.3.15-rc1",
+   "version": "v0.3.15-rc1"
   },
   {
    "date": "2026-12-29",
