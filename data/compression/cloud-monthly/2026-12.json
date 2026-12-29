@@ -16,7 +16,7 @@
    "url": "https://arxiv.org/search/cs"
   },
   {
-   "count": 811,
+   "count": 814,
    "note": "读取 29/29 日推荐。按论文发布日期筛选，推荐日不作发表日。仅补充线索，与 arXiv 有重合",
    "source": "Hugging Face Daily Papers",
    "status": "ok",
@@ -233,8 +233,8 @@
    "url": "https://github.com/vllm-project/vllm-omni/releases"
   },
   {
-   "count": 26,
-   "note": "订阅可见 2026-10-20 至 2026-12-29，未核实正文。",
+   "count": 27,
+   "note": "订阅可见 2026-10-21 至 2026-12-29，未核实正文。",
    "source": "vLLM Blog",
    "status": "ok",
    "url": "https://vllm.ai/blog/rss.xml"
@@ -363,11 +363,18 @@
    "version": "v2"
   },
   {
-   "analysis": {
-    "evidence": "and values are stored in the KV cache and attended to at every generation step.",
-    "level": "keyword",
-    "limit": "分开比较冷启动、缓存命中与多请求并发，报告主机端开销。",
-    "method": "关注缓存占用与重复计算的取舍。"
+   "ai_review": {
+    "checked": "2026-12-29",
+    "code": "spectral-tail",
+    "engine": "Qwen2.5-1.5B-Instruct · 证据选择与复核",
+    "excerpt": "We present TailKeep, a training-free, query-agnostic method that decides which visual tokens to keep from the cached Value vectors alone.",
+    "level": "abstract",
+    "limit": "在未见问题时先压缩同一页，再连续问不同细节。固定容量比较只按能量筛选与兼顾方向多样性的取舍。",
+    "method": "用缓存中的 Value 特征判断哪些视觉词元值得保留。",
+    "paper": "2612.18394v1",
+    "topics": [
+     "kv_cache-selection"
+    ]
    },
    "date": "2026-12-11",
    "event": "first",
@@ -554,7 +561,7 @@
   {
    "analysis": {
     "evidence": "from extraction for effective and generalizable multimodal long-context compression.",
-    "level": "abstract",
+    "level": "keyword",
     "limit": "等保留量下检查小字、细节定位与跨帧事件，同时计入筛选耗时。",
     "method": "关注视觉信息的筛选或压缩。"
    },
@@ -1510,6 +1517,21 @@
    "version": "v2"
   },
   {
+   "ai_review": {
+    "checked": "2026-12-29",
+    "code": "visual-compression",
+    "engine": "Qwen2.5-1.5B-Instruct · 证据选择与复核",
+    "excerpt": "Visual-token pruning and multimodal KV-cache compression assume the image lives in the first.",
+    "level": "abstract",
+    "limit": "等保留量下检查小字、细节定位与跨帧事件，同时计入筛选耗时。",
+    "method": "关注视觉信息的筛选或压缩。",
+    "paper": "2612.08134v1",
+    "topics": [
+     "kv_cache-precision",
+     "activations-selection",
+     "kv_cache-compact_architecture"
+    ]
+   },
    "date": "2026-12-01",
    "event": "first",
    "id": "2612.08134",
@@ -2421,6 +2443,19 @@
    "version": "v1"
   },
   {
+   "ai_review": {
+    "checked": "2026-12-29",
+    "code": "state-prune",
+    "engine": "Qwen2.5-1.5B-Instruct · 证据选择与复核",
+    "excerpt": "We introduce SURCO, a training-free framework that augments recurrent-state pruning with survivor compensation and layer-wise state allocation.",
+    "level": "abstract",
+    "limit": "检查是否真正缩小状态张量，分开测量短回答和长推理的质量损失。",
+    "method": "通过裁剪状态分量减少循环更新时需要处理的数据。",
+    "paper": "2612.40980v1",
+    "topics": [
+     "kv_cache-compact_architecture"
+    ]
+   },
    "date": "2026-12-24",
    "event": "first",
    "id": "2612.40980",
@@ -2791,6 +2826,20 @@
    "version": "v1"
   },
   {
+   "ai_review": {
+    "checked": "2026-12-29",
+    "code": "state-prune",
+    "engine": "Qwen2.5-1.5B-Instruct · 证据选择与复核",
+    "excerpt": "We propose Corrected Fisher, a training-free state pruning method that corrects this bias using per-head memory lengths and the calibration-window length.",
+    "level": "abstract",
+    "limit": "检查是否真正缩小状态张量，分开测量短回答和长推理的质量损失。",
+    "method": "通过裁剪状态分量减少循环更新时需要处理的数据。",
+    "paper": "2612.12939v1",
+    "topics": [
+     "kv_cache-compact_architecture",
+     "activations-selection"
+    ]
+   },
    "date": "2026-12-08",
    "event": "first",
    "id": "2612.12939",
@@ -12277,6 +12326,22 @@
   {
    "date": "2026-12-28",
    "event": "first",
+   "id": "2612.45296",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "quant"
+   ],
+   "score": 5,
+   "source": "Hugging Face Daily Papers",
+   "tag": "direct",
+   "title": "OMNIVIA Technical Report",
+   "url": "https://arxiv.org/abs/2612.45296",
+   "version": ""
+  },
+  {
+   "date": "2026-12-28",
+   "event": "first",
    "id": "2612.45130",
    "kind": "paper",
    "lanes": [
@@ -15362,6 +15427,20 @@
    "version": "v1"
   },
   {
+   "ai_review": {
+    "checked": "2026-12-29",
+    "code": "low-rank",
+    "engine": "Qwen2.5-1.5B-Instruct · 证据选择与复核",
+    "excerpt": "fixed, we calibrate a value basis shared across layers and requests and pair it with a low-rank residual that adapts during generation.",
+    "level": "abstract",
+    "limit": "将投影、重构及临时缓冲一起计入，同预算测试质量。",
+    "method": "关注低秩表示的计算和存储开销。",
+    "paper": "2612.02307v1",
+    "topics": [
+     "kv_cache-compact_architecture",
+     "kv_cache-factorization"
+    ]
+   },
    "date": "2026-12-01",
    "event": "first",
    "id": "2612.02307",
@@ -20344,6 +20423,20 @@
    "version": "v1"
   },
   {
+   "ai_review": {
+    "checked": "2026-12-29",
+    "code": "kv-reuse",
+    "engine": "Qwen2.5-1.5B-Instruct · 证据选择与复核",
+    "excerpt": "TokenBox keeps vision tokens and KV caches in two partitions that share one storage capacity, and each partition evicts its own entries",
+    "level": "section",
+    "limit": "分开比较冷启动、缓存命中与多请求并发，报告主机端开销。",
+    "method": "关注缓存占用与重复计算的取舍。",
+    "paper": "2612.40534v1",
+    "topics": [
+     "kv_cache-sharing",
+     "activations-selection"
+    ]
+   },
    "date": "2026-12-24",
    "event": "first",
    "id": "2612.40534",
@@ -37639,6 +37732,21 @@
   {
    "date": "2026-12-29",
    "event": "release",
+   "id": "gh-6f09d62b538752c10895813e",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13800",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13800",
+   "version": "b13800"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "release",
    "id": "gh-1f75ac3bb8cb09d374b7e05d",
    "kind": "industry",
    "lanes": [
@@ -37650,6 +37758,21 @@
    "title": "ggml-org/llama.cpp · 预发布 · b13792",
    "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13792",
    "version": "b13792"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "release",
+   "id": "gh-014217092492006971f6a1a0",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13801",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13801",
+   "version": "b13801"
   },
   {
    "date": "2026-12-28",
@@ -45661,6 +45784,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -45965,6 +46089,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
