@@ -7,6 +7,16 @@ const vm = require('node:vm');
 const filename = path.resolve(__dirname, '../original-reader/site/business_insight/cloud_core/cloud-review.js');
 const script = new vm.Script(fs.readFileSync(filename, 'utf8'), {filename});
 const tick = () => new Promise(resolve => setImmediate(resolve));
+const routeCode=fs.readFileSync(path.join(path.dirname(filename),'compression.js'),'utf8');
+const routing={URL,location:new URL('https://reader.test/topic.html?topic=kv_cache-precision&reviewMonth=2026-12&reviewPaper=2612.11111'),state:{period:'2026-11',scope:'earlier'}};
+vm.runInNewContext(routeCode.slice(routeCode.indexOf('function mainReaderHref('),routeCode.indexOf('const requestedTopic='))+
+ routeCode.slice(routeCode.indexOf('function readingQuery('),routeCode.indexOf('function selectScientificFocus(')),routing);
+assert.match(routing.mainReaderHref('updates'),/index.html\?reviewMonth=2026-12#view-updates$/);
+assert.equal(routing.readingQuery('activations-selection'),'?topic=activations-selection&reviewMonth=2026-12');
+routing.location.search='';
+assert.equal(routing.readingQuery('activations-selection'),'?topic=activations-selection');
+routing.state.editionChoice='month';
+assert.equal(routing.readingQuery('activations-selection'),'?topic=activations-selection&month=2026-11');
 
 class Element {
   constructor(tag) {

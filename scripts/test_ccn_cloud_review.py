@@ -45,6 +45,24 @@ def edition(*rows):
 
 
 class CloudReview(unittest.TestCase):
+    def test_curated_judgment_requires_same_paper_and_method(self):
+        record=reviewed(paper())
+        key=record['ai_review']['paper']
+        note=dict(code='visual-selection',judgment='本版评注',topics=[VISUAL])
+        project=lambda r,notes:rev.projection(edition(r),{},notes)['items']
+        self.assertEqual(project(record,{key:note})[0]['judgment'],'本版评注')
+        self.assertNotEqual(project(record,{key:dict(note,code='other')})[0]['judgment'],'本版评注')
+        self.assertNotEqual(project(record,{key+'0':note})[0]['judgment'],'本版评注')
+        record['ai_review']['excerpt']='Visual token pruning approaches assume the image is in this cache.'
+        self.assertFalse(project(record,{key:note}))
+
+    def test_cross_request_cache_reuse_is_not_head_sharing(self):
+        record=reviewed(paper())
+        record['ai_review'].update(topics=['kv_cache-sharing',VISUAL],code='kv-reuse')
+        self.assertEqual(rev.projection(edition(record),{})['items'][0]['topics'],[VISUAL])
+        record['ai_review']['topics']=['kv_cache-sharing']
+        self.assertEqual(rev.projection(edition(record),{})['items'],[])
+
     def test_existing_sharing_topic_is_selectable(self):
         study = catalog(topics=['kv_cache-sharing', 'kv_cache-selection'])
         row = paper()

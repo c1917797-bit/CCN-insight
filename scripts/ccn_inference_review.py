@@ -155,7 +155,7 @@ def validate_review(r,checked,topics):
     if len(v['excerpt'].split())>22:
         raise ValueError('Review excerpt too long')
 
-def projection(d,catalog):
+def projection(d,catalog,notes=None):
     """The same fact, interpretation, limits and links feed both routes."""
     items=[]
     for r in d['rows']:
@@ -163,12 +163,30 @@ def projection(d,catalog):
             continue
         item={k:r[k] for k in ('id','title','date','url','version','event')}
         item.update(r['ai_review'])
+        # Older model output may contain a motivation rather than an authored mechanism.
+        if re.search(r'\b(?:assum(?:e|es|ed|ing|ption|ptions)|hypothes(?:is|es|ize|izes))\b',item['excerpt'],re.I):
+            continue
+        note=(notes or {}).get(item['paper'],{})
+        if note.get('code')!=item['code']:
+            note={}
+        if 'topics' in note:
+            item['topics']=note['topics']
+        elif item['code']=='kv-reuse' and 'kv_cache-sharing' in item['topics'] and not re.search(
+                r'\b(?:heads?|GQA|MQA)\b',item['excerpt']+' '+item['title'],re.I):
+            item['topics']=[t for t in item['topics'] if t!='kv_cache-sharing']
+            if not item['topics']:
+                continue
         primary=item['topics'][0]
         judgment,test=AREAS[primary]
+        if note.get('judgment'):
+            judgment=note['judgment']
+            item['editorial']=True
         item.update(judgment=judgment,test=test,training='训练条件待核',name=r['title'].split(': ')[0])
         ref=match(r,catalog)
         if ref:
             day,link,study=ref
+            if study.get('mechanism'):
+                item['mechanism']=study['mechanism']
             item.update(name=study['name'],training=TRAINING[study['prep']],question=study['question'],
                         setup=study['setup'],result=study['result'],boundary=study['caveat'],test=study['test'],
                         metric=study['metric'],source=study['url'],locator=study['locator'],study=link,

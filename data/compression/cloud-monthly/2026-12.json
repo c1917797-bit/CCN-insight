@@ -1517,21 +1517,6 @@
    "version": "v2"
   },
   {
-   "ai_review": {
-    "checked": "2026-12-29",
-    "code": "visual-compression",
-    "engine": "Qwen2.5-1.5B-Instruct · 证据选择与复核",
-    "excerpt": "Visual-token pruning and multimodal KV-cache compression assume the image lives in the first.",
-    "level": "abstract",
-    "limit": "等保留量下检查小字、细节定位与跨帧事件，同时计入筛选耗时。",
-    "method": "关注视觉信息的筛选或压缩。",
-    "paper": "2612.08134v1",
-    "topics": [
-     "kv_cache-precision",
-     "activations-selection",
-     "kv_cache-compact_architecture"
-    ]
-   },
    "date": "2026-12-01",
    "event": "first",
    "id": "2612.08134",

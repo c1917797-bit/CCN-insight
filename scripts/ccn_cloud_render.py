@@ -88,7 +88,9 @@ def reviewed_index(root):
     return catalog
 
 def review_data(root,d,catalog):
-    review=projection(d,catalog)
+    path=root/'data/compression/cloud-review-notes'/(d['period']+'.json')
+    notes=json.loads(path.read_text('utf8')) if path.exists() else {}
+    review=projection(d,catalog,notes)
     if review['items']:
         table=root/'data/compression/tables/ic_compression_topics/rows.jsonl'
         topics=[v['row'] for v in map(json.loads,table.read_text('utf8').splitlines()) if not v.get('deleted')]

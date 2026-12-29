@@ -17,7 +17,7 @@ const ordered = rows => [...rows].sort((a,b)=>(a.position||0)-(b.position||0));
 const topicPage=()=>document.body.dataset.compressionTopic==='true';
 function mainReaderHref(view='topics'){
  const target=new URL('index.html',location.href),current=new URL(location.href);
- for(const key of ['month','scope'])if(current.searchParams.has(key))target.searchParams.set(key,current.searchParams.get(key));
+ for(const key of ['month','scope','reviewMonth'])if(current.searchParams.has(key))target.searchParams.set(key,current.searchParams.get(key));
  target.hash='view-'+view;return target.pathname+target.search+target.hash;
 }
 const requestedTopic=()=>new URLSearchParams(location.search).get('topic')||'';

@@ -17,10 +17,6 @@ on:
 
 permissions:
   contents: read
-concurrency:
-  group: ccn-monthly-research
-  cancel-in-progress: false
-
 jobs:
   plan:
     if: github.repository == 'c1917797-bit/CCN-insight' && github.ref == 'refs/heads/main'
@@ -48,6 +44,10 @@ jobs:
     needs: plan
     if: needs.plan.outputs.month != ''
     runs-on: ubuntu-latest
+    # Read-only collection may start while an older deployment is being checked.
+    concurrency:
+      group: ccn-source-collection
+      cancel-in-progress: false
     timeout-minutes: 38
     env:
       MONTH: ${{ needs.plan.outputs.month }}
@@ -78,8 +78,11 @@ jobs:
           python scripts/verify.py
           python scripts/verify_original_reader.py
           python scripts/verify_agent_report.py
+          node scripts/test_reader_journey.cjs
+          node scripts/test_paper_effects.cjs
           test -s "dist/monthly/$MONTH.html"
           test -s "dist/business_insight/cloud_core/local-content/monthly-digests/ai-review-$MONTH.json"
+          jq -e '.items | length>0' "dist/business_insight/cloud_core/local-content/monthly-digests/ai-review-$MONTH.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: monthly-data
@@ -89,6 +92,9 @@ jobs:
   publish:
     needs: [plan, research]
     runs-on: ubuntu-latest
+    concurrency:
+      group: ccn-monthly-publication
+      cancel-in-progress: false
     timeout-minutes: 20
     permissions:
       contents: write
@@ -102,6 +108,7 @@ jobs:
           name: monthly-data
           path: ${{ runner.temp }}/ccn-month
       - name: Commit only the validated JSON file and run the existing release workflow
+        id: commit
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -121,7 +128,21 @@ jobs:
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$sha"
           # Push with GITHUB_TOKEN does not fire the push workflow.
           gh workflow run build.yml --ref main
-          echo "REVISION=$sha" >> "$GITHUB_ENV"
+          echo "revision=$sha" >> "$GITHUB_OUTPUT"
+    outputs:
+      revision: ${{ steps.commit.outputs.revision }}
+  confirm:
+    needs: [plan, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    env:
+      MONTH: ${{ needs.plan.outputs.month }}
+      REVISION: ${{ needs.publish.outputs.revision }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: ${{ needs.publish.outputs.revision }}
       - name: Verify the new month and both live revisions
         run: |
           python3 scripts/ccn_cloud_check.py "$MONTH" "$REVISION"

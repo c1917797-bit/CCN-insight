@@ -285,7 +285,7 @@ if len(_CODES) != len(_RULES):
 _REVIEW_RULES += [(code, *rule) for code, rule in zip(_CODES, _RULES)]
 _PRIOR = re.compile(
     r'\b(?:prior|previous|existing|conventional|related work|baseline|unlike|in contrast to|'
-    r'earlier|standard (?:approaches|methods|models)|recent (?:work|methods)|'
+    r'earlier|assum(?:e|es|ed|ing|ption|ptions)|hypothes(?:is|es|ize|izes)|standard (?:approaches|methods|models)|recent (?:work|methods)|'
     r'future work|limitations?|state.of.the.art|outperforms?|compared to|survey)\b'
     r'|(?:do(?:es)? not|cannot|never|avoid\w*) (?:use|require|apply|perform|rely)', re.I)
 _AUTHOR = re.compile(r'\b(?:we|our|this (?:paper|work|study)|here we|the proposed|in this (?:paper|work))\b', re.I)

@@ -43,8 +43,8 @@
    const p=node('p','',cls);p.append(node('b',title),document.createTextNode(text));body.append(p);
   }
   if(label!==item.title)body.append(node('p',item.title,'ccn-ai-title'));
-  row(word('研究判断','Assessment'),item.judgment,'ccn-ai-point');
-  row(word('技术方法','Method'),item.method);
+  row(item.editorial?word('研究判断','Assessment'):word('专题判断','Topic assessment'),item.judgment,'ccn-ai-point');
+  row(word('技术方法','Method'),item.mechanism||item.method);
   row(word('实验条件','Setup'),item.setup);
   row(word('同版论文结果','Reported results'),item.result);
   row(word('适用边界','Limits'),item.boundary||item.limit);
@@ -115,7 +115,7 @@
    const head=node('header');
    head.append(node('h3',selected+word(' · AI 复核',' · AI review')),
     node('span',items.length+word(' 篇 · 证据截至 ',' papers · Through ')+data.cutoff));
-   box.append(head,node('p',word('AI 选取原文证据，研究判断与验证建议供选题参考。实验数据来自原作者，本站未复现。',
+   box.append(head,node('p',word('AI 核对论文选段与方法是否相符。研究判断和验证建议来自专题分析。实验数据取自同版论文，本站未复现。',
     'AI-selected excerpts with research notes in Chinese. Results are author-reported and have not been independently reproduced.'),'ccn-ai-intro'));
    const names=data.topic_names||index.topic_names||{};
    let first,more;

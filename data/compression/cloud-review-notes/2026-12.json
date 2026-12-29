@@ -1,0 +1,33 @@
+{
+  "2612.40534v1": {
+    "code": "kv-reuse",
+    "topics": [
+      "kv_cache-kv_eviction",
+      "activations-selection"
+    ],
+    "judgment": "先量视频重复率，再决定是否缓存视觉词元。TokenBox 的收益依赖再次访问同一内容。首次观看与后续追问需要分开计时。"
+  },
+  "2612.40980v1": {
+    "code": "state-prune",
+    "judgment": "SURCO 值得先复现的是剪枝后如何保住质量。把补偿折进已有读出权重，可以单独验证补偿的价值。吞吐增益还需确认状态张量是否真正缩小。"
+  },
+  "2612.12939v1": {
+    "code": "state-prune",
+    "topics": [
+      "kv_cache-compact_architecture"
+    ],
+    "judgment": "给线性注意力做免训练剪枝，校准窗口是一个关键变量。窗口过短会低估长记忆头。先比较校正评分与直接延长校准样本的成本，再决定保留比例。"
+  },
+  "2612.02307v1": {
+    "code": "low-rank",
+    "judgment": "如果目标是降低单步时延，Plane 的现有证据还不够。常驻状态显著缩小，解码吞吐只小幅提高。更值得先测的是相同显存上限下能多服务多少请求。"
+  },
+  "2612.18394v1": {
+    "code": "spectral-tail",
+    "topics": [
+      "kv_cache-selection",
+      "activations-selection"
+    ],
+    "judgment": "同一画面被反复追问时，TailKeep 可以在看到问题前选择视觉词元。能否复用这次选择，取决于后续追问需要的细节是否还在。先测跨问题的漏答率。"
+  }
+}

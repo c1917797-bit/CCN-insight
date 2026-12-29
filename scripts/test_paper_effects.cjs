@@ -100,6 +100,7 @@ function fixture({topic = 'parameters-precision', locale = 'zh', view = 'overvie
   for (const [start, end] of [
     ['function openResearchTarget(', 'function disclosure('],
     ['function bindResearchJump(', '// Topic facts stay'],
+    ['function readingQuery(', 'function selectScientificFocus('],
     ['function researchView(', 'function researchNav('],
     ['function researchSectionView(', 'function applyResearchView('],
   ]) vm.runInContext(extract(start, end), box);

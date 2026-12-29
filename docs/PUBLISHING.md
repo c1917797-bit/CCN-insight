@@ -9,6 +9,7 @@
    同一份记录生成本期洞察、月报、对应技术专题和归档的入口。AI 核对方法段或摘要，研究判断和验证建议由专题规则及同版研究记录提供。只有完全相同的论文版本可关联已整理的实验数据。新增专题或方法时同步检查 scripts/ccn_inference_review.py 与 scripts/ccn_cloud_analysis.py。运行 node scripts/test_cloud_review.cjs 检查跨月与专题隔离。
 3. 只有论文和项目发行都有有效记录，且已有月份的覆盖没有异常骤降时，才生成 `data/compression/cloud-monthly/YYYY-MM.json`。重复执行按论文编号或发布链接去重，本轮未重获的旧条目标出留档日。月报窗口和采集日分开，未访问到的来源在页底列出。自动追踪不改写审阅版的研究结论、资料日期或核查统计。
 4. 独立发布任务接收经过构建和校验的单个月份 JSON。只提交这一文件，不强推。用工作流显式触发既有 build.yml，随后读取正式页面、条数、月份目录与两个站点的提交号。遇到并发更新、权限或校验错误，检查该次 Actions 日志，修复后补跑。若只差发布，手动运行 build.yml 即可。
+5. 需要补充论文判断或纠正归类时，写入 `data/compression/cloud-review-notes/YYYY-MM.json`。以完整的论文版本为键，并核对方法代码。只有已有复核记录、论文版本和方法都匹配才会采用。月末重跑保留这些批注。
 
 维护入口包括 `scripts/ccn_cloud_academic.py`、`scripts/ccn_cloud_industry.py`、`scripts/ccn_cloud_month.py`、`scripts/ccn_cloud_analysis.py` 与 `scripts/ccn_cloud_render.py`。运行 `python -m unittest discover -s scripts -p 'test_ccn_cloud_*.py'` 进行离线回归。自动更新会向 main 增加内容提交，下一次本地编辑前先同步远端。
 
