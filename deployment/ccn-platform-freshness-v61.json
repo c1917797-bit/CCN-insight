@@ -1,0 +1,47 @@
+{
+  "github_content_commit": "562f26f4eb469f6044eb13e46c4c394371158050",
+  "sites": [
+    {
+      "project_id": "appgprj_6ad8b74cbb048191b7b6aaf46ad43a89",
+      "url": "https://ccn-insight-four.sunshinepmy.chatgpt.site",
+      "version_id": "appgprj_6ad8b74cbb048191b7b6aaf46ad43a89~appgver_6fe2c7facaf8819180d7da91509c9986",
+      "version_number": 61,
+      "deployment_id": "appgdep_6b336bbaa6e881918bb73958404128b5",
+      "status": "succeeded",
+      "source_commit": "c84e37810bd3d5514af333ed5e32518b93019063",
+      "updated_at": "2026-12-29T08:14:04.655329+00:00"
+    },
+    {
+      "project_id": "appgprj_6acf4d01d4a48191a167ab0a3ff7b192",
+      "url": "https://cloud-core-agent-scheduling-preview.sunshinepmy.chatgpt.site",
+      "version_id": "appgprj_6acf4d01d4a48191a167ab0a3ff7b192~appgver_3ac8aec956048191b305bfecea5a0e81",
+      "version_number": 42,
+      "deployment_id": "appgdep_6b336b731788819188833bd896963245",
+      "status": "succeeded",
+      "source_commit": "acdc301a0091582902daeabf90741cb88f29aed3",
+      "updated_at": "2026-12-29T08:12:45.707517+00:00"
+    }
+  ],
+  "content_version": "compression-5653a5dfac5d2d7e56d9",
+  "ui_revision": "50509b1c09c62945b659",
+  "coverage": {
+    "ccn": {
+      "reader": 5,
+      "static": 100,
+      "total": 105,
+      "manifests": 7,
+      "runtime_files": 5
+    },
+    "agent_standalone": {
+      "reports": 23,
+      "manifest": 1,
+      "runtime_files": 1
+    }
+  },
+  "verification": [
+    "21 build, evidence, UI and freshness checks passed. Verified stale-to-fresh transitions using a local one-hour cache simulation for the homepage, AI Infra map, Agent, communication operators, monthly issue and sources.",
+    "Checked 105 public CCN HTML pages against deployed revision markers and read back 12 manifests and scripts. Verified 23 Agent reports and 2 update files at the standalone URL. Its root remains a redirect.",
+    "Used both Agent links from the public homepage, opened the December operator view with its November review and checked the unpinned monthly reader link. Old tabs without an update checker require one normal reopening.",
+    "Preserved deployed AI Infra updates missing in the previous GitHub build, clarified the November date label and revision notes, and verified the four shared download aliases. No new research cutoff or hosting permission changes."
+  ]
+}
