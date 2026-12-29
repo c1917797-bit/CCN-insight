@@ -1,0 +1,68 @@
+{
+  "scope": "ic-2026-12-reviewed-20261227-v2",
+  "charts": {
+    "memory": {
+      "metric": "答题正确率",
+      "unit": "%",
+      "locator": "第 7–8 页 §5 表 3、4，第 12–13 页 §7 表 8、§8",
+      "url": "https://arxiv.org/pdf/2612.40182v1#page=13",
+      "sha256": "3bbaae403fe83bfaa4d0dd15d3bb004f317b85097b6b434f309b4a555e686a98"
+    },
+    "batch": {
+      "metric": "总解码吞吐",
+      "unit": "词元/秒",
+      "locator": "第 7–8 页 §4.1–4.3、表 2–3，第 26–27 页附录 C.7 表 14–15",
+      "url": "https://arxiv.org/pdf/2612.10360v1#page=26",
+      "sha256": "0f62fea946f647687526d84ed9cbd9462d3e017b08d7a06cb10af18e6b6fef43"
+    },
+    "errors": {
+      "metric": "错误次数",
+      "unit": "次",
+      "locator": "第3页观察2，第4页表1，第6页表7",
+      "url": "https://arxiv.org/pdf/2612.34553v1#page=3",
+      "sha256": "96469d30080ce414cdf81a1f018e443dffc5c5e1fe5aa4fa3b98b7e885a50525"
+    },
+    "int4": {
+      "metric": "预填充耗时",
+      "unit": "ms",
+      "locator": "第 4 页 §4.1，第 10 页 §5.4 表 9、10",
+      "url": "https://arxiv.org/pdf/2612.38659v1#page=10",
+      "sha256": "9529297c0733dc58d5e60d44a019fa103d1e9881aafa29b52a1cf22a35bbcbd9"
+    },
+    "archive": {
+      "metric": "原始字节数 ÷ 存档字节数",
+      "unit": "×",
+      "locator": "第 5 页图 3、第 7 页图 4–5、第 8 页 §4.2–4.3",
+      "url": "https://arxiv.org/pdf/2612.03651v1#page=7",
+      "sha256": "36e0e054ae506fc40a392fa27d7679d0a6e11ce31ba24358bffa78cc1acd122a"
+    },
+    "kvbits": {
+      "metric": "任务得分",
+      "unit": "分",
+      "locator": "第 7–8 页 §5.1–5.4、表 2–3",
+      "url": "https://arxiv.org/pdf/2612.40477v1#page=7",
+      "sha256": "1492638575c7506f1728e2d8e2e29fada02bc08e45e971a3524c5cb080aa07e8"
+    },
+    "first": {
+      "metric": "耗时",
+      "unit": "ms",
+      "locator": "第9页图4与§4.3，第22页附录H，第26页表8",
+      "url": "https://arxiv.org/pdf/2612.34850v1#page=9",
+      "sha256": "99a00de619ebd9b9656d8aa90fe4b688513beac52d3dc781fedaaafa36dcfefd"
+    },
+    "sparsity": {
+      "metric": "相对解码速度",
+      "unit": "×",
+      "locator": "第 5 页表 1，第 7 页图 4、§4.4",
+      "url": "https://arxiv.org/pdf/2612.28182v1#page=7",
+      "sha256": "c2739e0c1b001a5b52de71b4ddf01b5afeab62f184ca987654d7521252c61fdf"
+    },
+    "rank": {
+      "metric": "困惑度",
+      "unit": "",
+      "locator": "第 7 页表 3，第 10 页表 6 与 §7",
+      "url": "https://arxiv.org/pdf/2612.30995v1#page=10",
+      "sha256": "c18c1cca9bbf45054a13c67ae647a51983fa1db1c99ecfcd71a027b9f7ef935e"
+    }
+  }
+}

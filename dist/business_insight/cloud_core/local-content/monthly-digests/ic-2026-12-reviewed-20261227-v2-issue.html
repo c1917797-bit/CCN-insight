@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026 年 12 月推理压缩技术月报</title><meta name="referrer" content="no-referrer">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#112f40;--mid:#496577;--line:#d7e3e5;--green:#00695e;--mint:#1fceae}
+body{margin:0;color:var(--ink);font:17px/1.9 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-wrap:anywhere}
+.wrap{width:min(1180px,91%);margin:auto}
+a,button{color:var(--green);text-decoration:none}
+a:hover,button:hover{text-decoration:underline;text-underline-offset:.25em}
+button,select,input{font:inherit;color:inherit}
+button{padding:5px 0;background:none;color:var(--green);border:none;cursor:pointer;font-weight:600}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,.scroll:focus-visible{outline:3px solid #009f87;outline-offset:3px}
+header{background:linear-gradient(112deg,#0b2538 15%,#0d3d4d 76%,#075853);color:white;border-top:5px solid var(--mint)}
+header .wrap{padding:24px 0 42px}
+.brand,.head,article nav,.ref{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{border-bottom:1px solid #ffffff38;padding-bottom:18px;font-size:15px;letter-spacing:.04em}
+.brand span,.period{color:#b4e5e0;font-size:15px}
+h1,h2,p,ol,figure{margin:0}
+h1{font-size:clamp(34px,4vw,55px);line-height:1.28;letter-spacing:-.025em;margin:36px 0 18px;text-wrap:balance}
+header p{max-width:52em;color:#e3f2f4;font-size:clamp(18px,1.7vw,21px);line-height:1.85;margin-bottom:24px}
+main.wrap{display:grid;grid-template-columns:clamp(255px,26%,314px) minmax(0,1fr);gap:clamp(36px,6vw,80px);align-items:start}
+aside{position:sticky;top:0;padding:32px 16px 15px 0;font-size:15px;max-height:100vh;overflow:auto;scrollbar-width:thin}
+aside h2{font-size:19px}
+select,input{display:block;width:100%;margin:12px 0;min-height:42px;padding:5px 10px;background:white;border:1px solid #b1c7ce;border-radius:6px}
+output{color:var(--mid);font-size:14px}
+aside nav{margin-top:10px}
+aside nav a{display:flex;gap:12px;color:var(--ink);line-height:1.6;border-top:1px solid var(--line);padding:12px 0}
+aside nav span,.kicker{color:var(--green);font:600 14px/1.75 ui-monospace,monospace}
+aside nav [aria-current]{color:var(--green);font-weight:700}
+article{padding:42px 0 48px;outline:none}
+article+article{border-top:1px solid #aebfc5}
+.kicker{letter-spacing:.085em}
+article h2{font-size:clamp(26px,2.4vw,35px);line-height:1.45;margin:10px 0 14px;text-wrap:pretty}
+article p,#issue-empty{margin:1em 0}
+.intro{color:#245e69;font-size:1.12em;font-weight:600;margin-top:0}
+.tip{border-left:4px solid #068776;background:#edf8f5;padding:16px 22px;margin-top:24px}
+.tip b{display:block;font-size:.92em;color:var(--green)}
+.ref{flex-wrap:wrap;font-size:15px;gap:6px;margin:24px 0 16px}
+.ref ol{padding-left:1.5em;width:100%}
+.ref small{font-size:13px;color:var(--mid)}
+.ref textarea{width:100%;height:8em;font:inherit}
+article nav{justify-content:flex-end;gap:1.7em;font-size:15px}
+.scroll,figure,.numbers{margin:26px 0;font-size:16px}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);line-height:1.6;overflow-wrap:normal;min-width:6em;white-space:pre-line}
+thead{background:#11354a;color:white}
+.hi{color:#005d52;background:#e6f5f0;font-weight:600}
+figure{border-block:1px solid var(--line);padding:16px 0}
+figcaption,.group>div:first-child{font-weight:600}
+.group{margin-top:14px}
+.group>div:first-child{color:var(--mid)}
+.bar{display:grid;align-items:center;grid-template-columns: minmax(5em,27%) 1fr 5em;gap:10px;line-height:1.45;margin:.45em 0}
+.bar strong{text-align:right;font-variant-numeric:tabular-nums}
+.bar i,.bar b{display:block;height:14px;background:#edf2f4}
+.numbers{display:grid;gap:1.4em;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+.numbers>div{border-top:2px solid #147d78;padding-top:12px;line-height:1.7}
+.numbers strong{display:block;font-size:1.95em;color:var(--green);line-height:1.3}
+.numbers b,.numbers span{display:block;margin-top:6px}
+.numbers span{color:var(--mid)}
+.estimate{margin-top:24px;padding:18px 22px;background:#f3f7fa;border:1px solid var(--line);font-size:16px}
+.estimate .head{flex-wrap:wrap;line-height:1.55}.estimate button{font-size:14px}
+.estimate label,.estimate small{display:block;color:var(--mid);margin-top:12px}
+.estimate label b{color:var(--green);font-variant-numeric:tabular-nums}
+.estimate input{accent-color:var(--green);margin:0;min-height:32px;padding:0;cursor:pointer}
+.estimate output{display:block;color:var(--ink);font-weight:700;font-size:18px;line-height:1.5;margin:12px 0}
+footer.wrap{padding:24px 0 40px;border-top:1px solid var(--line);color:var(--mid);font-size:14px}
+@media(max-width:850px){
+  main.wrap{display:block}aside{position:static;padding-right:0;max-height:none;overflow:visible}
+  aside nav{max-height:36vh;overflow:auto;padding-right:4px}
+  body{font-size:16px}article{padding:32px 0}article nav{justify-content:space-between}
+  select,input{font-size:16px}.scroll,figure{font-size:14px}.bar{grid-template-columns:27% 1fr 4.5em;gap:7px}
+  th,td{padding:8px;min-width:5.5em}.tip{padding:12px 16px}.brand,.brand span,.period{font-size:13px}
+  .brand{flex-wrap:wrap}.wrap{width:90%}header .wrap{padding:18px 0 25px}h1{margin-top:26px}
+}
+@page{size:A4;margin:16mm}
+@media print{
+  body{font-size:10.5pt;line-height:1.65;color:#122d3a;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .wrap{width:100%}main.wrap{display:block}
+  header{background:white;color:var(--ink);border-top:2pt solid var(--green)}
+  .brand span,.period,header p{color:var(--ink)}header p{font-size:12pt}header .wrap{padding:10pt 0}
+  h1{font-size:24pt;margin:12pt 0}article h2{font-size:18pt;margin:8pt 0}
+  button,#issue-tools,article nav,.ref textarea,#issue-empty,.estimate{display:none!important}
+  aside{position:static;max-height:none;padding:10pt 0;overflow:visible}
+  aside nav{overflow:visible;max-height:none;columns:2;column-gap:20pt}
+  aside nav a,aside nav a[hidden]{display:flex!important;font-size:9.5pt;padding:5pt 0;break-inside:avoid}
+  article,article[hidden]{display:block!important;break-before:page;border:0;padding:0}
+  .scroll,figure,.numbers{font-size:10pt;overflow:visible;margin:12pt 0}
+  table{table-layout:fixed}td,th{min-width:0;overflow-wrap:anywhere;padding:5pt}
+  figure,tr,.tip,.ref,.numbers{break-inside:avoid}
+  .ref{font-size:9pt}.ref a:after{content:attr(href);display:block;font-size:8pt;color:#405761}
+  .ref small{display:none}.tip{margin-top:12pt;padding:10pt}.group{margin-top:6pt}
+  footer.wrap{font-size:9pt;padding:10pt 0}
+}
+</style></head>
+<body>
+<header><div class="wrap">
+  <div class="brand">极智　/　AI Infra <span>技术月刊　2026-12</span></div>
+  <h1>2026 年 12 月推理压缩技术月报</h1>
+  <p>同一份 4 位权重，换个计算内核，解码速度能相差三倍。相同的缓存压缩方法，单条请求时变慢，四条一起处理时却变快。本期沿着量化、缓存、剪枝和蒸馏的实验，看看模型省下的空间何时能换来更快、更可靠的回答。</p>
+  <div class="period">资料覆盖 2026 年 12 月 1 日至 12 月 27 日　·　10 篇精选</div>
+</div></header>
+<main class="wrap">
+<aside id="issue-index">
+  <div class="head"><h2>本期目录</h2><button id="issue-print" type="button" hidden>打印全刊</button></div>
+  <div id="issue-tools" hidden>
+    <select aria-label="按方向筛选"><option value="">全部方向</option><option>权重量化</option><option>缓存与状态</option><option>稀疏与剪枝</option><option>知识蒸馏</option><option>芯片与内核</option></select>
+    <input type="search" aria-label="搜索本期" placeholder="搜索论文、模型或技术">
+    <div class="head"><output aria-live="polite"></output><button type="button" id="issue-reset">阅读全部</button></div>
+  </div>
+  <nav aria-label="本期目录"><a href="#fisherquant"><span>01</span>用解题过程校准，3 位模型更少因超长而中断</a><a href="#feed"><span>02</span>混合专家模型量化时，冷门专家也需要校准样本</a><a href="#humming"><span>03</span>同样的 4 位权重，换个内核就能改变解码速度</a><a href="#sealkv"><span>04</span>同样是压缩缓存，批量从 1 到 4，吞吐由降转升</a><a href="#rebasis"><span>05</span>混合注意力模型可以单独压缩循环状态</a><a href="#sharp"><span>06</span>视觉剪枝后，F1 没变，误报却多了 99 次</a><a href="#two-speeds"><span>07</span>用蒸馏判断哪些题值得多想一会儿</a><a href="#nested-moe"><span>08</span>专家模型可以少存权重，也可以在计算时少读权重</a><a href="#formats"><span>09</span>两种 4 位格式适配，分别面向缓存和专家计算</a><a href="#scaleshift"><span>10</span>注意力内核快了 42%，整步解码为什么只快 23%？</a></nav>
+</aside>
+<div class="stories">
+  <p id="issue-empty" hidden>没有匹配的文章。请更换关键词或选择“阅读全部”。</p>
+
+<article id="fisherquant" data-section="权重量化" tabindex="-1">
+  <div class="kicker">01　权重量化</div>
+  <h2>用解题过程校准，3 位模型更少因超长而中断</h2>
+  <p class="intro">FisherQuant 根据完整推理过程，找出哪些权重的舍入误差最容易改变后续答案。</p>
+  <p>同一份 Qwen3-8B 权重压到 INT3，为什么一套模型能答对六成数学题，另一套只能答对三成？影响长答案的误差可能在推理早期就出现。FisherQuant 用 MATH 解题轨迹估计每处误差对后续预测的影响，校准时没有使用 AIME 测试题。</p>
+  <figure><figcaption>Qwen3-8B 在 AIME 数学题上的首次作答正确率（%）</figcaption><div class="group"><div>普通 INT3</div><div class="bar"><span>首次作答正确率</span><i aria-hidden="true"><b style="width:42.712%;background:#00786E"></b></i><strong>34</strong></div></div><div class="group"><div>FisherQuant INT3</div><div class="bar"><span>首次作答正确率</span><i aria-hidden="true"><b style="width:77.862%;background:#00786E"></b></i><strong>62</strong></div></div><div class="group"><div>原模型 BF16</div><div class="bar"><span>首次作答正确率</span><i aria-hidden="true"><b style="width:89.062%;background:#00786E"></b></i><strong>71</strong></div></div></figure><p>对照方法只优化权重的均方误差。两者计入分组元数据后平均每个权重占 4 位，模型都是 5.96 GB。输出预算相同，截断率从 44.2% 降到 12.9%。这组数据说明校准能挽回部分解题能力，尚不能说明每秒生成速度提高了多少。</p>
+  <div class="tip"><b>实践启示</b>评估长推理模型时，把截断率和首次答对率放在一起看，才能发现哪些题没来得及答完。</div>
+  <div class="ref"><b>原始资料</b><button type="button" class="copy" hidden>复制引用</button>
+    <ol><li><a href="https://arxiv.org/html/2612.33476v1" target="_blank" rel="noopener noreferrer">12 月 20 日　FisherQuant，表 1 与第 4 节 <small>arxiv.org ↗</small></a></li></ol><textarea hidden readonly aria-label="复制以下引用"></textarea></div>
+  <nav aria-label="连续阅读"><a href="#issue-index">回目录</a><a rel="next" href="#feed">下一篇 →</a></nav>
+</article>
+<article id="feed" data-section="权重量化" tabindex="-1">
+  <div class="kicker">02　权重量化</div>
+  <h2>混合专家模型量化时，冷门专家也需要校准样本</h2>
+  <p class="intro">FEED 用路由权重为很少被选中的专家补充校准数据。同一套方法在 3 位和 4 位下的收益相差很大。</p>
+  <p>混合专家模型（MoE）会根据输入选择一部分专家参与计算。同一份校准集里，高频专家看过许多样本，低频专家可能只看过几个。量化时若沿用同一套流程，后者的误差就很难估准。</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="数据对照表"><table><thead><tr><th scope="col">权重精度</th><th scope="col">常规 GPTQ</th><th scope="col">GPTQ 加入 FEED</th><th scope="col">准确率变化</th></tr></thead><tbody><tr class="hi"><th scope="row">3 位权重</th><td>47.94%</td><td>53.98%</td><td>+6.04 个百分点</td></tr><tr><th scope="row">4 位权重</th><td>67.59%</td><td>68.01%</td><td>+0.42 个百分点</td></tr></tbody></table></div><p>FEED 借助路由权重构造补充校准向量。在 Qwen3-30B-A3B 的八项零样本测试中，3 位模型提升 6.04 个百分点，4 位模型只提升 0.42 个百分点。补齐样本有价值，但这次 3 位模型的准确率仍低于未经补样的 4 位模型。</p>
+  <div class="tip"><b>实践启示</b>量化前先统计每个专家拿到了多少有效样本，再决定要补哪些数据。</div>
+  <div class="ref"><b>原始资料</b><button type="button" class="copy" hidden>复制引用</button>
+    <ol><li><a href="https://arxiv.org/html/2612.29854v1" target="_blank" rel="noopener noreferrer">12 月 18 日　FEED，表 2、4、5 <small>arxiv.org ↗</small></a></li></ol><textarea hidden readonly aria-label="复制以下引用"></textarea></div>
+  <nav aria-label="连续阅读"><a rel="prev" href="#fisherquant">← 上一篇</a><a href="#issue-index">回目录</a><a rel="next" href="#humming">下一篇 →</a></nav>
+</article>
+<article id="humming" data-section="权重量化" tabindex="-1">
+  <div class="kicker">03　权重量化</div>
+  <h2>同样的 4 位权重，换个内核就能改变解码速度</h2>
+  <p class="intro">vLLM 0.36.0 引入 Humming 内核，直接读取打包权重，省去每次计算前还原整块权重的开销。</p>
+  <p>当 vLLM 开启批次不变模式时，原来的部分线性层每次计算前都要将打包权重展开，再做矩阵乘法。Humming 让计算直接使用打包数据。量化文件没变，模型运行时的数据搬运却少了。</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="数据对照表"><table><thead><tr><th scope="col">测试场景</th><th scope="col">输入 / 输出词元</th><th scope="col">计时指标</th><th scope="col">原实现</th><th scope="col">Humming</th></tr></thead><tbody><tr class="hi"><th scope="row">短输入，并发 1</th><td>2 / 512</td><td>平均词元间隔</td><td>23.06 ms</td><td>6.87 ms</td></tr><tr><th scope="row">混合负载，并发 32</th><td>512 / 256</td><td>平均词元间隔</td><td>22.67 ms</td><td>8.75 ms</td></tr><tr><th scope="row">长输入，并发 1</th><td>2,048 / 1</td><td>平均首词等待</td><td>76.06 ms</td><td>67.14 ms</td></tr></tbody></table></div><p>项目在 H100 上对同一份 Qwen3-8B W4A16 权重做了单轮对比。输入 2 个词元、输出 512 个词元时，输出吞吐从每秒 43.33 增至 145.35 个词元。长输入的预填充测试中，总吞吐只达到原来的 1.13 倍。该改动针对 compressed-tensors 的 WNA16 路径，要求 VLLM_BATCH_INVARIANT=1。</p>
+  <div class="tip"><b>实践启示</b>这次改动只影响开启批次不变模式的特定权重格式。默认配置下不能套用 3.35 倍的结果。</div>
+  <div class="ref"><b>原始资料</b><button type="button" class="copy" hidden>复制引用</button>
+    <ol><li><a href="https://github.com/vllm-project/vllm/pull/69020" target="_blank" rel="noopener noreferrer">PR #69020，Perf 测试表 <small>github.com ↗</small></a></li><li><a href="https://github.com/vllm-project/vllm/releases/tag/v0.36.0" target="_blank" rel="noopener noreferrer">12 月 25 日　vLLM 0.36.0 正式版 <small>github.com ↗</small></a></li></ol><textarea hidden readonly aria-label="复制以下引用"></textarea></div>
+  <nav aria-label="连续阅读"><a rel="prev" href="#feed">← 上一篇</a><a href="#issue-index">回目录</a><a rel="next" href="#sealkv">下一篇 →</a></nav>
+</article>
+<article id="sealkv" data-section="缓存与状态" tabindex="-1">
+  <div class="kicker">04　缓存与状态</div>
+  <h2>同样是压缩缓存，批量从 1 到 4，吞吐由降转升</h2>
+  <p class="intro">SealKV 将注意力的键和值各压到 2 位。计入额外存储后，平均每个值占 2.41 位。</p>
+  <p>键值缓存（KV Cache）保存模型已经读过的内容。压低位宽能减少每一步要读取的字节数，但读取压缩数据也会增加处理开销。两者谁占上风，与同时处理的请求数有关。</p>
+  <figure><figcaption>同批量下的解码吞吐，设 BF16 缓存为 1</figcaption><div class="group"><div>批量 1</div><div class="bar"><span>BF16</span><i aria-hidden="true"><b style="width:50.000%;background:#65839B"></b></i><strong>1.00</strong></div><div class="bar"><span>SealKV</span><i aria-hidden="true"><b style="width:46.500%;background:#00786E"></b></i><strong>0.93</strong></div></div><div class="group"><div>批量 4</div><div class="bar"><span>BF16</span><i aria-hidden="true"><b style="width:50.000%;background:#65839B"></b></i><strong>1.00</strong></div><div class="bar"><span>SealKV</span><i aria-hidden="true"><b style="width:75.500%;background:#00786E"></b></i><strong>1.51</strong></div></div></figure><p>作者在单张 H100 上运行 Qwen3-8B，每条输入 63,144 个词元，用生成 616 和 104 个词元的耗时差估计 512 步解码成本。与同批量 BF16 对比，批量 1 时吞吐下降 7%，批量 4 时上升 51%。另测 RULER 64K，五项均分从 86.5 降至 85.6，变量跟踪从 87.8 降至 83.8。</p>
+  <div class="tip"><b>实践启示</b>比较两种缓存方案时，先固定批量测速度，再放开批量测一张卡能容纳多少请求。</div>
+  <div class="ref"><b>原始资料</b><button type="button" class="copy" hidden>复制引用</button>
+    <ol><li><a href="https://arxiv.org/html/2612.02036v1" target="_blank" rel="noopener noreferrer">12 月 1 日　SealKV，表 2、3 与附录 C 表 14 <small>arxiv.org ↗</small></a></li></ol><textarea hidden readonly aria-label="复制以下引用"></textarea></div>
+  <nav aria-label="连续阅读"><a rel="prev" href="#humming">← 上一篇</a><a href="#issue-index">回目录</a><a rel="next" href="#rebasis">下一篇 →</a></nav>
+</article>
+<article id="rebasis" data-section="缓存与状态" tabindex="-1">
+  <div class="kicker">05　缓存与状态</div>
+  <h2>混合注意力模型可以单独压缩循环状态</h2>
+  <p class="intro">ReBasis 在生成时不断更新低秩表示，减少模型每步读写的历史状态。整个过程无需重新训练。</p>
+  <p>混合模型既保存全注意力的键值缓存，也要维护线性注意力的循环状态。后者将过去的信息汇入一组矩阵。ReBasis 在线跟踪这些矩阵中最重要的方向，每生成一个新词元只需更新较小的表示。</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="数据对照表"><table><thead><tr><th scope="col">Qwen3.5-9B</th><th scope="col">每条序列的循环状态</th><th scope="col">相对原始占用</th><th scope="col">HMMT26 均分</th></tr></thead><tbody><tr><th scope="row">完整状态</th><td>48 MiB</td><td>100%</td><td>71.2</td></tr><tr class="hi"><th scope="row">秩 15</th><td>12 MiB</td><td>25%</td><td>71.2</td></tr><tr><th scope="row">秩 7</th><td>6 MiB</td><td>12.5%</td><td>53.8</td></tr></tbody></table></div><p>在 Qwen3.5-9B 上，秩 15 时每条序列的循环状态减少 75%，HMMT26 均分与完整状态相同。继续把秩降至 7，均分就少了 17.4 分。在 RTX PRO 6000 Blackwell 上，秩 15 在批量 256 下的整步速度最高达到 1.47 倍。单项均分持平不能证明各类任务都无损，状态占用也只占整机显存的一部分。</p>
+  <div class="tip"><b>实践启示</b>只压缩循环状态能省多少时间，取决于它占整步解码的比例。小批量场景需要单独测量。</div>
+  <div class="ref"><b>原始资料</b><button type="button" class="copy" hidden>复制引用</button>
+    <ol><li><a href="https://arxiv.org/html/2612.27979v1" target="_blank" rel="noopener noreferrer">12 月 17 日　ReBasis，表 1、2 与图 6 <small>arxiv.org ↗</small></a></li></ol><textarea hidden readonly aria-label="复制以下引用"></textarea></div>
+  <nav aria-label="连续阅读"><a rel="prev" href="#sealkv">← 上一篇</a><a href="#issue-index">回目录</a><a rel="next" href="#sharp">下一篇 →</a></nav>
+</article>
+<article id="sharp" data-section="稀疏与剪枝" tabindex="-1">
+  <div class="kicker">06　稀疏与剪枝</div>
+  <h2>视觉剪枝后，F1 没变，误报却多了 99 次</h2>
+  <p class="intro">只保留和问题最相关的图像区域，可能让模型忽略周围环境，误以为图中有被问到的物体。</p>
+  <p>当问题里提到某个物体时，模型倾向于从图中寻找相符的局部信息。如果压缩方法把其他区域都删掉，本来可以纠正误判的场景线索也会一起消失。SHARP 在证据过于集中时补回部分场景信息。</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="数据对照表"><table><thead><tr><th scope="col">视觉输入</th><th scope="col">保留词元数</th><th scope="col">F1 分数</th><th scope="col">误报次数</th><th scope="col">漏报次数</th></tr></thead><tbody><tr><th scope="row">完整图像</th><td>576</td><td>84.2</td><td>133</td><td>313</td></tr><tr><th scope="row">仅按问题相关性筛选</th><td>64</td><td>84.2</td><td>232</td><td>241</td></tr><tr class="hi"><th scope="row">SHARP 补回场景信息</th><td>64</td><td>85.0</td><td>180</td><td>258</td></tr></tbody></table></div><p>使用 LLaVA-1.5-7B 测试 POPE 对抗集，按相关性剪枝后，F1 与完整图像一样，误报却从 133 次升到 232 次。SHARP 保持 64 个词元，将误报降到 180 次，漏报从 241 次增至 258 次。这个实验检验的是物体问答质量，没有测量线上吞吐。</p>
+  <div class="tip"><b>实践启示</b>在质检和巡检场景，按误报与漏报的实际代价选择保留比例。综合分数相同，复核工作量可能不同。</div>
+  <div class="ref"><b>原始资料</b><button type="button" class="copy" hidden>复制引用</button>
+    <ol><li><a href="https://arxiv.org/html/2612.34553v1" target="_blank" rel="noopener noreferrer">12 月 21 日　SHARP，表 1 与表 7 <small>arxiv.org ↗</small></a></li></ol><textarea hidden readonly aria-label="复制以下引用"></textarea></div>
+  <nav aria-label="连续阅读"><a rel="prev" href="#rebasis">← 上一篇</a><a href="#issue-index">回目录</a><a rel="next" href="#two-speeds">下一篇 →</a></nav>
+</article>
+<article id="two-speeds" data-section="知识蒸馏" tabindex="-1">
+  <div class="kicker">07　知识蒸馏</div>
+  <h2>用蒸馏判断哪些题值得多想一会儿</h2>
+  <p class="intro">One Model, Two Speeds 让 Qwen3-4B 学习自己多次推理后的答案分布，再根据把握程度分配计算。</p>
+  <p>同一模型可以直接选答案，也可以生成多条推理过程，再通过投票作答。研究者把每题 16 次推理得到的答案分布用于自蒸馏，让模型学会直接给出各选项的概率。</p>
+  <figure><figcaption>选择题正确率（%），按进入多次推理的题目占比分组</figcaption><div class="group"><div>全部直答</div><div class="bar"><span>选择题正确率</span><i aria-hidden="true"><b style="width:65.455%;background:#00786E"></b></i><strong>72</strong></div></div><div class="group"><div>25%</div><div class="bar"><span>选择题正确率</span><i aria-hidden="true"><b style="width:77.273%;background:#00786E"></b></i><strong>85</strong></div></div><div class="group"><div>50%</div><div class="bar"><span>选择题正确率</span><i aria-hidden="true"><b style="width:85.455%;background:#00786E"></b></i><strong>94</strong></div></div><div class="group"><div>全部多次推理</div><div class="bar"><span>选择题正确率</span><i aria-hidden="true"><b style="width:87.273%;background:#00786E"></b></i><strong>96</strong></div></div></figure><p>Qwen3-4B 的选择题直答正确率从 59% 升至 72%。按模型的犹豫程度，把四分之一或一半问题交给多次推理，正确率分别达到 85% 和 94%。全部题目都做多次推理时为 96%。这里的 50% 指题量占比，实际生成长度随题目而变，耗时未必减半。</p>
+  <div class="tip"><b>实践启示</b>选择题有明确选项。若用于开放问答，还要验证置信度能否识别答错的请求，并实测总耗时。</div>
+  <div class="ref"><b>原始资料</b><button type="button" class="copy" hidden>复制引用</button>
+    <ol><li><a href="https://arxiv.org/html/2612.31084v1" target="_blank" rel="noopener noreferrer">12 月 18 日　One Model, Two Speeds，表 1、表 6 与图 9 <small>arxiv.org ↗</small></a></li></ol><textarea hidden readonly aria-label="复制以下引用"></textarea></div>
+  <nav aria-label="连续阅读"><a rel="prev" href="#sharp">← 上一篇</a><a href="#issue-index">回目录</a><a rel="next" href="#nested-moe">下一篇 →</a></nav>
+</article>
+<article id="nested-moe" data-section="稀疏与剪枝" tabindex="-1">
+  <div class="kicker">08　稀疏与剪枝</div>
+  <h2>专家模型可以少存权重，也可以在计算时少读权重</h2>
+  <p class="intro">Nested-MoE 用蒸馏训练较小的专家子集。Ergo 保留模型结构，在生成时跳过乘数为零的计算。</p>
+  <p>Nested-MoE 用同一个教师联合训练不同规模的专家子集。Qwen3.5-35B-A3B 将专家数减半后，常驻 BF16 权重少了 30 GiB，九项均分下降 2.14 分。这是以训练成本和部分任务质量换取更低的装载需求。</p>
+  <div class="numbers"><div><strong>少占 30 GiB</strong><b>Nested-MoE 缩小常驻模型</b><span>Qwen3.5-35B-A3B 的专家数减半后，常驻权重从 65.4 降至 35.4 GiB。九项任务均分从教师模型的 73.11 降至 70.97。</span></div><div><strong>解码快 7% 至 10%</strong><b>Ergo 跳过零激活对应的读取</b><span>在 B200 上同时运行 4 至 32 个编程会话时，单用户解码速度提高，系统总吞吐接近原实现。该原型依赖特定激活函数。</span></div></div><p>另一条路来自 Amazon Ergo 的 vLLM 原型。平方 ReLU 让部分激活恰好为零，内核可以跳过对应权重的读取。预填充和解码分别使用 8 张 B200，在 AgentX 的 4 至 32 路并发测试中，单用户解码提速 7% 至 10%，总吞吐接近原实现。两项结果来自不同模型，无法直接比较。</p>
+  <div class="tip"><b>实践启示</b>模型装不下，关注常驻权重与精度损失。模型已装下但生成慢，检查每步实际读取了多少数据。</div>
+  <div class="ref"><b>原始资料</b><button type="button" class="copy" hidden>复制引用</button>
+    <ol><li><a href="https://arxiv.org/pdf/2612.37744v1#page=7" target="_blank" rel="noopener noreferrer">12 月 22 日　Nested-MoE，图 1b 与第 4 节 <small>arxiv.org ↗</small></a></li><li><a href="https://vllm.ai/blog/2026-12-22-ergo-activation-sparsity" target="_blank" rel="noopener noreferrer">vLLM 工程博客，Ergo 原型图 5 <small>vllm.ai ↗</small></a></li></ol><textarea hidden readonly aria-label="复制以下引用"></textarea></div>
+  <nav aria-label="连续阅读"><a rel="prev" href="#two-speeds">← 上一篇</a><a href="#issue-index">回目录</a><a rel="next" href="#formats">下一篇 →</a></nav>
+</article>
+<article id="formats" data-section="芯片与内核" tabindex="-1">
+  <div class="kicker">09　芯片与内核</div>
+  <h2>两种 4 位格式适配，分别面向缓存和专家计算</h2>
+  <p class="intro">12 月的开源软件更新中，昇腾和英伟达平台都出现了 MXFP4。两条路径处理的数据不同。</p>
+  <p>同样是 MXFP4，一条更新针对注意力缓存，另一条更新针对专家层计算。vLLM Ascend 的候选版为 Qwen3.8-Flash-Next 列出按芯片区分的配置。950DT 的 QSA 缓存使用 MXFP4 时，需要逐层校准的 fa_v.scale，且预填充和解码端都要启用。</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="数据对照表"><table><thead><tr><th scope="col">平台</th><th scope="col">软件版本</th><th scope="col">处理对象</th><th scope="col">具体支持</th></tr></thead><tbody><tr><th scope="row">昇腾 A2 / A3</th><td>vLLM Ascend 0.35.0rc1</td><td>模型与缓存传输</td><td>W4A8 计算，INT8 缓存传输</td></tr><tr><th scope="row">昇腾 950DT</th><td>vLLM Ascend 0.35.0rc1</td><td>QSA 键值缓存</td><td>MXFP8 或 MXFP4</td></tr><tr><th scope="row">英伟达 SM120</th><td>FlashInfer 0.7.8</td><td>MegaMoE 专家计算</td><td>4 位激活支持 MXFP4 和 NVFP4</td></tr></tbody></table></div><p>FlashInfer 0.7.8 则在英伟达 SM120 的 MegaMoE 路径中加入了 4 位激活支持。前者影响长对话中的缓存读写，后者改变专家矩阵计算。要判断是否提速，还得确认推理引擎实际选择了哪个内核。</p>
+  <div class="tip"><b>实践启示</b>看到“支持 4 位”时，先确认压缩对象和实际执行的算子。软件支持表无法给出端到端提速。</div>
+  <div class="ref"><b>原始资料</b><button type="button" class="copy" hidden>复制引用</button>
+    <ol><li><a href="https://github.com/vllm-project/vllm-ascend/releases/tag/v0.35.0rc1" target="_blank" rel="noopener noreferrer">12 月 22 日　vLLM Ascend 0.35.0rc1 <small>github.com ↗</small></a></li><li><a href="https://github.com/flashinfer-ai/flashinfer/releases/tag/v0.7.8" target="_blank" rel="noopener noreferrer">12 月 16 日　FlashInfer 0.7.8 <small>github.com ↗</small></a></li><li><a href="https://github.com/flashinfer-ai/flashinfer/pull/10367" target="_blank" rel="noopener noreferrer">PR #10367 <small>github.com ↗</small></a></li></ol><textarea hidden readonly aria-label="复制以下引用"></textarea></div>
+  <nav aria-label="连续阅读"><a rel="prev" href="#nested-moe">← 上一篇</a><a href="#issue-index">回目录</a><a rel="next" href="#scaleshift">下一篇 →</a></nav>
+</article>
+<article id="scaleshift" data-section="芯片与内核" tabindex="-1">
+  <div class="kicker">10　芯片与内核</div>
+  <h2>注意力内核快了 42%，整步解码为什么只快 23%？</h2>
+  <p class="intro">ScaleShift 调整 NVFP4 缓存的缩放计算，把逐元素处理改为分块处理。对照方案使用相同的缓存格式。</p>
+  <p>低比特缓存虽然缩小了读写量，但恢复数值需要额外运算。ScaleShift 调整缩放发生的位置，减少逐个数值的处理。在同一张 B200 上运行 Qwen3-8B，两边都使用 NVFP4，原实现为 trtllm-gen。</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="数据对照表"><table><thead><tr><th scope="col">计时范围</th><th scope="col">与原内核相比</th><th scope="col">测量条件</th></tr></thead><tbody><tr><th scope="row">注意力内核</th><td>1.42 倍</td><td>64K 前缀缓存命中，生成 1K，批量 16</td></tr><tr class="hi"><th scope="row">整个解码步</th><td>1.23 倍</td><td>同一实验，包含注意力以外的计算</td></tr><tr><th scope="row">服务输出吞吐</th><td>1.15 倍</td><td>另一次实验，同时提交 480 个 AIME25 请求</td></tr></tbody></table></div><p>把原先整步耗时记作 100，注意力占 65。内核快 42% 后，整步还需 35 加上 65 除以 1.42，约为 80.8。预计整步速度达到 1.24 倍，接近论文实测的 1.23 倍。1.15 倍来自另一组同时提交 480 个请求的 AIME25 服务测试，不能把三项结果串成同一条计时曲线。</p>
+    <section class="estimate" aria-label="整步解码加速估算" hidden>
+      <div class="head"><b>换成你的负载，整步能快多少？</b><button type="button">恢复论文参数</button></div>
+      <label>优化前，注意力占整步耗时的比例 <b></b>
+        <input type="range" min="0" max="100" step="1" value="65"></label>
+      <label>注意力内核的加速倍数 <b></b>
+        <input type="range" min="1" max="5" step="0.01" value="1.42"></label>
+      <output aria-live="polite"></output>
+      <small>按阿姆达尔定律估算，假设其他耗时不变、各段没有重叠。结果只适用于单步解码，服务吞吐还受排队和调度影响。</small>
+    </section>
+  <div class="tip"><b>实践启示</b>先在目标负载下测注意力占整步的耗时比例，再决定是否替换内核。若注意力只占 10%，内核即便快一倍，整步速度也只提高约 5%。</div>
+  <div class="ref"><b>原始资料</b><button type="button" class="copy" hidden>复制引用</button>
+    <ol><li><a href="https://arxiv.org/html/2612.20134v1" target="_blank" rel="noopener noreferrer">12 月 12 日　ScaleShift，表 2、图 11 及第 5.3 至 5.4 节 <small>arxiv.org ↗</small></a></li></ol><textarea hidden readonly aria-label="复制以下引用"></textarea></div>
+  <nav aria-label="连续阅读"><a rel="prev" href="#formats">← 上一篇</a><a href="#issue-index">回目录</a></nav>
+</article>
+</div>
+</main>
+<footer class="wrap">文中数据来自所列论文及项目公开材料。各项测试的模型、硬件和负载不同，结果应在对应条件下解读。</footer>
+<script>
+(() => {
+  const all = selector => [...document.querySelectorAll(selector)];
+  const docs = all('article'), items = all('aside nav a');
+  const select = document.querySelector('select'), search = document.querySelector('#issue-tools input');
+  const byId = id => document.getElementById('issue-' + id);
+  const index = docs.map(d => d.textContent.toLowerCase() + ' ' + [...d.querySelectorAll('ol a')].map(a=>a.href.toLowerCase()).join(' '));
+  function filter() {
+    const terms = search.value.toLowerCase().trim().split(/\s+/);
+    const list = docs.filter((d,i) => {
+      const hide = (select.value && d.dataset.section !== select.value) || !terms.every(w=>index[i].includes(w));
+      items[i].hidden = d.hidden = hide;
+      return !hide;
+    });
+    list.forEach((d,i) => {
+      for (const [rel,next] of [['prev',list[i-1]],['next',list[i+1]]]) {
+        const a = d.querySelector('a[rel="'+rel+'"]');
+        if (a) {
+          a.hidden = !next;
+          if (next) a.hash = next.id;
+        }
+      }
+    });
+    document.querySelector('output').textContent = '显示 ' + list.length + ' / ' + docs.length + ' 篇';
+    byId('empty').hidden = !!list.length;
+  }
+  function reset() {select.value = search.value = ''; filter()}
+  function locate() {
+    const article = docs.find(d => d.id === location.hash.slice(1));
+    if (article?.hidden) reset();
+    items.forEach((a,i) => docs[i] === article ? a.setAttribute('aria-current','location') : a.removeAttribute('aria-current'));
+    if (article) article.scrollIntoView();
+  }
+  function change() {
+    filter();
+    if (location.hash) location.replace('#issue-index');
+    if (byId('index').getBoundingClientRect().top <= 0) document.querySelector('main').scrollIntoView();
+  }
+  select.onchange = search.oninput = change;
+  byId('reset').onclick = () => {select.value = search.value = ''; change()};
+  byId('tools').hidden = byId('print').hidden = false;
+  byId('print').onclick = () => window.print();
+  docs.forEach(d => {
+    const btn = d.querySelector('.copy'), manual = d.querySelector('textarea');
+    btn.hidden = false;
+    btn.onclick = async () => {
+      const cite = ['《'+document.title+'》 · '+document.querySelector('.period').textContent.split('　')[0],
+        d.querySelector('h2').textContent + ' (#' + d.id + ')',
+        ...[...d.querySelectorAll('ol a')].map(a=>a.firstChild.textContent.trim()+' '+a.href)].join('\n');
+      try {await navigator.clipboard.writeText(cite); btn.textContent='已复制'; manual.hidden=true}
+      catch {manual.hidden=false; manual.value=cite; manual.focus(); manual.select(); btn.textContent='请手动复制'}
+      setTimeout(()=>btn.textContent='复制引用',2600);
+    };
+  });
+  for (const box of all('.estimate')) {
+    const [share,speed] = box.querySelectorAll('input');
+    const [p,s] = box.querySelectorAll('label b');
+    function compute() {
+      const f = share.valueAsNumber/100, k = speed.valueAsNumber;
+      const time = 1-f+f/k;
+      p.textContent = share.value + '%';
+      s.textContent = k.toFixed(2) + ' 倍';
+      share.setAttribute('aria-valuetext',p.textContent);
+      speed.setAttribute('aria-valuetext',s.textContent);
+      box.querySelector('output').textContent = '预计整步速度为原来的 ' + (1/time).toFixed(2) +
+        ' 倍，耗时缩短 ' + ((1-time)*100).toFixed(1) + '%。';
+    }
+    box.oninput = compute;
+    box.querySelector('button').onclick = () => {
+      share.value = share.defaultValue; speed.value = speed.defaultValue; compute();
+    };
+    compute(); box.hidden = false;
+  }
+  addEventListener('hashchange',locate);
+  filter(); locate();
+})();
+</script></body></html>

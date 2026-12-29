@@ -84,6 +84,9 @@ def validate_digest(scope, tables):
         raise ValueError('Collection cutoff cannot precede the evidence window')
     if d['period_id'] != period or d['scope_id'] != scope['scope_id']:
         raise ValueError('Digest does not belong to the scope')
+    if d.get('public_issue'):
+        from scripts.issue_links import validate_issue
+        validate_issue(d, tables)
     if d['window_start'] != period + '-01' or cutoff != scope['window_end'] or not cutoff.startswith(period):
         raise ValueError('Digest window mismatch')
     year, month = map(int, period.split('-'))
@@ -288,7 +291,7 @@ def export_candidates(output, tables, digest, materials):
             keywords.append(matrix[-1])
     prefix = digest['scope_id']
     if digest.get('recheck'):
-        from judgment_report import attach_reviews
+        from scripts.judgment_report import attach_reviews
         attach_reviews(output, tables, digest, papers, labels, csv_text)
     (output / (prefix+'-candidates.csv')).write_bytes(csv_text(keywords).encode('utf-8'))
     (output / (prefix+'-reviewed.csv')).write_bytes(csv_text(matrix).encode('utf-8'))
@@ -318,6 +321,14 @@ def export_ledgers(output):
                              '按推荐列表日期登记，返回条数含 0 条。不能用于判断当天 arXiv 首发总量。'])
         output = Path(output)
         output.mkdir(parents=True, exist_ok=True)
+        if digest.get('public_issue'):
+            from scripts.public_issue import render
+            from scripts.issue_links import validate_issue
+            history = validate_issue(digest, tables)
+            (output / (scope['scope_id']+'-issue.html')).write_text(render(digest), encoding='utf-8')
+            if history:
+                (output / (scope['scope_id']+'-history.json')).write_text(
+                    json.dumps(history, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
         if digest.get('candidate_audit'):
             export_candidates(output, tables, digest, materials)
         for name, data in [('materials', matrix), ('coverage', coverage)]:

@@ -542,6 +542,31 @@ body[data-compression-view="updates"] #monthly{margin-top:12px;padding-top:0}
 /* The month-to-date report and its evidence ledger share one maintained digest. */
 .monthly-digest{margin:1.5rem 0 2rem;max-width:1120px;color:#183248}
 .monthly-digest-hero{padding:1.75rem 2rem;border-radius:1.2rem;background:linear-gradient(120deg,#10283c,#12485c);color:#fff;border:1px solid #245970}
+/* Month-to-month reading. Keep a direct path to the exact earlier scope. */
+.monthly-digest .ccn-issue-actions,.ccn-compare-sources,.ccn-compare-choices{display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap}
+.monthly-digest .ccn-issue-actions{margin-top:16px}
+.monthly-digest .ccn-issue-actions a{font-size:.94rem!important;font-weight:650;color:#dcf7f5!important;text-underline-offset:4px}
+.monthly-digest .ccn-issue-actions a:first-child{padding:9px 16px;border-radius:7px;background:#a4f0dc;color:#0b3941!important;text-decoration:none}
+.ccn-issue-actions a:focus-visible,.ccn-month-compare :focus-visible{outline:3px solid #d99023;outline-offset:3px}
+.monthly-digest .ccn-month-compare{scroll-margin-top:106px;min-width:0;background:#f6fafb;border:1px solid #c9dde3;border-radius:12px;margin:12px 0 16px;padding:0;overflow-wrap:anywhere}
+.ccn-month-compare summary{cursor:pointer;padding:15px 20px;font-size:1.04rem;line-height:1.55;font-weight:700;color:#123d50}
+.ccn-month-compare summary span{margin-left:14px;font-size:.88rem;color:#38716e;font-weight:500;white-space:nowrap}
+.ccn-compare-inner{padding:2px 20px 20px}
+.ccn-compare-choices{gap:7px}
+.ccn-compare-choices button{cursor:pointer;font:inherit;font-weight:600;font-size:.9rem;min-height:40px;padding:5px 13px;border:1px solid #b9cfd8;border-radius:7px;background:#fff;color:#214757}
+.ccn-compare-choices button[aria-pressed=true]{color:white;background:#086e67;border-color:#086e67}
+.ccn-compare-panel h4{font-size:1.2rem!important;line-height:1.5!important;margin:20px 0 6px!important;color:#0c324a}
+.monthly-digest .ccn-compare-body p{display:grid;grid-template-columns:6.5em minmax(0,1fr);margin:0!important;line-height:1.7!important;max-width:70rem!important;padding:11px 0;border-bottom:1px solid #d9e6ea;font-size:1rem!important}
+.ccn-compare-body b{color:#0a6b69}
+.ccn-compare-sources{margin-top:16px;font-size:.92rem}
+.ccn-compare-sources a{color:#075e74!important;text-decoration:underline;text-underline-offset:3px}
+.monthly-digest .ccn-finding-selected{scroll-margin-top:102px;outline:2px solid #178b82;outline-offset:2px}
+@media(max-width:620px){
+ .ccn-month-compare summary{padding:13px;font-size:.96rem}
+ .ccn-compare-inner{padding:0 13px 15px}
+ .monthly-digest .ccn-compare-body p{grid-template-columns:1fr;gap:3px}
+ .ccn-compare-choices button{padding:6px 9px}
+}
 .monthly-digest-hero h2,.monthly-digest-hero h3{color:#fff!important;margin:.55rem 0 1rem!important;font-size:clamp(1.4rem,2.2vw,2rem)!important;line-height:1.4}
 .monthly-digest-hero p{color:#edf7fa!important;max-width:68rem!important;margin:.6rem 0!important;font-size:1rem!important;line-height:1.8}
 .monthly-digest-hero .monthly-digest-eyebrow{font-size:.875rem!important;letter-spacing:.09em;color:#b9e5e8!important}
@@ -606,3 +631,34 @@ body[data-compression-view="updates"] #monthly{margin-top:12px;padding-top:0}
 .topic-monthly-review details{margin-bottom:10px}
 .topic-monthly-review summary{cursor:pointer;font-weight:600}
 @media(max-width:640px){.topic-monthly-review{padding:14px}}
+
+/* Keep one group of changed judgments in view; sources stay with the open row. */
+.revision-filters{display:flex;flex-wrap:wrap;gap:6px;margin:.75rem 0}
+.revision-filters button{padding:7px 16px;min-height:38px;border:1px solid #b9d1d6;border-radius:6px;color:#245069;background:#fff;font:inherit;font-weight:600;cursor:pointer}
+.revision-filters button[aria-pressed=true]{color:white;background:#006b65;border-color:#006b65}
+.revision-filters button:hover,.revision-list summary:hover{background:#e2f1f0;color:#004e47}
+.revision-filters button:focus-visible,.revision-list summary:focus-visible,.revision-list a:focus-visible{outline:3px solid #0b8389;outline-offset:2px}
+.revision-list{background:#fff;border:1px solid #d5e4e6;border-radius:8px}
+.revision-list details[hidden]{display:none!important}
+.revision-list details{scroll-margin-top:96px;margin:0;border:0;padding:0}
+.revision-list details:not([hidden])~details:not([hidden]){border-top:1px solid #e1eaef}
+.review-shift .revision-list summary{display:grid;grid-template-columns:minmax(8em,19%) minmax(0,1fr) 1em;align-items:center;gap:4px 16px;padding:12px 16px;list-style:none;line-height:1.5}
+.revision-list summary::-webkit-details-marker{display:none}
+.revision-list summary b,.revision-content dt{color:#006b65}
+.revision-list summary::after{content:'+';color:#006b65;font-size:1.2em;line-height:1;text-align:center}
+.revision-list details[open] summary{background:#edf7f6}
+.revision-list details[open] summary::after{content:'−'}
+.revision-content{padding:12px 16px 16px;overflow-wrap:anywhere}
+.revision-content dl{display:grid;grid-template-columns:minmax(8em,19%) minmax(0,1fr);gap:10px 16px;margin:0;line-height:1.65}
+.revision-content dt{font-weight:600}
+.revision-content dd{margin:0;color:#233e51}
+.revision-content .review-actions{border-top:1px solid #e1eaef;padding-top:10px}
+@media(max-width:760px){
+ .revision-filters button{padding:7px 10px;font-size:.92em}
+ .review-shift .revision-list summary{grid-template-columns:minmax(0,1fr) 1em;gap:3px 8px;padding:11px 12px}
+ .revision-list summary span{grid-row:2}
+ .revision-list summary::after{grid-column:2;grid-row:1/3}
+ .revision-content{padding:10px 12px}
+ .revision-content dl{grid-template-columns:minmax(0,1fr);gap:2px}
+ .revision-content dd+dt{margin-top:7px}
+}

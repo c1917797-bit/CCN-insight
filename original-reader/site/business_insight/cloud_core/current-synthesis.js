@@ -108,6 +108,74 @@ function renderMonthlyTopicCoverage(model,word){
  details.append(table);
  return details;
 }
+// The link always points at a frozen edition. Do not infer changes from similar topic names.
+function issueReader(d,root,header,home,word){
+ const issue=d.public_issue;if(!issue)return;
+ const base='local-content/monthly-digests/'+encodeURIComponent(d.scope_id);
+ const href=base+'-issue.html';
+ const link=(name,url)=>{const a=el('a',name);a.href=url;return a;};
+ const actions=el('div','','ccn-issue-actions');
+ const read=link(word('阅读技术月刊 · '+issue.articles.length+' 篇','Read '+issue.articles.length+' features (Chinese)'),href);
+ const save=link(word('下载离线版 ↓','Download HTML ↓'),href);save.download=d.period_id+'-inference-compression.html';
+ actions.append(read,save);header.append(actions);
+ if(!issue.changes?.length||current.locale==='en')return;
+ const prev=issue.previous_scope,priorMonth=prev.match(/\d{4}-\d{2}/)?.[0];
+ if(!priorMonth)return;
+ const period=Number(d.period_id.slice(-2))+' 月',old=Number(priorMonth.slice(-2))+' 月';
+ const detail=el('details','','ccn-month-compare');detail.dataset.sectionOutline='false';
+ const summary=el('summary','与 '+old+'相比，哪些判断有了新证据？');
+ summary.append(el('span',issue.changes.length+' 个问题'));
+ const inner=el('div','','ccn-compare-inner');
+ const group=el('div','','ccn-compare-choices');group.setAttribute('role','group');group.setAttribute('aria-label','跨月对照问题');
+ const panel=el('div','','ccn-compare-panel');panel.setAttribute('aria-live','polite');
+ const items=issue.changes.map(c=>({...c,feature:issue.articles.find(a=>a.id===c.article)})).filter(c=>c.feature);
+ if(!items.length)return;
+ const requested=new URLSearchParams(location.search).get('compare');
+ let active=items.find(c=>c.article===requested)||items[0],loading=false,historyData;
+ function display(){
+  const item=active,a=item.feature;
+  const before=historyData?.linked?.[a.id];
+  for(const button of group.children)button.setAttribute('aria-pressed',String(button.dataset.article===a.id));
+  const evidence=el('div','','ccn-compare-body'),sources=el('div','','ccn-compare-sources');
+  const previousURL='index.html?'+new URLSearchParams({month:priorMonth,scope:prev,finding:item.previous})+'#view-home';
+  const self='index.html?'+new URLSearchParams({month:d.period_id,scope:d.scope_id,compare:a.id})+(home?'#view-home':'#view-updates');
+  const para=(title,value)=>{const p=el('p');p.append(el('b',title),el('span',value));evidence.append(p);};
+  if(before?.id===item.previous)para(old+'判断',before.assessment);
+  else if(loading)para(old+'判断','正在读取上期原文…');
+  else para(old+'判断','无法载入摘录，可在下方打开上期原文。');
+  para(period+'新证据',item.delta);para('如何复查',item.test);
+  sources.append(link('回看 '+old+'原文',previousURL),link('读 '+a.name+' 数据',href+'#'+a.id));
+  const source=link('查一手来源 ↗',url(a.src[0][1]));source.target='_blank';source.rel='noopener noreferrer';
+  sources.append(source,link('本条链接',self));panel.replaceChildren(el('h4',item.question),evidence,sources);
+ }
+ for(const item of items){
+  const button=el('button',item.feature.name);button.type='button';button.dataset.article=item.article;
+  button.addEventListener('click',()=>{active=item;display();});group.append(button);
+ }
+ inner.append(group,panel);detail.append(summary,inner);root.append(detail);
+ detail.addEventListener('toggle',async()=>{
+  if(!detail.open||loading||historyData)return;
+  loading=true;display();
+  try{
+   const response=await fetch(base+'-history.json?v='+encodeURIComponent(current.revision));
+   if(!response.ok)throw Error('Missing previous issue');
+   const data=await response.json();
+   if(data.scope===d.scope_id&&data.prior===prev&&data.month===priorMonth)historyData=data;
+  }catch{ /* The dated link stays available if the excerpt cannot load. */ }
+  finally{loading=false;display();}
+ });
+ if(active.article===requested){
+  detail.open=true;scrollToDigestItem(detail,'compare',requested);
+ }
+}
+function scrollToDigestItem(node,param,id){
+ const key=location.href;
+ if(restoredReportAnchors.has(key))return;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(!node.isConnected||node.closest('[hidden]')||location.href!==key||new URLSearchParams(location.search).get(param)!==id)return;
+  node.tabIndex=-1;node.focus({preventScroll:true});node.scrollIntoView({block:'start'});restoredReportAnchors.add(key);
+ }));
+}
 function renderMonthlyDigest(model){
  const ids=['monthly-digest-overview','monthly-digest-report','monthly-digest-archive'];
  for(const id of ids)document.getElementById(id)?.remove();
@@ -143,6 +211,10 @@ function renderMonthlyDigest(model){
  };
  const downloads=parent=>{
   const actions=el('div','','monthly-digest-actions');
+  if(d.public_issue&&current.view==='reports'){
+   const issue=el('a',word('阅读本期技术月刊','Read the issue (Chinese)'));
+   issue.href='local-content/monthly-digests/'+encodeURIComponent(d.scope_id)+'-issue.html';actions.append(issue);
+  }
   for(const [name,label] of [['materials',word('下载发现与筛选清单','Download discovery and review ledger')],['coverage',word('下载信息源核查记录','Download source coverage')]]){
    const a=el('a',label);a.href='local-content/monthly-digests/'+encodeURIComponent(d.scope_id)+'-'+name+'.csv';a.download=d.scope_id+'-'+name+'.csv';actions.append(a);
   }
@@ -170,6 +242,7 @@ function renderMonthlyDigest(model){
  header.append(el('p',word('推理压缩 · 月度洞察','Inference compression · Monthly insight'),'monthly-digest-eyebrow'),el(home?'h3':'h2',home?word('核心判断','Central assessment'):pick(d,'title')),el('p',windowLabel,'monthly-digest-date'));
  if(home||!d.overview_theme_ids)header.append(el('p',pick(d,'thesis'),'monthly-digest-thesis'));
  root.append(header);
+ issueReader(d,root,header,home,word);
  if(d.candidate_audit)globalThis.CCNReviewIndex?.(root,d);
  if(!home){
   const evidenceThemes=d.themes.filter(theme=>theme.status==='reviewed_evidence'&&theme.source_ids.length);
@@ -234,6 +307,16 @@ function renderMonthlyDigest(model){
     section.append(el('h5',word(caption,en)),el('p',pick(theme,key)));(['boundary','next_check'].includes(key)?more:card).append(section);
    }
    if(grouped)card.append(more);
+   if(d.public_issue){
+    for(const a of d.public_issue.articles.filter(a=>a.theme===theme.id)){
+     const link=el('a',word('月刊精读 · '+a.name,'Read in Chinese · '+a.name),'review-theme-link');
+     link.href='local-content/monthly-digests/'+encodeURIComponent(d.scope_id)+'-issue.html#'+a.id;card.append(link);
+    }
+   }
+   if(focusParams.get('finding')===theme.id&&!focusParams.has('caseKey')&&!focusParams.has('compare')){
+    card.classList.add('ccn-finding-selected');if(grouped)more.open=true;
+    scrollToDigestItem(card,'finding',theme.id);
+   }
    for(const c of d.recheck?.cases||[]){
     if(c.theme!==theme.id)continue;
     const link=el('a',word(c.status+' · '+c.title,'Review · '+c.name)+' ↗','review-theme-link');
