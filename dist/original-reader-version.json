@@ -180,7 +180,7 @@
     },
     {
       "path": "business_insight/cloud_core/archive.html",
-      "sha256": "a01880a1a977ae29eee9276489e0b61205e1820363ad5b4efe4efef9917a2796",
+      "sha256": "bf4330c6732c5b898e4d4715fc992b2e875b1769afabd141cbe3ff2be89e3bb3",
       "transport_injected": true
     },
     {
@@ -190,7 +190,7 @@
     },
     {
       "path": "business_insight/cloud_core/compression.js",
-      "sha256": "4c0bcf0493c91729c9820de9fca265997d8dbc15a3a87a81279b6c9dc683d23d",
+      "sha256": "675f09b3f1bb9862023d51ecb98bbc52bb61413bc82db42407666eedad44ab1d",
       "transport_injected": false
     },
     {
@@ -200,7 +200,7 @@
     },
     {
       "path": "business_insight/cloud_core/current-synthesis.js",
-      "sha256": "ffc762ef5684e54b17ba937fba23cff4fb8855d27786ab2dc33a260751cf0802",
+      "sha256": "eb3c91ab566eae5be2aeb39e1e18d9a30a74559708e3fe26c3c0ff756dc632b3",
       "transport_injected": false
     },
     {
@@ -225,7 +225,7 @@
     },
     {
       "path": "business_insight/cloud_core/foundations.html",
-      "sha256": "22f7259a93c8434a4ea422ca3e575d9069346660fb3368f070073954bbfcf7c4",
+      "sha256": "e30cf7599e415048fa02fc6f7f03176fcabe9913e784e74cb6be620af5d66604",
       "transport_injected": true
     },
     {
@@ -235,7 +235,7 @@
     },
     {
       "path": "business_insight/cloud_core/index.html",
-      "sha256": "7dbbe5a2eeda835b94e29fd566bf71c4d640950e48e11b0e1502bb3c654ac6d2",
+      "sha256": "c47fe0b7e636e8d92cd4ecb3ab774598c5d4faa33191c92e43f5dbf8f5ccf20b",
       "transport_injected": true
     },
     {
@@ -255,7 +255,7 @@
     },
     {
       "path": "business_insight/cloud_core/monthly.html",
-      "sha256": "04f960f38b240ee1f6da255289bd7618d328566615f940cd39e7b213c754c078",
+      "sha256": "25cbbf40ea607cabe63a4cfede21331c1fddc65c73ff55b421a3f5a7b1592752",
       "transport_injected": true
     },
     {
@@ -270,7 +270,7 @@
     },
     {
       "path": "business_insight/cloud_core/reader-bootstrap.js",
-      "sha256": "e63c607aae6b79b6acd3f51e63a440f5302f6195e65c0f1cd30ca1b444effd78",
+      "sha256": "1b75ca4a04231db53cc6656e3c1810e5c4c6b102e1e4cdb361de8c1c1a92e3ae",
       "transport_injected": false
     },
     {
@@ -280,7 +280,7 @@
     },
     {
       "path": "business_insight/cloud_core/reader-entry.js",
-      "sha256": "ac7dcef8248e4d98af126a4278575d444997edca93124745d0d096c7978ff4a8",
+      "sha256": "0298d0f9ea586475be19f9adf3ef96db0ae35963ca71cf7623fd29939efa35ba",
       "transport_injected": false
     },
     {
@@ -290,7 +290,7 @@
     },
     {
       "path": "business_insight/cloud_core/reader-ui-cache.js",
-      "sha256": "2cff228d996a34918eb42a38082c19997be4f383f7e044cc76b681010318ca91",
+      "sha256": "18de60aaeca341fe5f6dbd883a770ea19f5ace312d6d76337a8f4519e9daf671",
       "transport_injected": false
     },
     {
@@ -320,7 +320,7 @@
     },
     {
       "path": "business_insight/cloud_core/topic-entry.js",
-      "sha256": "df91dabc1de56bd3537e6bdbfedaa9710f8d30cbdeaa0de3bc54ae3fdd728f7d",
+      "sha256": "534613f35973a933525dcbb8c66a6b3c9ec45d20597cb007cf6f7e439c769db4",
       "transport_injected": false
     },
     {
@@ -335,7 +335,7 @@
     },
     {
       "path": "business_insight/cloud_core/topic.html",
-      "sha256": "e108492082bbf31f87626a68e87b070d9c27190eaf409fe5a01e4bffa221f65e",
+      "sha256": "23062f61696e11e7f67590c3eedfb205bb1a72d53b0ea417ca6acfaaa7731178",
       "transport_injected": true
     },
     {

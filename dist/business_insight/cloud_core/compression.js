@@ -1912,7 +1912,8 @@ function reviewSupplement(parent,d,topicId,base){
  if(topicId&&!focus.length&&!cases.length&&!features.length)return;
  const block=element('section','','review-shift');
  block.dataset.sectionOutline='false';
- const report=base+'-report.html?rev=2';
+ const version=globalThis.CCNReaderRelease?.assetQuery||'';
+ const report=base+'-report.html'+version;
  const addLink=(node,label,url,download=false)=>{
   const a=element('a',label);a.href=url;
   if(download)a.download=d.period_id+'-compression.html';
@@ -1935,7 +1936,7 @@ function reviewSupplement(parent,d,topicId,base){
   block.append(trail);
   host=trail;
  }else{
-  for(const a of features)addLink(nav,mapText('月刊精读 · '+a.title,'Monthly feature (Chinese) · '+a.name),base+'-issue.html#'+encodeURIComponent(a.id));
+  for(const a of features)addLink(nav,mapText('月刊精读 · '+a.title,'Monthly feature (Chinese) · '+a.name),base+'-issue.html'+version+'#'+encodeURIComponent(a.id));
   for(const c of cases)addLink(nav,mapText(c.title,c.name)+' ↗',report+'#'+c.key);
   if(features.length||cases.length)block.append(nav);
  }
@@ -1980,14 +1981,14 @@ function candidateAuditIndex(parent,d,topicId=''){
  const intro=element('p',mapText('关键词候选 '+keywords+' 篇（首轮 '+audit.initial_candidates+' 篇、补查 '+audit.additional_candidates+' 篇），另定向补充 '+(count-keywords)+' 篇。阅读深度按推理压缩统计，Agent 调度的核对位置单列。',keywords+' keyword candidates and '+(count-keywords)+' targeted papers. Review depth refers to compression. Agent reviews are listed separately.'),'meta');
  const download=element('div','','monthly-digest-actions');
  for(const [suffix,caption] of [['reviewed',mapText('全部核对表 · '+count+' 篇 ↓','All reviews · '+count+' ↓')],['candidates',mapText('关键词候选表 · '+keywords+' 篇 ↓','Keyword candidates · '+keywords+' ↓')]]){
-  const link=element('a',caption);link.href=base+'-'+suffix+'.csv';link.download=d.scope_id+'-'+suffix+'.csv';download.append(link);
+  const link=element('a',caption);link.href=base+'-'+suffix+'.csv'+(globalThis.CCNReaderRelease?.assetQuery||'');link.download=d.scope_id+'-'+suffix+'.csv';download.append(link);
  }
  if(r){
   const n=r.depth.sections||0,extra=r.depth.scan||0;
   intro.textContent=mapText('初筛共 '+count+' 篇，其中关键词候选 '+keywords+' 篇，定向补查 '+(count-keywords)+' 篇。首轮查阅正文的 '+sections+' 篇保留原记录。其余 '+r.total+' 篇逐页检索 PDF 文本，共 '+r.pages.toLocaleString('zh-CN')+' 页。'+n+' 篇另查方法、实验或相关段落'+(extra?'，'+extra+' 篇仅筛查全文文本':'')+'。未逐图复现。复核精选 '+r.by_decision.promote+' 篇，观察 '+r.by_decision.track+' 篇，排除 '+r.by_decision.exclude+' 篇。',count+' papers ('+keywords+' keyword candidates). '+sections+' initial section checks. Text extracted across '+r.pages+' pages of the remaining '+r.total+' PDFs, with targeted section checks for '+n+'. No independent replication.');
   for(const a of download.children)a.textContent=mapText('初筛 · ','Initial · ')+a.textContent;
   const csv=element('a',mapText('全文复核表 · '+r.total+' 篇 ↓','PDF checks · '+r.total+' ↓'));
-  csv.href=base+'-rechecks.csv';csv.download=d.scope_id+'-rechecks.csv';download.prepend(csv);
+  csv.href=base+'-rechecks.csv'+(globalThis.CCNReaderRelease?.assetQuery||'');csv.download=d.scope_id+'-rechecks.csv';download.prepend(csv);
  }
  const status=element('p','','meta');status.setAttribute('role','status');
  area.append(intro,download,status);parent.append(area);
@@ -1997,7 +1998,7 @@ function candidateAuditIndex(parent,d,topicId=''){
   loaded=true;
   status.textContent=mapText('正在读取核对表…','Loading review index…');
   try{
-   const response=await fetch(base+'-review.json'+(r?'?rev=2':''));
+   const response=await fetch(base+'-review.json'+(globalThis.CCNReaderRelease?.assetQuery||''));
    if(!response.ok)throw Error('Missing index');
    const {papers,labels,names}=await response.json();
    if(papers.length!==count)throw Error('Edition mismatch');
@@ -2297,7 +2298,19 @@ async function loadCompressionTopicEvidence(offset=0,allTopics=false){
   if(!active())return;state.evidence=evidence;state.evidencePage={total:records.length,offset,limit:20,truncated:offset+evidence.length<records.length,nextOffset:offset+evidence.length};state.evidenceBusy=false;renderEvidence();
  }catch(error){if(!active())return;if(fatal(error))fail(error);else{state.evidenceBusy=false;state.evidenceError=true;renderEvidence();}}
 }
-function persistTopicScope(){const url=new URL(location.href);if(state.focusTarget&&state.focusMechanism)url.searchParams.set('topic',compressionTopicId());else url.searchParams.delete('topic');if(state.period)url.searchParams.set('month',state.period);if(state.scope)url.searchParams.set('scope',state.scope);history.replaceState(null,'',url.pathname+url.search+url.hash);document.dispatchEvent(new Event('lri:sections-changed'));}
+function persistTopicScope(){
+ const url=new URL(location.href);
+ if(state.focusTarget&&state.focusMechanism)url.searchParams.set('topic',compressionTopicId());else url.searchParams.delete('topic');
+ // An implicit "latest" must stay live on reopen. A requested archive or a
+ // user's selection remains pinned to the original month and/or edition.
+ const keepMonth=state.editionChoice||url.searchParams.has('month');
+ const keepScope=state.editionChoice?state.editionChoice==='scope':url.searchParams.has('scope');
+ if(keepMonth&&state.period)url.searchParams.set('month',state.period);
+ if(keepScope&&state.scope)url.searchParams.set('scope',state.scope);
+ else if(!keepScope)url.searchParams.delete('scope');
+ history.replaceState(history.state,'',url.pathname+url.search+url.hash);
+ document.dispatchEvent(new Event('lri:sections-changed'));
+}
 
 function validateScientificTaxonomy(data){
  const facets=new Set(data.map_facets.map(row=>row.facet_id)),terms=new Map(data.map_terms.map(row=>[row.term_id,row]));
@@ -3267,9 +3280,12 @@ async function start(preferredView='') {
     if(request!==state.epoch||periodRequest!==state.periodEpoch)return; if(selected?.period)await loadPeriod(selected.period,selected.scope);
   }catch(error){if(request!==state.epoch)return;if(state.directoryReady){state.profile=null;state.scopeReady=false;controls(false);renderChannels();showLoadError(error,true);console.error('Compression research module unavailable',error);}else fail(error);}
 }
-$('reload').addEventListener('click',()=>{LRITableGit.invalidate();start();});
-$('period-filter').addEventListener('change',()=>loadPeriod($('period-filter').value));
-$('scope-filter').addEventListener('change',()=>loadScope($('scope-filter').value));
+$('reload').addEventListener('click',async()=>{
+ if(await globalThis.CCNReaderRelease?.refresh())return;
+ LRITableGit.invalidate();start();
+});
+$('period-filter').addEventListener('change',()=>{state.editionChoice='month';loadPeriod($('period-filter').value);});
+$('scope-filter').addEventListener('change',()=>{state.editionChoice='scope';loadScope($('scope-filter').value);});
 $('scope-retry').addEventListener('click',()=>state.scope?loadScope(state.scope):loadPeriod(state.period));
 $('object-filter').addEventListener('change',()=>{if(!state.revision)return;state.directionMode=false;state.focusTarget='';state.focusMechanism='';state.focusCells=[];state.object=$('object-filter').value;state.cell='';state.method='';state.all=true;resetDetails();resetEvidence();renderMap();renderSelection();renderEvidence();if(state.legacyPeriod)renderLegacy();controls(true);loadEvidence(0);});
 $('evidence-prev').addEventListener('click',()=>loadEvidence(Math.max(0,state.evidenceOffset-20)));

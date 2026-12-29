@@ -10,7 +10,11 @@ assert meta['content_version']==content_version()
 adapter=(ROOT/'content/original-content-adapter.js').read_bytes()
 assert (module/'local-content-adapter.js').read_bytes()==adapter
 adapter_sha=hashlib.sha256(adapter).hexdigest()[:16]
-injection=f'\n<script src="local-content-adapter.js?v={meta["revision"]}&amp;script={adapter_sha}"></script>'.encode()
+from scripts.build_original_reader import reader_fingerprint
+release=json.loads((module/'compression-release.json').read_text(encoding='utf-8'))
+ui_digest=reader_fingerprint(source,ROOT/'content/original-content-adapter.js',meta['content_version'],module/'local-content/monthly-digests')
+assert release['ui_revision']==ui_digest and release['reader_revision']==meta['revision']
+injection=f'\n<script src="local-content-adapter.js?v={meta["revision"]}&amp;script={adapter_sha}&amp;ui={ui_digest}"></script>'.encode()
 checked=0
 for path in source.rglob('*'):
     if not path.is_file():continue

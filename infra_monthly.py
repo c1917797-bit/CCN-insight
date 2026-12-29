@@ -1,26 +1,32 @@
 """Project a local monthly overview from maintained, attributed research."""
 from html import escape
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import urlsplit
 import json
 import re
 import shutil
 
 LABELS = {'pending': '待核查', 'partial': '部分核查', 'reviewed': '已核查所列材料', 'canonical': '查看既有专题'}
 
+def latest_compression_link(scopes):
+    """Resolve the current entry at build time. Dated archive links stay pinned."""
+    reviewed = [s for s in scopes if s['status']=='reviewed_sample' and s.get('digest_json')]
+    if not reviewed:
+        raise ValueError('No reviewed compression issue')
+    newest = max(reviewed, key=lambda s: (s['period_id'], s['window_end'], s['collected_at'], s.get('position', 0)))
+    month, scope = newest['period_id'], newest['scope_id']
+    if not re.fullmatch(r'\d{4}-(0[1-9]|1[0-2])', month) or not re.fullmatch('ic-'+month+'-reviewed-[a-zA-Z0-9-]+', scope):
+        raise ValueError('Invalid reviewed compression issue')
+    return (f'{int(month[-2:])} 月推理压缩洞察',
+            f'/business_insight/cloud_core/index.html?month={month}&scope={scope}#view-home')
+
 def report_links(data):
-    """Keep the portal and map on the same reviewed edition."""
-    if data['month'] != '2026-12':
-        return ()
-    href = next(d['topic_url'] for d in data['domains'] if d['id'] == 'compression')
-    url = urlsplit(href)
-    query = parse_qs(url.query)
-    if (url.scheme or url.netloc or url.path != '/business_insight/cloud_core/index.html'
-            or url.fragment != 'view-home' or query.get('month') != [data['month']]
-            or not query.get('scope', [''])[0].startswith('ic-' + data['month'] + '-reviewed-')):
-        raise ValueError('Expected a local, scope-pinned compression report')
-    return (('12 月推理压缩洞察', href),
-            ('12 月 Agent 调度洞察', '/business_insight/cloud_core/agent_orchestration/#analysis'))
+    """The compression and agent calendars can advance independently."""
+    from compression_store import rows
+    result = (latest_compression_link(rows('ic_monthly_scopes')),)
+    if data['month'] == '2026-12':
+        result += (('12 月 Agent 调度洞察', '/business_insight/cloud_core/agent_orchestration/#analysis'),)
+    return result
 
 def safe_href(value):
     parsed = urlsplit(value)

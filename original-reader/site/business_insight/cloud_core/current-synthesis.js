@@ -1,6 +1,7 @@
 (() => {
 'use strict';
 const cache=new Map();let current=null;
+const assetQuery=globalThis.CCNReaderRelease?.assetQuery||'';
 const check=(ok,msg)=>{if(!ok)throw new Error(msg);};
 const pick=(r,k)=>r[k+'_'+current.locale]||r[k+'_zh']||'';
 const ui=k=>current.strings[k]||k;
@@ -112,7 +113,7 @@ function renderMonthlyTopicCoverage(model,word){
 function issueReader(d,root,header,home,word){
  const issue=d.public_issue;if(!issue)return;
  const base='local-content/monthly-digests/'+encodeURIComponent(d.scope_id);
- const href=base+'-issue.html';
+ const href=base+'-issue.html'+assetQuery;
  const link=(name,url)=>{const a=el('a',name);a.href=url;return a;};
  const actions=el('div','','ccn-issue-actions');
  const read=link(word('阅读技术月刊 · '+issue.articles.length+' 篇','Read '+issue.articles.length+' features (Chinese)'),href);
@@ -157,7 +158,7 @@ function issueReader(d,root,header,home,word){
   if(!detail.open||loading||historyData)return;
   loading=true;display();
   try{
-   const response=await fetch(base+'-history.json?v='+encodeURIComponent(current.revision));
+   const response=await fetch(base+'-history.json'+(assetQuery||'?v='+encodeURIComponent(current.revision)));
    if(!response.ok)throw Error('Missing previous issue');
    const data=await response.json();
    if(data.scope===d.scope_id&&data.prior===prev&&data.month===priorMonth)historyData=data;
@@ -213,14 +214,14 @@ function renderMonthlyDigest(model){
   const actions=el('div','','monthly-digest-actions');
   if(d.public_issue&&current.view==='reports'){
    const issue=el('a',word('阅读本期技术月刊','Read the issue (Chinese)'));
-   issue.href='local-content/monthly-digests/'+encodeURIComponent(d.scope_id)+'-issue.html';actions.append(issue);
+   issue.href='local-content/monthly-digests/'+encodeURIComponent(d.scope_id)+'-issue.html'+assetQuery;actions.append(issue);
   }
   for(const [name,label] of [['materials',word('下载发现与筛选清单','Download discovery and review ledger')],['coverage',word('下载信息源核查记录','Download source coverage')]]){
-   const a=el('a',label);a.href='local-content/monthly-digests/'+encodeURIComponent(d.scope_id)+'-'+name+'.csv';a.download=d.scope_id+'-'+name+'.csv';actions.append(a);
+   const a=el('a',label);a.href='local-content/monthly-digests/'+encodeURIComponent(d.scope_id)+'-'+name+'.csv'+assetQuery;a.download=d.scope_id+'-'+name+'.csv';actions.append(a);
   }
   if(d.recheck){
    const report=el('a',word('图解判断与反例','Evidence comparisons'));
-   report.href='local-content/monthly-digests/'+encodeURIComponent(d.scope_id)+'-report.html?rev=2';actions.prepend(report);
+   report.href='local-content/monthly-digests/'+encodeURIComponent(d.scope_id)+'-report.html'+assetQuery;actions.prepend(report);
   }
   if(d.source_review_url){const a=el('a',word('浏览 '+Number(d.period_id.slice(-2))+' 月全站来源核查','Browse '+d.period_id+' source review'));a.href=d.source_review_url;actions.append(a);}
   parent.append(actions);
@@ -310,7 +311,7 @@ function renderMonthlyDigest(model){
    if(d.public_issue){
     for(const a of d.public_issue.articles.filter(a=>a.theme===theme.id)){
      const link=el('a',word('月刊精读 · '+a.name,'Read in Chinese · '+a.name),'review-theme-link');
-     link.href='local-content/monthly-digests/'+encodeURIComponent(d.scope_id)+'-issue.html#'+a.id;card.append(link);
+     link.href='local-content/monthly-digests/'+encodeURIComponent(d.scope_id)+'-issue.html'+assetQuery+'#'+a.id;card.append(link);
     }
    }
    if(focusParams.get('finding')===theme.id&&!focusParams.has('caseKey')&&!focusParams.has('compare')){
@@ -320,7 +321,7 @@ function renderMonthlyDigest(model){
    for(const c of d.recheck?.cases||[]){
     if(c.theme!==theme.id)continue;
     const link=el('a',word(c.status+' · '+c.title,'Review · '+c.name)+' ↗','review-theme-link');
-    link.href='local-content/monthly-digests/'+encodeURIComponent(d.scope_id)+'-report.html?rev=2#'+c.key;
+    link.href='local-content/monthly-digests/'+encodeURIComponent(d.scope_id)+'-report.html'+assetQuery+'#'+c.key;
     card.append(link);
    }
    if(theme.source_ids.length){const evidence=el('details','','monthly-digest-highlight-notes');evidence.append(el('summary',word('原文依据','Primary sources')+' · '+theme.source_ids.length));referenceLinks(evidence,theme.source_ids);card.append(evidence);}

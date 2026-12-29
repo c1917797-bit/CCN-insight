@@ -28,6 +28,7 @@ const all = node => [node,...node.children.flatMap(all)];
 const links = node => all(node).filter(x => x.tag === 'a');
 const casesIn = node => all(node).filter(x => x.dataset.caseKey);
 const context = {
+ CCNReaderRelease:{assetQuery:'?rev=fresh'},
  state: {revision:'test',locale:'zh'}, location:{search:''}, URLSearchParams, element,
  document: {createTextNode: text => element('text', text)}, requestAnimationFrame: fn => fn(),
  mapText: (zh,en) => context.state.locale === 'zh' ? zh : en,
@@ -64,7 +65,7 @@ async function check(){
   assert.equal(active.dataset.caseKey,c.key);
   assert(active.scrolled&&!active.hidden);
   const [graph,topic,pdf,history,share]=links(active);
-  assert.equal(graph.href,base+'-report.html?rev=2#'+c.key);
+  assert.equal(graph.href,base+'-report.html?rev=fresh#'+c.key);
   assert.equal(pdf.href,'https://arxiv.org/pdf/'+c.source+c.version+'#page='+c.page);
   assert.equal(share.href,'index.html?'+query+'#view-home');
   const current=new URL(topic.href,'https://example.test');
@@ -96,7 +97,7 @@ async function check(){
  const issue={...digest,public_issue:{articles:[a,{...a,topic:'elsewhere',id:'other'}]}};
  const feature=links(render('',a.topic,issue));
  assert.equal(feature.length,1);
- assert.equal(feature[0].href,base+'-issue.html#topic%20slug');
+ assert.equal(feature[0].href,base+'-issue.html?rev=fresh#topic%20slug');
  assert.equal(feature[0].textContent,'月刊精读 · '+a.title);
  assert.equal(render('',a.topic,{}).children.length,0);
  context.state.locale='en';

@@ -9,8 +9,17 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from infra_monthly import build, render_page
+from infra_monthly import build, render_page, latest_compression_link
 from home_design import render as render_home
+
+def sample_edition(month, position, status='reviewed_sample'):
+    return dict(period_id=month, position=position, status=status, digest_json='{}',
+                window_end=month+'-20', collected_at=month+'-21',
+                scope_id='ic-'+month+'-reviewed-test-v'+str(position))
+
+options=[sample_edition('2026-12',2),sample_edition('2026-12',1),sample_edition('2027-01',3,'draft')]
+assert latest_compression_link(options)[1].endswith('test-v2#view-home')
+assert latest_compression_link(options+[sample_edition('2027-01',1)])[0]=='1 月推理压缩洞察'
 
 class DOM(HTMLParser):
     def __init__(self):
@@ -109,8 +118,10 @@ with TemporaryDirectory() as tmp:
                 page=dest/'dist/ai-infra'/topic['topic_url'].split('#')[0]
                 if not page.exists():
                     page.write_text('<html><head></head><main><h1>专题</h1></main></html>',encoding='utf8')
-    report=next(d['topic_url'] for d in edition['domains'] if d['id']=='compression')
-    assert 'month=2026-12&scope=ic-2026-12-reviewed-' in report and report.endswith('#view-home')
+    from compression_store import rows
+    report=latest_compression_link(rows('ic_monthly_scopes'))[1]
+    archived=next(d['topic_url'] for d in edition['domains'] if d['id']=='compression')
+    assert 'month=2026-12&scope=ic-2026-12-reviewed-' in archived and archived.endswith('#view-home')
     agent='/business_insight/cloud_core/agent_orchestration/#analysis'
     card=next(x['row']['url'] for x in json.loads((dest/'content/entries.json').read_text(encoding='utf8'))['rows'] if x['row']['id']=='agent')
     render_home(dest)

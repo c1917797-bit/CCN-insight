@@ -4,12 +4,26 @@ import hashlib,json,shutil,sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from compression_store import ROOT,DATA,manifest,records,content_version
 
+def reader_fingerprint(source, adapter_path, version, monthly_dir):
+    """Hash the inputs before injecting the release key into HTML."""
+    digest = hashlib.sha256(version.encode())
+    digest.update(hashlib.sha256(adapter_path.read_bytes()).digest())
+    for folder in (source, monthly_dir):
+        files = sorted((p.relative_to(folder).as_posix(), p) for p in folder.rglob('*') if p.is_file())
+        for name, path in files:
+            digest.update(name.encode() + b'\0' + hashlib.sha256(path.read_bytes()).digest())
+    return digest.hexdigest()[:20]
+
+
 def build():
     source=ROOT/'original-reader/site';target=ROOT/'dist';version=content_version();revision=hashlib.sha256(version.encode()).hexdigest()[:40]
     module=target/'business_insight/cloud_core';data=module/'local-content';data.mkdir(parents=True,exist_ok=True)
     adapter_path=ROOT/'content/original-content-adapter.js'
     adapter_sha=hashlib.sha256(adapter_path.read_bytes()).hexdigest()[:16]
-    adapter=f'<script src="local-content-adapter.js?v={revision}&amp;script={adapter_sha}"></script>'
+    from scripts.monthly_digest import export_ledgers
+    export_ledgers(data/'monthly-digests')
+    ui_digest=reader_fingerprint(source,adapter_path,version,data/'monthly-digests')
+    adapter=f'<script src="local-content-adapter.js?v={revision}&amp;script={adapter_sha}&amp;ui={ui_digest}"></script>'
     inventory=[]
     for path in source.rglob('*'):
         if not path.is_file():continue
@@ -43,9 +57,6 @@ def build():
     assert inventory_audit['revision']==revision,'Inventory audit revision drift'
     from scripts.build_source_records import build as build_source_records
     build_source_records(module)
-    from scripts.monthly_digest import export_ledgers
-    export_ledgers(data/'monthly-digests')
-    ui_digest=hashlib.sha256(json.dumps(inventory,sort_keys=True).encode()).hexdigest()[:20]
     (module/'compression-release.json').write_bytes((json.dumps({'schema':'ccn.compression-release.v1','content_version':version,'reader_revision':revision,'ui_revision':ui_digest,'source_repository':'https://github.com/c1917797-bit/CCN-insight','canonical_reader':'https://ccn-insight-four.sunshinepmy.chatgpt.site/business_insight/cloud_core/'},ensure_ascii=False,indent=2)+'\n').encode())
     assets=json.loads((DATA/'assets.json').read_text(encoding='utf-8'))['assets']
     for asset in assets:

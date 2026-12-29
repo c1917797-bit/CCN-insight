@@ -3,12 +3,76 @@
  'use strict';
  const originalFetch=window.fetch.bind(window),script=new URL(document.currentScript.src),cache=new Map();
  const base=new URL('local-content/',script),revision=script.searchParams.get('v');
+ const ui=script.searchParams.get('ui');
+ // Compare the document, not a remembered "last seen" version. Each tab can
+ // have different HTML, even when it shares storage with a newer tab.
+ if(ui && revision){
+  const marker='_ccn_release', page=new URL(location.href);
+  const incoming=page.searchParams.get(marker), running=revision+'.'+ui, started=Date.now();
+  const guardKey='ccn.reader.navigation.v1';
+  let pending=null,navigating=false,lastChecked=-Infinity;
+  if(incoming===running){
+   page.searchParams.delete(marker);
+   try{history.replaceState(history.state,'',page.pathname+page.search+page.hash);}catch{}
+   // A successful hop must not suppress the next old bookmark in the same tab.
+   try{sessionStorage.removeItem(guardKey);}catch{}
+  }
+  function navigate(target){
+   if(navigating||target===running)return;
+   const url=new URL(location.href);
+   // During a rolling deploy the HTML and marker can briefly disagree.
+   // The URL guard also works with session storage disabled.
+   if(incoming && incoming!==running && Date.now()-started<30000)return;
+   try{
+    const prior=JSON.parse(sessionStorage.getItem(guardKey)||'null');
+    if(prior && prior.path===page.pathname && prior.from===running && prior.to===target && Date.now()-prior.time<30000)return;
+    sessionStorage.setItem(guardKey,JSON.stringify({path:page.pathname,from:running,to:target,time:Date.now()}));
+   }catch{}
+   url.searchParams.set(marker,target);
+   navigating=true;
+   location.replace(url.href);
+  }
+  function check(force=false){
+   if(navigating)return Promise.resolve(true);
+   if(pending)return pending;
+   if(!force && Date.now()-lastChecked<5000)return Promise.resolve(false);
+   lastChecked=Date.now();
+   pending=(async()=>{
+    const url=new URL('compression-release.json',script);
+    url.searchParams.set('_check',Date.now().toString(36));
+    const options={cache:'no-store',credentials:'same-origin'};
+    if(typeof AbortSignal!=='undefined'&&AbortSignal.timeout)options.signal=AbortSignal.timeout(6000);
+    const response=await originalFetch(url.href,options);
+    if(!response.ok)return false;
+    const r=await response.json();
+    if(r?.schema!=='ccn.compression-release.v1'||!/^[a-f0-9]{40}$/.test(r.reader_revision)||
+       !/^[a-f0-9]{20}$/.test(r.ui_revision)||!/^compression-[a-f0-9]{20}$/.test(r.content_version))return false;
+    navigate(r.reader_revision+'.'+r.ui_revision);
+    return navigating;
+   })().catch(()=>false).finally(()=>{pending=null;});
+   return pending;
+  }
+  window.CCNReaderRelease=Object.freeze({
+   assetQuery:'?rev='+ui,
+   async refresh(){
+    if(await check(true))return true;
+    cache.clear();
+    window.LRICloudFirstRead=null;
+    return false;
+   }
+  });
+  window.addEventListener('pageshow',event=>{if(event.persisted)check(true);});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
+  window.addEventListener('online',()=>check(true));
+  window.addEventListener('hashchange',()=>check());
+  check(true);
+ }
  function get(path){
   const resource=new URL(path,base);
   if(revision)resource.searchParams.set('v',revision);
   const url=resource.href;
   if(!cache.has(url)){
-   cache.set(url,originalFetch(url).then(response=>{
+   cache.set(url,originalFetch(url,path==='manifest.json'?{cache:'no-cache'}:{}).then(response=>{
     if(!response.ok)throw Error('Missing local content: '+path);
     return response.json();
    }).catch(error=>{
@@ -18,7 +82,15 @@
   }
   return cache.get(url);
  }
- const meta=()=>get('manifest.json');
+ const meta=async()=>{
+  const m=await get('manifest.json');
+  if(revision && m.revision!==revision){
+   cache.clear();
+   await window.CCNReaderRelease?.refresh();
+   throw Error('Reader and data releases differ');
+  }
+  return m;
+ };
  const value=(row,key)=>key.startsWith('/')?key.slice(1).split('/').reduce((v,k)=>v?.[k.replace(/~1/g,'/').replace(/~0/g,'~')],row):row[key];
  function matches(row,f){const v=value(row,f.field),t=f.value;switch(f.op){case'eq':return v===t;case'ne':return v!==t;case'in':return t.includes(v);case'exists':return Object.hasOwn(row,f.field);case'is_missing':return !Object.hasOwn(row,f.field);case'is_null':return v==null;case'contains':return v?.includes?.(t)||false;case'starts_with':return typeof v==='string'&&v.startsWith(t);case'lt':return v!=null&&v<t;case'lte':return v!=null&&v<=t;case'gt':return v!=null&&v>t;case'gte':return v!=null&&v>=t;default:throw Error('Unsupported local filter: '+f.op);}}
  async function envelopes(name,keys){const m=await meta(),t=m.tables[name];if(!t)throw Error('Unmigrated local table: '+name);if(keys&&t.shards){const paths=await Promise.all([...new Set(keys)].map(async key=>{const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key));return [...new Uint8Array(hash)].map(v=>v.toString(16).padStart(2,'0')).join('').slice(0,2);}));const pieces=await Promise.all([...new Set(paths)].filter(p=>t.shards.includes(p)).map(p=>get('shards/'+name+'/'+p+'.json')));return pieces.flat();}return get('tables/'+name+'.json');}
@@ -33,5 +105,5 @@
   const limit=args.limits?.max_result_rows||1000,truncated=raw.length>limit,rows=raw.slice(0,limit).map(r=>r.map(cell)),output_bytes=new TextEncoder().encode(JSON.stringify(rows)).length;if(output_bytes>(args.limits?.max_result_bytes||2097152))throw Error('Local result budget exceeded');return {revision:m.revision,bindings,columns,rows,truncated,output_bytes,source_kind:'local_ccn_content'};
  }
  async function call(name,args){if(name==='skill_get')return {outcome:'loaded',skill:{summary:{skill_id:'table.query',skill_version:'2.3.0'},operations:[{name:args.operation||'table_query',access_lane:'read'}]}};if(name!=='skill_run_read'||args.skill_id!=='table.query')throw Error('Only local content reads are supported');let result;const operation=args.operation,a=args.arguments;if(operation==='table_query')result=await query(a);else if(operation==='table_relation_query')result=await relation(a);else if(operation==='table_status'){const m=await meta(),t=m.tables[a.path.split('/').pop()];if(!t)throw Error('Unmigrated table');result={repo:a.repo,path:a.path,definition:t.definition,revision:m.revision,row_count:t.count,deleted_count:0,source_kind:'local_ccn_content'};}else throw Error('Unsupported local read operation: '+operation);return {outcome:'executed',skill_id:'table.query',skill_version:'2.3.0',operation,result};}
- window.fetch=async(input,options={})=>{const target=new URL(typeof input==='string'?input:input.url,location.href);if(target.origin!==location.origin||target.pathname!=='/mcp')return originalFetch(input,options);let request;try{request=JSON.parse(options.body);if(request.method!=='tools/call')throw Error('Only local reads are supported');const v=await call(request.params.name,request.params.arguments||{});return new Response(JSON.stringify({jsonrpc:'2.0',id:request.id,result:{structuredContent:v,content:[{type:'text',text:JSON.stringify(v)}]}}),{headers:{'Content-Type':'application/json'}});}catch(error){return new Response(JSON.stringify({jsonrpc:'2.0',id:request?.id,result:{isError:true,structuredContent:{outcome:'error',error:{code:'local_read_failed',message:error.message}},content:[]}}),{headers:{'Content-Type':'application/json'}});}};
+ window.fetch=async(input,options={})=>{const target=new URL(typeof input==='string'||input instanceof URL?input:input.url,location.href);if(target.origin!==location.origin||target.pathname!=='/mcp')return originalFetch(input,options);let request;try{request=JSON.parse(options.body);if(request.method!=='tools/call')throw Error('Only local reads are supported');const v=await call(request.params.name,request.params.arguments||{});return new Response(JSON.stringify({jsonrpc:'2.0',id:request.id,result:{structuredContent:v,content:[{type:'text',text:JSON.stringify(v)}]}}),{headers:{'Content-Type':'application/json'}});}catch(error){return new Response(JSON.stringify({jsonrpc:'2.0',id:request?.id,result:{isError:true,structuredContent:{outcome:'error',error:{code:'local_read_failed',message:error.message}},content:[]}}),{headers:{'Content-Type':'application/json'}});}};
 })();
