@@ -76,10 +76,10 @@ def render(d,months):
          f'<p>本次命中 {events["first"]} 篇首投、{events["revision"]} 篇修订、{events["release"]} 项发布、{events["news"]} 条资讯。下方保留原始出处，自动筛选不能证明免训练条件或实测收益。</p></header>',
          '<aside aria-label="历史月份">'+''.join(f'<a href="{m}.html" class="{"active" if m==month else ""}">{m}</a>' for m in months)+'</aside>']
     if highlights:
-        out.append(f'<h2>先看这 {len(highlights)} 条原文摘读</h2><p class="meta">按方向抽样，模型辅助选取公开段落。具体结果以作者实验为准，尚未人工复核。</p><div class="grid">')
+        out.append(f'<h2>先看这 {len(highlights)} 条原文摘读</h2><p class="meta">按方向抽样。仅引用原文片段，中文提示用于核查方法与实验条件。尚未人工复核。</p><div class="grid">')
         for r in highlights:
             a=r['analysis']
-            where='原文章节' if a['level']=='section' else '摘要'
+            where={'section':'模型选读 · 正文','abstract':'模型选读 · 摘要','keyword':'关键词定位 · 摘要'}[a['level']]
             out.append(f'<article><small>{LANES[r["lanes"][0]][0]} · {where} · {r["date"]}</small><h3>{source(r)}</h3><p>{esc(a["method"])}</p><blockquote>{esc(a["evidence"])}</blockquote><p><b>待核实　</b>{esc(a["limit"])}</p></article>')
         out.append('</div>')
     else:

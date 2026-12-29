@@ -58,7 +58,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
-      - name: Test date boundaries, sources, research and publication filters
+      - name: Test calendar, source parsing, summaries and publication filters
         run: python -m unittest discover -s scripts -p 'test_ccn_cloud_*.py'
       - name: Prepare optional CPU model with pinned files
         continue-on-error: true
@@ -67,7 +67,9 @@ jobs:
       - name: Check papers, releases and industry feeds and extract evidence
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python scripts/ccn_cloud_month.py --month "$MONTH" --analyze
+        run: |
+          python scripts/ccn_cloud_month.py --month "$MONTH" --analyze
+          jq -r '[.rows[] | .analysis.level // empty] | group_by(.)[] | "\(.[0]): \(length)"' "data/compression/cloud-monthly/$MONTH.json" >> "$GITHUB_STEP_SUMMARY"
       - name: Validate report in a clean build
         run: |
           python scripts/build.py

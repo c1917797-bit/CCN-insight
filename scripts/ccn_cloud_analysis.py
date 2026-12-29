@@ -1,11 +1,14 @@
 """Extractive model-assisted triage. No generated claims or instructions are published."""
 from html.parser import HTMLParser
+from contextlib import contextmanager
+import json
 import os
 from pathlib import Path
 import re
+import socket
 import subprocess
 import time
-from urllib.request import build_opener, HTTPRedirectHandler, Request
+from urllib.request import build_opener, HTTPRedirectHandler, Request, ProxyHandler
 
 # Each option must be anchored in its quoted passage. Text is a reading guide,
 # not a translation of the abstract or a claim that training is unnecessary.
@@ -130,7 +133,45 @@ def _choices(text):
     return options
 
 
-def _pick(folder, title, choices):
+@contextmanager
+def _engine(folder):
+    with socket.socket() as sock:
+        sock.bind(('127.0.0.1', 0))
+        port = sock.getsockname()[1]
+    with subprocess.Popen(
+            [str(folder/'llama-server'), '-m', str(folder/'model.gguf'), '-t', '3', '-c', '2048',
+             '-ngl', '0', '-np', '1', '--host', '127.0.0.1', '--port', str(port)],
+            cwd=folder, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            env={'LD_LIBRARY_PATH':str(folder),'LANG':'C.UTF-8','PATH':'/usr/bin:/bin'}) as proc:
+        try:
+            opener=build_opener(ProxyHandler({}),_NoRedirect())
+            host=f'http://127.0.0.1:{port}'
+            for _ in range(60):
+                if proc.poll() is not None:
+                    raise OSError('Model process exited')
+                try:
+                    with opener.open(host+'/health',timeout=1) as response:
+                        if response.status==200:
+                            break
+                except OSError:
+                    time.sleep(.5)
+            else:
+                raise TimeoutError('Model did not start')
+            def infer(prompt, grammar):
+                body=json.dumps(dict(prompt=prompt,grammar=grammar,temperature=0,n_predict=2,stream=False)).encode()
+                req=Request(host+'/completion',data=body,headers={'Content-Type':'application/json'})
+                with opener.open(req,timeout=60) as response:
+                    return json.loads(response.read(65536))['content'].strip()
+            yield infer
+        finally:
+            proc.terminate()
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+
+
+def _pick(infer, title, choices):
     # Constrained decoding ranks verbatim passages. Only a validated index
     # crosses the boundary between the model and the public site.
     candidates = {chr(65+i): q for i, (q, _, _) in enumerate(choices)}
@@ -141,25 +182,13 @@ def _pick(folder, title, choices):
               '<|im_start|>user\nTitle: ' + title + '\n' + options +
               '\nZ: none<|im_end|>\n<|im_start|>assistant\n')
     grammar = 'root ::= ' + ' | '.join('"' + x + '"' for x in [*candidates, 'Z'])
-    proc = subprocess.run(
-        [str(folder/'llama-completion'), '-m', str(folder/'model.gguf'), '-t', '2', '-c', '2048',
-         '-ngl', '0', '--no-warmup', '--no-conversation', '--simple-io', '--no-display-prompt',
-         '--no-escape', '--color', 'off', '--temp', '0', '--grammar', grammar, '-n', '1', '-p', prompt],
-        cwd=folder, stdin=subprocess.DEVNULL, capture_output=True, timeout=65,
-        env={'LD_LIBRARY_PATH': str(folder), 'LANG': 'C.UTF-8', 'PATH': '/usr/bin:/bin'},
-        check=True,
-    )
-    answer = proc.stdout.decode('utf-8', 'replace').strip().removesuffix(' [end of text]')
+    answer = infer(prompt, grammar)
     if answer in candidates:
         return choices[ord(answer) - 65]
     return None
 
 
-def analyze(rows):
-    folder = Path(os.environ.get('CCN_ANALYSIS_DIR', ''))
-    if not folder.is_absolute() or not all((folder / f).is_file() for f in ('model.gguf', 'llama-completion')):
-        print('CCN 研究摘录未启动，模型或运行程序不可用。保留来源清单。')
-        return {}
+def _analyze(rows, infer):
     results, last = {}, 0.0
     for row in rows[:12]:
         title = _clean(row.get('title', '')[:240])
@@ -177,12 +206,36 @@ def analyze(rows):
         if not choices:
             continue
         try:
-            picked = _pick(folder, title, choices)
-        except (OSError, subprocess.SubprocessError) as err:
-            print('CCN 研究摘录运行受阻，保留来源清单。', type(err).__name__)
+            picked = _pick(infer, title, choices)
+        except (OSError, ValueError, KeyError, subprocess.SubprocessError) as err:
+            print('Model request rejected.', type(err).__name__)
             break
         if picked:
             quote, method, limit = picked
             results[row['id']] = dict(method=method, evidence=quote, level=level, limit=limit)
     print(f'CCN 研究摘录从 {min(12, len(rows))} 条候选中选出 {len(results)} 条，未进行实验复现。')
     return results
+
+
+def analyze(rows):
+    folder = Path(os.environ.get('CCN_ANALYSIS_DIR', ''))
+    if not folder.is_absolute() or not all((folder / f).is_file() for f in ('model.gguf', 'llama-server')):
+        print('Model or runtime unavailable.')
+        return {}
+    with _engine(folder) as infer:
+        return _analyze(rows, infer)
+
+
+def abstract_fallback(rows):
+    """Keep verbatim abstract pointers distinct from model-selected evidence."""
+    out={}
+    for r in rows:
+        title=_clean(r['title'])
+        if _BLOCK.search(title):
+            continue
+        choices=_choices(r['abstract'])
+        if choices:
+            words=set(re.findall(r'[a-z]{3,}',title.lower()))
+            quote,method,limit=max(choices,key=lambda a:len(words & set(re.findall(r'[a-z]{3,}',a[0].lower()))))
+            out[r['id']]=dict(method=method,evidence=quote,level='keyword',limit=limit)
+    return out

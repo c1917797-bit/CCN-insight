@@ -37,36 +37,37 @@ class TestAnalysis(unittest.TestCase):
                '<h2>Related Work</h2><p>Not ours</p>')
         self.assertEqual(p.lines, ['We use dynamic visual token pruning across shots.'])
 
-    @patch.dict(os.environ, {'CCN_ANALYSIS_DIR': str(Path.cwd()), 'GH_TOKEN': 'not-passed'})
-    @patch.object(Path, 'is_file', return_value=True)
     @patch.object(ca, '_section', return_value='')
-    @patch.object(subprocess, 'run')
-    def test_no_model_text_or_source_urls_executed(self, run, section, _):
-        run.return_value.stdout = b'A\n'
+    def test_no_model_text_or_source_urls_executed(self, section):
         row = dict(PAPER, url='https://arxiv.org/abs/2612.12345?next=evil')
-        info = ca.analyze([row])['test-1']
+        info = ca._analyze([row], lambda p,g:'A')['test-1']
         self.assertEqual(info['level'], 'abstract')
         self.assertIn(info['evidence'], PAPER['abstract'])
         self.assertIn('视觉词元', info['method'])
         section.assert_not_called()
-        self.assertNotIn('GH_TOKEN', run.call_args.kwargs['env'])
-        self.assertNotIn('shell', run.call_args.kwargs)
-        for out in (b'Z', b'fake conclusion', b'A\nunverified 10x', b'X'):
-            run.return_value.stdout = out
-            self.assertEqual(ca.analyze([row]), {})
-        run.side_effect = subprocess.TimeoutExpired('completion', 65)
-        self.assertEqual(ca.analyze([row]), {})
+        for out in ('Z','fake conclusion','A\nunverified 10x','X'):
+            self.assertEqual(ca._analyze([row], lambda p,g:out), {})
+        self.assertEqual(ca.abstract_fallback([row])['test-1']['level'],'keyword')
 
-    @patch.dict(os.environ, {'CCN_ANALYSIS_DIR': str(Path.cwd())})
-    @patch.object(Path, 'is_file', return_value=True)
     @patch.object(ca, '_section', return_value='Our visual token pruning suppresses static video content.')
-    @patch.object(subprocess, 'run')
-    def test_readable_paper(self, run, section, _):
-        run.return_value.stdout = b'A [end of text]\n'
-        info = ca.analyze([PAPER])['test-1']
+    def test_readable_paper(self, section):
+        info = ca._analyze([PAPER], lambda p,g:'A')['test-1']
         self.assertEqual(info['level'], 'section')
-        self.assertIn('static video', info['evidence'])
+        self.assertIn('static video',info['evidence'])
         section.assert_called_once_with('2612.11111v2')
+
+    @patch.object(ca,'build_opener')
+    @patch.object(subprocess,'Popen')
+    def test_engine(self,run,opener):
+        run.return_value.__enter__.return_value.poll.return_value=None
+        resp=opener.return_value.open.return_value.__enter__.return_value
+        resp.status=200
+        resp.read.return_value=b'{"content":"A"}'
+        with ca._engine(Path.cwd()) as infer:
+            self.assertEqual('A',infer('question','grammar'))
+        self.assertNotIn('GITHUB_TOKEN',run.call_args.kwargs['env'])
+        self.assertNotIn('shell',run.call_args.kwargs)
+        self.assertIn('127.0.0.1',run.call_args.args[0])
 
 
 if __name__ == '__main__':

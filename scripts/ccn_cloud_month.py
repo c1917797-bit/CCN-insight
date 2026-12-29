@@ -136,8 +136,10 @@ def candidates(rows, start, end):
             selected[r['id']]=r
     return sorted(selected.values(),key=priority,reverse=True)
 
-def shortlist(items, count=10):
-    groups=[[r for r in items if r['lanes'][0]==lane and r['kind']=='paper' and len(r.get('abstract',''))>160] for lane in LANES]
+def shortlist(items, count=12):
+    eligible=[r for r in items if r['kind']=='paper' and r['event']=='first' and len(r.get('abstract',''))>160
+              and not re.search(r'attack|prompt injection|safety|defens|robot control|molecular|protein|adversarial',r['title'],re.I)]
+    groups=[[r for r in eligible if r['lanes'][0]==lane] for lane in LANES]
     return [g[i] for i in range(count) for g in groups if i<len(g)][:count]
 
 def validate(d):
@@ -158,7 +160,7 @@ def validate(d):
         seen.add(r['id'])
         if 'analysis' in r:
             a=r['analysis']
-            if a['level'] not in ('abstract','section') or not all(isinstance(a[k],str) and 0<len(a[k])<=320 and not FORBIDDEN.search(a[k]) for k in ('method','limit','evidence')):
+            if a['level'] not in ('abstract','section','keyword') or not all(isinstance(a[k],str) and 0<len(a[k])<=320 and not FORBIDDEN.search(a[k]) for k in ('method','limit','evidence')):
                 raise ValueError('Invalid analysis')
     for s in d['checks']:
         if not public(s['url']) or s['status'] not in ('ok','partial','failed') or s['count']<0:
@@ -198,13 +200,17 @@ def collect(period, today, path, with_model=False):
     os.environ.pop('GITHUB_TOKEN',None)
     analyses={}
     if with_model:
+        from ccn_cloud_analysis import abstract_fallback
+        batch=shortlist(rows)
         try:
             from ccn_cloud_analysis import analyze
-            analyses=analyze(shortlist(rows))
+            analyses=analyze(batch)
         except Exception as exc:
-            print('::warning::Model unavailable, continuing with linked sources only.',type(exc).__name__)
-    if with_model and not analyses:
-        print('::warning::No model-selected excerpts passed validation. Publishing the source index and test plans only.')
+            print('::warning::Model unavailable, falling back to marked excerpts.',type(exc).__name__)
+        if not analyses:
+            print('::warning::No model-selected excerpts passed validation. Using labelled keyword excerpts.')
+        for key,value in abstract_fallback(batch).items():
+            analyses.setdefault(key,value)
     old={r['id']:r for r in previous.get('rows',[])}
     for r in rows:
         r.pop('abstract')

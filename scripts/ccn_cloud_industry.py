@@ -216,7 +216,8 @@ def _releases(repo, start, end, rate_limited):
                 if not (start <= day <= end) or link in rows:
                     continue
                 name = _clean(entry.get('name'), 180)
-                label = '预发布' if entry.get('prerelease') else '正式发布'
+                unstable = re.search(r'(?:nightly|pre[.-]?release|\d[.-]?(?:rc|beta|alpha|dev)\d*|[.-](?:rc|alpha|beta|dev|preview))',tag+' '+name,re.I)
+                label = '预发布' if entry.get('prerelease') or unstable else '发布版本'
                 text = name if tag in name else (tag + ' ' + name).strip()
                 rows[link] = dict(id='gh-' + hashlib.sha256(link.encode()).hexdigest()[:24],
                                   title=f'{repo} · {label} · {text}', date=day, source=repo,
