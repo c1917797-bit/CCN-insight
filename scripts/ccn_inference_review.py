@@ -86,9 +86,9 @@ def categories(row,catalog):
     title=row['title'].lower()
     if SKIP.search(title) or re.search(r'\b(?:survey|literature review|systematic review)\b',title):
         return []
-    return [k for k,pattern in RULES if re.search(pattern,title)][:1]
+    return [k for k,pattern in RULES if (re.match(pattern,title) if pattern.startswith('(?=') else re.search(pattern,title))][:1]
 
-def select(rows,catalog,maximum=36):
+def select(rows,catalog,maximum=None):
     slots={t:[] for t in [*FOCUS,*AREAS]}
     for r in rows:
         if (r['kind']!='paper' or not re.fullmatch(r'v[1-9]\d*',r['version'])
@@ -104,7 +104,7 @@ def select(rows,catalog,maximum=36):
         slots[min(topics,key=lambda t:len(slots[t]))].append((score,r))
     for group in slots.values():
         group.sort(key=lambda pair:pair[0],reverse=True)
-    return [group[i][1] for i in range(maximum) for group in slots.values() if i<len(group)][:maximum]
+    return [group[i][1] for i in range(max(map(len,slots.values()))) for group in slots.values() if i<len(group)][:maximum]
 
 def capture(rows,today,catalog,model):
     batch=select(rows,catalog)

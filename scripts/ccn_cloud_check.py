@@ -10,7 +10,7 @@ from ccn_cloud_render import BASE, review_data, reviewed_index, review_topic
 
 def verify_review(expected, index, report, read):
     month=expected['period']
-    if not expected['items']:
+    if not expected['items'] and not expected.get('deep'):
         if month in index.get('review_months',[]):
             raise ValueError('Unexpected review month')
         return
@@ -21,14 +21,23 @@ def verify_review(expected, index, report, read):
     data=json.loads(read('local-content/monthly-digests/ai-review-'+month+'.json'))
     if data!=expected:
         raise ValueError('Monthly and topic projections disagree with the source')
+    if 'deep' in data:
+        from ccn_fulltext import stats
+        ledger=json.loads(read('local-content/monthly-digests/fulltext-'+month+'.json'))
+        if ledger.get('period')!=month or any(data['deep'].get(k)!=n for k,n in stats(ledger['rows']).items()):
+            raise ValueError('Online full-text queue differs from monthly totals')
+        done={(e['id'],e['version']) for e in ledger['rows'] if e['status']=='complete'}
+        if done!={(e['id'],e['version']) for e in data['items'] if e['level']=='fulltext'}:
+            raise ValueError('Missing full review')
     links=unescape(report)
     if BASE+'index.html?reviewMonth='+month+'#view-updates' not in links:
         raise ValueError('Monthly review link missing')
     for item in data['items']:
         if (item['paper']!=item['id']+item['version'] or not item['topics']
                 or not all(data['topic_names'].get(t) for t in item['topics'])
-                or not all(item[k].strip() for k in ('limit','judgment','method','excerpt'))
-                or review_topic(month,item,item['topics'][0]) not in links):
+                or not all(item[k].strip() for k in ('limit','judgment','method'))
+                or not (item.get('evidence') if item['level']=='fulltext' else item.get('excerpt'))
+                or (review_topic(month,item,item['topics'][0]) not in links and item['level']!='fulltext')):
             raise ValueError('Incomplete monthly review or topic link')
     for script in ('reader-entry.js','topic-entry.js'):
         if 'CCNCloudReview' not in read(script):

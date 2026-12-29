@@ -5,6 +5,9 @@ on:
     - cron: '30 15 28-31 * *'
     # Recover month-end releases, delayed announcements and late indexing.
     - cron: '17 3 4 * *'
+    # Build the month progressively. Resume unfinished full-text batches independently.
+    - cron: '17 3 3,8,13,18,23,27 * *'
+    - cron: '37 0,6,12,18 * * *'
   workflow_dispatch:
     inputs:
       month:
@@ -24,12 +27,11 @@ jobs:
     timeout-minutes: 5
     outputs:
       month: ${{ steps.date.outputs.month }}
+      refresh: ${{ steps.date.outputs.refresh }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          sparse-checkout: scripts/ccn_cloud_month.py
-          sparse-checkout-cone-mode: false
       - id: date
         env:
           REQUESTED: ${{ inputs.month }}
@@ -38,7 +40,15 @@ jobs:
           why=manual
           if [[ "$TIMER" == '30 15 28-31 * *' ]]; then why=closing; fi
           if [[ "$TIMER" == '17 3 4 * *' ]]; then why=catchup; fi
-          month=$(python3 scripts/ccn_cloud_month.py --plan "$why" --month "$REQUESTED")
+          refresh=yes
+          if [[ "$TIMER" == '37 0,6,12,18 * * *' ]]; then
+            month=$(python3 scripts/ccn_fulltext.py --plan)
+            refresh=no
+          else
+            month=$(python3 scripts/ccn_cloud_month.py --plan "$why" --month "$REQUESTED")
+            if [[ "$GITHUB_EVENT_NAME" == push && -s "data/compression/cloud-monthly/$month.json" ]]; then refresh=no; fi
+          fi
+          echo "refresh=$refresh" >> "$GITHUB_OUTPUT"
           echo "month=$month" >> "$GITHUB_OUTPUT"
   research:
     needs: plan
@@ -48,7 +58,7 @@ jobs:
     concurrency:
       group: ccn-source-collection
       cancel-in-progress: false
-    timeout-minutes: 38
+    timeout-minutes: 110
     env:
       MONTH: ${{ needs.plan.outputs.month }}
     steps:
@@ -62,16 +72,26 @@ jobs:
         run: |
           python -m unittest discover -s scripts -p 'test_ccn_cloud_*.py'
           node scripts/test_cloud_review.cjs
-      - name: Prepare CPU review model with pinned files
-        timeout-minutes: 7
-        run: bash scripts/ccn_cloud_setup.sh
-      - name: Review papers against original passages and assign technical topics
+      - name: Refresh sources and reconcile candidate versions
+        if: needs.plan.outputs.refresh == 'yes'
         env:
           GITHUB_TOKEN: ${{ github.token }}
+        run: python scripts/ccn_cloud_month.py --month "$MONTH"
+      - name: Prepare isolated reviewer and PDF reader
+        timeout-minutes: 9
         run: |
-          python scripts/ccn_cloud_month.py --month "$MONTH" --analyze
-          jq -e '[.rows[] | select(.ai_review and (.last_seen|not))] | length>0' "data/compression/cloud-monthly/$MONTH.json"
-          jq -r '[.rows[] | .analysis.level // empty] | group_by(.)[] | "\(.[0]): \(length)"' "data/compression/cloud-monthly/$MONTH.json" >> "$GITHUB_STEP_SUMMARY"
+          if ! command -v pdftotext >/dev/null || ! command -v pdfinfo >/dev/null; then
+            sudo apt-get -qq update
+            sudo apt-get -y install --no-install-recommends poppler-utils
+          fi
+          bash scripts/ccn_cloud_setup.sh
+      - name: Read versioned papers and save resumable per-paper progress
+        timeout-minutes: 82
+        run: |
+          seconds=4200
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then seconds=300; fi
+          python -u scripts/ccn_fulltext.py --month "$MONTH" --seconds "$seconds"
+          python scripts/ccn_fulltext.py --month "$MONTH" --validate
       - name: Validate report in a clean build
         run: |
           python scripts/build.py
@@ -82,11 +102,14 @@ jobs:
           node scripts/test_paper_effects.cjs
           test -s "dist/monthly/$MONTH.html"
           test -s "dist/business_insight/cloud_core/local-content/monthly-digests/ai-review-$MONTH.json"
-          jq -e '.items | length>0' "dist/business_insight/cloud_core/local-content/monthly-digests/ai-review-$MONTH.json"
+          jq -e '.deep.total>0 and (.deep.complete == ([.items[]|select(.level=="fulltext")]|length))' "dist/business_insight/cloud_core/local-content/monthly-digests/ai-review-$MONTH.json"
+          test -s "dist/business_insight/cloud_core/local-content/monthly-digests/fulltext-$MONTH.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: monthly-data
-          path: data/compression/cloud-monthly/${{ needs.plan.outputs.month }}.json
+          path: |
+            data/compression/cloud-monthly/${{ needs.plan.outputs.month }}.json
+            data/compression/fulltext/${{ needs.plan.outputs.month }}.json
           if-no-files-found: error
           retention-days: 7
   publish:
@@ -107,7 +130,7 @@ jobs:
         with:
           name: monthly-data
           path: ${{ runner.temp }}/ccn-month
-      - name: Commit only the validated JSON file and run the existing release workflow
+      - name: Publish only the validated source ledger and full-text checkpoint
         id: commit
         env:
           GH_TOKEN: ${{ github.token }}
@@ -115,13 +138,16 @@ jobs:
           set -euo pipefail
           [[ $MONTH =~ ^20[0-9][0-9]-(0[1-9]|1[012])$ ]]
           file="data/compression/cloud-monthly/$MONTH.json"
-          test ! -L "$RUNNER_TEMP/ccn-month/$MONTH.json"
-          install -D -m 0644 "$RUNNER_TEMP/ccn-month/$MONTH.json" "$file"
+          checkpoint="data/compression/fulltext/$MONTH.json"
+          for src in "cloud-monthly/$MONTH.json" "fulltext/$MONTH.json"; do
+            test ! -L "$RUNNER_TEMP/ccn-month/$src"
+            install -D -m 0644 "$RUNNER_TEMP/ccn-month/$src" "data/compression/$src"
+          done
           python3 scripts/ccn_cloud_month.py --month "$MONTH" --validate
-          jq -e '[.rows[] | select(.ai_review and (.last_seen|not))] | length>0' "$file"
-          git add -- "$file"
-          if ! git diff --cached --quiet -- "$file"; then
-            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Update CCN research for $MONTH" -- "$file"
+          python3 scripts/ccn_fulltext.py --month "$MONTH" --validate
+          git add -- "$file" "$checkpoint"
+          if ! git diff --cached --quiet -- "$file" "$checkpoint"; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Update CCN evidence and full text progress for $MONTH" -- "$file" "$checkpoint"
             git push origin HEAD:main
           fi
           sha=$(git rev-parse HEAD)

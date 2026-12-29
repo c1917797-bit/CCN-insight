@@ -1,0 +1,373 @@
+"""Versioned full-text reading queue. Source PDFs and prompts never enter Git or the reader."""
+from collections import Counter, defaultdict
+from datetime import date, datetime, timedelta, timezone
+from functools import lru_cache
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import tempfile
+import time
+
+from ccn_cloud_month import ROOT,DATA,TOPICS,FORBIDDEN,validate
+from ccn_inference_review import categories,match,TRAINING
+
+ENGINE='Qwen2.5-1.5B · PDF 全文分块研读'
+PROTOCOL='pdf-v1'
+DIRECTORY='data/compression/fulltext'
+LABELS={'direct':'未发现新增训练要求','calibration':'需要校准','gradient':'需要反向计算','trained':'需要额外训练','unknown':'训练依赖待核'}
+STATUS=('complete','queued','pending','unavailable','out_of_scope')
+REASON={'queued':'等待下载并逐页处理','partial':'本轮时间已到，已保存进度','source':'原文暂时无法访问','pending':'正文证据不足，待复核',
+        'no_topic':'已读正文，尚不能可靠对应具体专题','complete':'正文分块及三类证据已核对','out_of_scope':'正文与研究范围不符',
+        'model':'模型输出未通过检查','version':'论文版本不一致','invalid_evidence':'引文或页码待核对',
+        'page_gap':'部分页面缺少可读文本','unavailable':'全文暂时不可用','text':'正文暂时无法解析',
+        'experiment':'实验对照证据不足','method':'方法依据不足','limit':'适用边界依据不足','rate':'来源限流，稍后重试'}
+PAPER=re.compile(r'\d{4}\.\d{4,5}')
+VER=re.compile(r'v[1-9]\d*')
+VISION=re.compile(r'vision.language|video|visual|multimodal|multi.modal|\b(?:m?vlms?|mllms?)\b|omni.model|audio.language',re.I)
+TEXT=re.compile(r'\b(?:llms?|gdn|mamba|transformers?|gptq|slms?)\b|language model|linear attention|recurrent state|kv.cache|delta.?net|text generation',re.I)
+RELATED=re.compile(r'quantiz|quantis|compress|prun|low.bit|low.rank|kv[ -]?(?:cache|compress|quant)|state.space model|distill|spars|token (?:reduc|budget|select|merg)|linear attention|speculative (?:sampl|decod)',re.I)
+HINTS=[
+ ('kv_cache-compact_architecture',r'linear attention|recurrent state|delta.?net|mamba|state.space model'),
+ ('kv_cache-precision',r'(?:kv|key.value).{0,55}(?:quantiz|low.bit|precision)|(?:quantiz|low.bit).{0,55}(?:kv|key.value)'),
+ ('kv_cache-kv_eviction',r'(?:kv|cache).{0,45}(?:evict|discard)'),
+ ('kv_cache-selection',r'(?:kv|cache).{0,55}(?:select|prun|retriev|compress)|(?:select|prun|compress).{0,55}(?:kv.cache|key.value)'),
+ ('activations-merging',r'token (?:merg|pool)|merg\w* (?:visual|image|video) tokens'),
+ ('activations-selection',r'(?:visual|vision|video|multimodal|image).{0,48}(?:token|prun|compress)|token (?:pruning|reduction|selection)'),
+ ('activations-precision',r'activation quant|w[48]a[48]\b'),
+ ('parameters-precision',r'weight.only|weight quant|post.training quant|quantiz\w* (?:large language models|llms)|gptq|\bawq\b'),
+ ('parameters-selection',r'weight (?:spar|prun)|structured pruning|(?:pruning|sparsifying) (?:llms|large language models)'),
+ ('parameters-distillation',r'knowledge distillation|student (?:llm|model)'),
+ ('parameters-factorization',r'(?:weight|parameter).{0,45}(?:svd|low.rank|factorization)')]
+def route(text):
+    return [t for t,pattern in HINTS if re.search(pattern,text,re.I)][:1]
+
+def table(root,name):
+    f=root/'data/compression/tables'/('ic_'+name)/'rows.jsonl'
+    if f.exists():
+        for v in map(json.loads,f.read_text('utf8').splitlines()):
+            if not v.get('deleted'):
+                yield v['row']
+
+@lru_cache(maxsize=6)
+def historical(root,period):
+    scopes=[s for s in table(root,'monthly_scopes') if s['period_id']==period and s.get('digest_json')]
+    if not scopes:
+        return []
+    hints=defaultdict(list)
+    for s in scopes:
+        for i,topics in json.loads(s['digest_json']).get('candidate_audit',{}).get('mapping',{}).items():
+            hints[i]=[t for t in topics if t in TOPICS]
+    for e in table(root,'monthly_route_evidence'):
+        if e['period_id']==period and e['compression_topic_id'] in TOPICS:
+            for i in re.findall(r'\d{4}\.\d{4,5}',e['evidence_id']):
+                hints[i].append(e['compression_topic_id'])
+    pool={}
+    for m in table(root,'monthly_materials'):
+        if m['period_id']!=period or not (m.get('keyword_candidate') or m['review_status']!='discovery_only'):
+            continue
+        i,v=m['paper_id'],m.get('observed_version','')
+        if not PAPER.fullmatch(i):
+            continue
+        if not VER.fullmatch(v):
+            v=''
+        published=m.get('verified_first_published') or ''
+        day=next((x for x in json.loads(m['discovery_dates_json']) if x.startswith(period+'-')),'')
+        if i not in pool or int(v[1:] or 0)>int(pool[i]['version'][1:] or 0):
+            pool[i]=dict(id=i,version=v,title=m['title'],kind='paper',tag='other',lanes=[],
+                         event='first' if published.startswith(period+'-') else 'discovery',
+                         date=published if published.startswith(period+'-') else day,
+                         hints=list(dict.fromkeys(hints[i])),legacy=True)
+    return list(pool.values())
+
+def inventory(root,d,catalog):
+    """Union of detected compression candidates, the original ledger and referenced papers."""
+    old={x['id']:x for x in historical(root,d['period'])}
+    pool=dict(old)
+    for r in d['rows']:
+        if r['kind']!='paper':
+            continue
+        i=r['id']
+        if not PAPER.fullmatch(i) or (r['version'] and not VER.fullmatch(r['version'])):
+            raise ValueError('Unsafe source identity')
+        if not (set(r['lanes'])-{'infra','agent'} or i in old or i in catalog or RELATED.search(r['title']) or r.get('compression_hint')):
+            continue
+        if not r['version'] and i in old and old[i]['version']:
+            r=dict(r,version=old[i]['version'])
+        pool[i]=r
+    for i,entries in catalog.items():
+        for _,_,study in entries:
+            if i in pool or not study.get('date','').startswith(d['period']+'-'):
+                continue
+            pool[i]=dict(id=i,version=study['paper'][len(i):],date=study['date'],event='first',kind='paper',
+                         title=study['name'],tag='other',lanes=[])
+    batch=[]
+    for i,r in pool.items():
+        if r.get('date','')>d['cutoff'] and r.get('legacy'):
+            continue
+        ref=match(r,catalog)
+        title=r['title']
+        topics=categories(r,catalog) or old.get(i,{}).get('hints') or route(title)
+        if r.get('ai_review'):
+            topics=r['ai_review']['topics']
+        tag=r['tag']
+        if ref:
+            tag={'online':'direct','calib':'ptq','fit':'trained','grad':'ptq'}.get(ref[2]['prep'],tag)
+        vision=VISION.search(title) or 'vision' in r['lanes']
+        text=TEXT.search(title) or set(r['lanes']) & {'kv','quant','linear','decode'}
+        priority='vision' if vision else 'text' if text else 'other'
+        direct=(tag=='direct' or re.search(r'(?:training|tuning).free|without (?:re)?training',title,re.I))
+        tier=0 if direct and priority!='other' else 1 if tag=='ptq' else 2 if priority!='other' and tag!='trained' else 3
+        batch.append(dict(id=i,title=title,version=r['version'],date=r.get('date') or d['cutoff'],event=r['event'],
+                          url='https://arxiv.org/abs/'+i+r['version'],topics=topics,priority=priority,
+                          tier=tier,prior=i in old,tag=tag,known=bool(ref)))
+    return sorted(batch,key=lambda r:(r['tier'],not bool(r['topics']),not r['known'],r['event']!='first',r['id']))
+
+def load_state(root,month):
+    if not re.fullmatch(r'20\d\d-(?:0[1-9]|1[0-2])',month):
+        raise ValueError('Invalid month')
+    path=root/DIRECTORY/(month+'.json')
+    s=json.loads(path.read_text('utf8')) if path.exists() else dict(period=month,records={})
+    if s['period']!=month:raise ValueError('Invalid queue')
+    for key,v in s['records'].items():
+        validate_record(key,v)
+    return s
+
+def validate_record(key,r):
+    if not re.fullmatch(r'\d{4}\.\d{4,5}(?:v[1-9]\d*)?',key) or r['status'] not in STATUS or r['status']=='queued':
+        raise ValueError('Bad checkpoint')
+    if not isinstance(r['attempts'],int) or r['attempts']<1 or date.fromisoformat(r['checked'])>datetime.now(timezone.utc).date():
+        raise ValueError('Bad attempt')
+    if not re.fullmatch(r'[a-z0-9_-]{1,60}',r['reason']) or not set(r.get('topics',[]))<=set(TOPICS):
+        raise ValueError('Bad classification')
+    if 'partial' in r and (len(r['partial'])>10000 or any(not re.fullmatch('[a-f0-9]{64}',k) or
+            not re.fullmatch('[A-Za-z0-9]{1,4}',v) for k,v in r['partial'].items())):
+        raise ValueError('Bad model checkpoint')
+    if r['status']!='complete':
+        return
+    if (not VER.fullmatch(r['version']) or 'v' in key and not key.endswith(r['version']) or
+        not re.fullmatch('[0-9a-f]{64}',r['sha256']) or r['pages']<1 or r['checked_chunks']!=r['chunks'] or
+        r['chunks']<1 or not r['topics'] or r['prep'] not in LABELS or
+        r['modality'] not in ('vision','text','other') or r['protocol']!=PROTOCOL):
+        raise ValueError('Incomplete body review')
+    if {e['kind'] for e in r['evidence']}!={'method','experiment','limit'} or len(r['evidence'])!=3:
+        raise ValueError('Missing research evidence')
+    if sum(len(e['text'].split()) for e in r['evidence'])>25:
+        raise ValueError('Excess quote')
+    for e in r['evidence']:
+        if not isinstance(e['page'],int) or not 1<=e['page']<=r['pages']:
+            raise ValueError('Invalid page')
+    for text in [r[k] for k in ('judgment','method','test','limit')]+[e['text'] for e in r['evidence']]:
+        if not isinstance(text,str) or not 3<len(text.strip())<=500 or FORBIDDEN.search(text) or re.search(r'[<>]|https?://',text):
+            raise ValueError('Unsafe field')
+
+def existing(row,state):
+    return state['records'].get(row['id']+row['version'],{})
+
+def due(row,state,today):
+    rec=existing(row,state)
+    if not rec or rec.get('protocol')!=PROTOCOL:return True
+    if rec['status'] in ('complete','out_of_scope'):return False
+    if rec.get('reason')=='partial':return True
+    return (today-date.fromisoformat(rec['checked'])).days>=min(28,2**min(5,rec['attempts']-1))
+
+def order(batch,state,today):
+    """Alternate modalities, resume interrupted reads and rotate retries behind unseen work."""
+    ready=[r for r in batch if due(r,state,today)]
+    partial,untouched,retry=[],defaultdict(list),[]
+    for r in ready:
+        rec=existing(r,state)
+        if rec.get('reason')=='partial':partial.append(r)
+        elif rec:retry.append(r)
+        else:untouched[r['tier'],r['priority']].append(r)
+    work=[]
+    for tier in sorted(set(k[0] for k in untouched)):
+        slots=[untouched[tier,k] for k in ('vision','text','other')]
+        work.extend(g[i] for i in range(max(map(len,slots))) for g in slots if i<len(g))
+    retry.sort(key=lambda r:(existing(r,state)['checked'],existing(r,state)['attempts']))
+    mixed=list(partial)
+    while work or retry:
+        mixed.extend(work[:8]);del work[:8]
+        if retry:mixed.append(retry.pop(0))
+    return mixed
+
+REASON.update(verified='已逐块检查正文，核对方法、实验对照和局限。',other_domain='全文核对后判定不属于模型推理压缩。',
+              insufficient_body='正文过短，需核对是否有缺页。',scope_uncertain='与推理压缩的关联需要再核对。',
+              rate_limited='全文来源暂时限流。',missing_pages='页数校验未通过。',needs_ocr='存在图片页，需文字识别或人工核对。',
+              invalid_reply='模型回复格式异常。',inference_failed='模型本轮未能完成处理。',
+              inconsistent_evidence='方法、对照和局限未能对应同一研究。',unverified_version='无法核实原文版本。',
+              version_mismatch='原文版本与记录不符。',network='全文来源网络暂不可用。',timeout='下载超时。')
+for k,label in [('method','方法'),('experiment','实验对照'),('limit','局限或反例')]:
+    REASON['missing_'+k]='尚未找到能定位的'+label+'证据。'
+    REASON['unsupported_'+k]=label+'的证据未通过归因核对。'
+
+def stats(rows):
+    c=Counter(x['status'] for x in rows)
+    return dict(total=len(rows),complete=c['complete'],queued=c['queued'],pending=c['pending'],
+                unavailable=c['unavailable'],excluded=c['out_of_scope'])
+
+def project(root,d,catalog,review,notes):
+    """Keep prior excerpt cards visible but separate; only accepted full reads replace them."""
+    month=d['period']
+    state=load_state(root,month)
+    rows=inventory(root,d,catalog)
+    entries,ledger=[],[]
+    old={x['id']:x for x in review['items']}
+    for row in rows:
+        rec=existing(row,state)
+        status=rec.get('status','queued')
+        version=rec.get('version') or row['version']
+        if not VER.fullmatch(version) and version:raise ValueError('Bad ledger version')
+        key=row['id']+version
+        visible={k:row[k] for k in ('id','title','priority','date','event')}
+        visible.update(version=version,url='https://arxiv.org/abs/'+key,status=status,topics=rec.get('topics',row['topics']),
+                       reason=REASON.get(rec.get('reason',status),REASON.get(status,'待复核')),checked=rec.get('checked',''),
+                       pages=rec.get('pages',0),chunks=rec.get('chunks',0),checked_chunks=rec.get('checked_chunks',0),
+                       attempts=rec.get('attempts',0),prep=rec.get('prep','unknown'))
+        if key in notes and notes[key].get('topics'):
+            visible['topics']=notes[key]['topics']
+        if not set(visible['topics'])<=set(TOPICS):raise ValueError('Unknown review topic')
+        ledger.append(visible)
+        if status=='out_of_scope':
+            old.pop(row['id'],None)
+        if status!='complete':
+            continue
+        item=dict(visible,level='fulltext',paper=key,engine=ENGINE,name=row['title'].split(': ')[0],training=LABELS[rec['prep']])
+        item.update({k:rec[k] for k in ('method','judgment','limit','test','evidence','sha256','modality')})
+        previous=old.pop(row['id'],{})
+        ref=match(item,catalog)
+        if ref:
+            day,link,study=ref
+            item.update(name=study['name'],question=study['question'],result=study['result'],setup=study['setup'],
+                        source=study['url'],locator=study['locator'],metric=study['metric'],boundary=study['caveat'],
+                        study=link,study_checked=day,training=TRAINING[study['prep']])
+            item['prep']={'online':'direct','calib':'calibration','grad':'gradient','fit':'trained'}.get(study['prep'],'unknown')
+            if study.get('mechanism'):item['mechanism']=study['mechanism']
+        if previous.get('editorial') and previous.get('paper')==key:
+            item['judgment']=previous['judgment']+' '+item['judgment']
+            item['editorial']=True
+        entries.append(item)
+    if ledger:
+        review['deep']={**stats(ledger),'ledger':'fulltext-'+month+'.json','by_topic':{
+            t:stats([r for r in ledger if t in r['topics']]) for t in TOPICS}}
+        review['items']=entries+list(old.values())
+    return {'period':month,'rows':ledger}
+
+class CarryForward(RuntimeError):
+    pass
+
+def process(row,previous,doc,infer,deadline,today):
+    from ccn_fulltext_reader import read_paper
+    v=doc['version']
+    common=dict(checked=today.isoformat(),attempts=previous.get('attempts',0)+1,sha256=doc['sha256'],
+                protocol=PROTOCOL,version=v)
+    saved=dict(previous.get('partial',{})) if previous.get('sha256')==doc['sha256'] and previous.get('protocol')==PROTOCOL else {}
+    def resume(prompt,grammar):
+        h=hashlib.sha256((PROTOCOL+'\0'+grammar+'\0'+prompt).encode()).hexdigest()
+        if h in saved:return saved[h]
+        if time.monotonic()>=deadline:raise CarryForward
+        answer=infer(prompt,grammar)
+        if re.fullmatch('[A-Za-z0-9]{1,4}',answer):
+            saved[h]=answer
+        return answer
+    try:
+        result=read_paper(dict(row,version=v),doc,resume)
+    except CarryForward:
+        return dict(common,status='pending',reason='partial',partial=saved,pages=len(doc['pages']),calls=len(saved))
+    if result['status']=='complete':
+        topics=row['topics'] or route(row['title']+' '+result['evidence'][0]['text'])
+        if not topics:
+            result={k:result[k] for k in ('pages','chunks','checked_chunks','prep','modality')}
+            result.update(status='pending',reason='no_topic')
+        else:
+            result['topics']=topics
+    return dict(common,**result)
+
+def execute(d,state,batch,today,infer,fetch,seconds):
+    deadline=time.monotonic()+seconds
+    ready=order(batch,state,today)
+    print(f"::notice::{d['period']} candidates {len(batch)}, due {len(ready)}",flush=True)
+    counts=Counter()
+    for r in ready:
+        if time.monotonic()>=deadline:break
+        key=r['id']+r['version']
+        previous=existing(r,state)
+        try:
+            from ccn_fulltext_sources import SourceError
+            doc=fetch(r)
+            result=process(r,previous,doc,infer,deadline,today)
+            validate_record(key,result)
+        except SourceError as e:
+            result=dict(status='unavailable',reason=e.code,checked=today.isoformat(),protocol=PROTOCOL,
+                        attempts=previous.get('attempts',0)+1,version=r['version'])
+            if previous.get('partial'):
+                result.update(sha256=previous['sha256'],partial=previous['partial'])
+        except (ValueError,TypeError,KeyError,OSError) as exc:
+            print('::warning::Review failed validation',key,type(exc).__name__)
+            result=dict(status='pending',reason='invalid_evidence',checked=today.isoformat(),protocol=PROTOCOL,
+                        attempts=previous.get('attempts',0)+1,version=r['version'])
+        validate_record(key,result)
+        state['records'][key]=result
+        counts[result['reason']]+=1
+        print(key,result['status'],result['reason'],result.get('pages',0),result.get('checked_chunks',0),flush=True)
+        if result['reason'] in ('rate_limited','missing_poppler','partial'):break
+        if sum(counts.get(c,0) for c in ('inference_failed','invalid_reply'))>=3:break
+    print('::notice::Full text outcomes '+json.dumps(counts,sort_keys=True),flush=True)
+
+def read_month(root,period):
+    d=json.loads((root/'data/compression/cloud-monthly'/(period+'.json')).read_text('utf8'))
+    validate(d)
+    if d['period']!=period:raise ValueError('Month mismatch')
+    return d
+
+def todo(root,today,slot):
+    from ccn_cloud_render import reviewed_index
+    catalog=reviewed_index(root)
+    backlog=[]
+    for f in sorted((root/'data/compression/cloud-monthly').glob('????-??.json'),reverse=True):
+        st=load_state(root,f.stem)
+        batch=inventory(root,read_month(root,f.stem),catalog)
+        if any(due(r,st,today) for r in batch):backlog.append(f.stem)
+    if not backlog:return ''
+    # Reserve capacity for older months even as new sources keep arriving.
+    return backlog[0] if not slot%2 else backlog[(slot//2)%len(backlog)]
+
+def main():
+    from ccn_cloud_render import reviewed_index
+    p=argparse.ArgumentParser()
+    p.add_argument('--month',default='')
+    p.add_argument('--plan',action='store_true')
+    p.add_argument('--validate',action='store_true')
+    p.add_argument('--seconds',type=int,default=3600)
+    args=p.parse_args()
+    now=datetime.now(timezone.utc)
+    if args.plan:
+        print(todo(ROOT,now.date(),now.date().toordinal()*4+now.hour//6))
+        return
+    state=load_state(ROOT,args.month)
+    d=read_month(ROOT,args.month)
+    catalog=reviewed_index(ROOT)
+    batch=inventory(ROOT,d,catalog)
+    if args.validate:
+        print('Queue checked',len(batch))
+        return
+    from ccn_cloud_analysis import _engine
+    from ccn_fulltext_sources import fetch
+    if any(due(r,state,now.date()) for r in batch):
+        folder=Path(os.environ['CCN_ANALYSIS_DIR'])
+        if not folder.is_absolute():raise ValueError('Model directory required')
+        with tempfile.TemporaryDirectory() as temp,_engine(folder) as infer:
+            execute(d,state,batch,now.date(),infer,lambda r:fetch(r,Path(temp)),args.seconds)
+    out=ROOT/DIRECTORY/(args.month+'.json')
+    out.parent.mkdir(parents=True,exist_ok=True)
+    out.write_text(json.dumps(state,ensure_ascii=False,indent=1,sort_keys=True)+'\n',encoding='utf8')
+    counts=stats([dict(status=existing(r,state).get('status','queued')) for r in batch])
+    print(counts)
+    if os.getenv('GITHUB_STEP_SUMMARY'):
+        with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf8') as fp:
+            fp.write(f"### {args.month} 全文研读\n\n已核 {counts['complete']} / {counts['total']}，排队 {counts['queued']}，待复核 {counts['pending']}，原文不可用 {counts['unavailable']}，范围外 {counts['excluded']}。\n")
+
+if __name__=='__main__':
+    main()

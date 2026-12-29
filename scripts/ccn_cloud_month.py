@@ -132,15 +132,16 @@ def candidates(rows, start, end):
         if not hit:
             continue
         r['lanes'],r['tag'],r['score']=hit
-        if r['id'] not in selected or priority(r)>priority(selected[r['id']]):
+        if r['kind']=='paper' and set(r['lanes'])<={'infra','agent'}:
+            from ccn_fulltext import RELATED
+            if RELATED.search(r['abstract']):
+                r['compression_hint']=True
+        def rank(record):
+            version=record['version']
+            return (int(version[1:]) if record['kind']=='paper' and re.fullmatch(r'v[1-9]\d*',version) else 0,priority(record))
+        if r['id'] not in selected or rank(r)>rank(selected[r['id']]):
             selected[r['id']]=r
     return sorted(selected.values(),key=priority,reverse=True)
-
-def shortlist(items, count=12):
-    eligible=[r for r in items if r['kind']=='paper' and r['event']=='first' and len(r.get('abstract',''))>160
-              and not re.search(r'attack|prompt injection|safety|defens|robot control|molecular|protein|adversarial',r['title'],re.I)]
-    groups=[[r for r in eligible if r['lanes'][0]==lane] for lane in LANES]
-    return [g[i] for i in range(count) for g in groups if i<len(g)][:count]
 
 def validate(d):
     period=d['period']
@@ -175,7 +176,7 @@ def validate(d):
         raise ValueError('Need both papers and release evidence')
     return counts
 
-def collect(period, today, path, with_model=False):
+def collect(period, today, path):
     from ccn_cloud_academic import collect as papers
     from ccn_cloud_industry import collect as releases
     from concurrent.futures import ThreadPoolExecutor
@@ -203,41 +204,16 @@ def collect(period, today, path, with_model=False):
             raise ValueError('Unexpected fall in '+kind+' coverage')
     # No GitHub token is passed to the optional local model process.
     os.environ.pop('GITHUB_TOKEN',None)
-    analyses,reviews={},{}
-    if with_model:
-        from ccn_cloud_analysis import abstract_fallback, review_papers
-        from ccn_inference_review import capture
-        from ccn_cloud_render import reviewed_index
-        reviews=capture(rows,today.isoformat(),reviewed_index(ROOT),review_papers)
-        if not reviews:
-            raise RuntimeError('No fresh two-pass review passed. Keeping the last published edition.')
-        print(f"::notice::{len(reviews)} new version-bound reviews for {period}",flush=True)
-        batch=shortlist([r for r in rows if r['id'] not in reviews])
-        try:
-            from ccn_cloud_analysis import analyze
-            analyses=analyze(batch)
-        except Exception as exc:
-            print('::warning::Model unavailable, falling back to marked excerpts.',type(exc).__name__)
-        if not analyses:
-            print('::warning::No model-selected excerpts passed validation. Using labelled keyword excerpts.')
-        for key,value in abstract_fallback(batch).items():
-            analyses.setdefault(key,value)
     old={r['id']:r for r in previous.get('rows',[])}
     for r in rows:
         r.pop('abstract')
         prior=old.pop(r['id'],None)
         same=prior and all(prior[k]==r[k] for k in ('url','title','version','date'))
-        review=reviews.get(r['id'])
-        saved=prior.get('ai_review') if same else None
-        if saved and (not review or (saved['level']=='section' and review['level']!='section')):
-            review=saved
-        if review:
-            r['ai_review']=review
+        if same and prior.get('ai_review'):
+            r['ai_review']=prior['ai_review']
             continue
         if same and prior.get('analysis'):
             r['analysis']=prior['analysis']
-        if r['id'] in analyses:
-            r['analysis']=analyses[r['id']]
     for r in old.values():
         r.setdefault('last_seen',previous['checked'])
         rows.append(r)
@@ -246,8 +222,6 @@ def collect(period, today, path, with_model=False):
     counts=validate(data)
     note=f"{period} | {counts['paper']} 篇论文线索 · {counts['industry']} 项产业发布 · {sum('analysis' in r for r in rows)} 篇自动摘读 · {sum(c['status']!='ok' for c in checks)} 个来源不完整"
     print(note)
-    if reviews:
-        note+=f" · {len(reviews)} 篇本轮通过 AI 复核"
     if os.getenv('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf8') as fp:
             fp.write('## '+note+'\n\n')
@@ -258,7 +232,6 @@ if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('--plan',choices=('closing','catchup','manual'))
     p.add_argument('--month',default='')
-    p.add_argument('--analyze',action='store_true')
     p.add_argument('--validate',action='store_true')
     args=p.parse_args()
     now=dt.datetime.now(dt.timezone.utc)
@@ -268,4 +241,4 @@ if __name__=='__main__':
     elif args.validate:
         validate(json.loads((DATA/(period+'.json')).read_text('utf8')))
     else:
-        collect(period,now.date(),DATA/(period+'.json'),args.analyze)
+        collect(period,now.date(),DATA/(period+'.json'))

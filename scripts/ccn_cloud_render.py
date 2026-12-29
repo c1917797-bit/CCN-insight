@@ -87,11 +87,15 @@ def reviewed_index(root):
             catalog.setdefault(number,[]).append((guide['reviewed'],link,study))
     return catalog
 
-def review_data(root,d,catalog):
+def review_data(root,d,catalog,issues=None):
+    from ccn_fulltext import project
     path=root/'data/compression/cloud-review-notes'/(d['period']+'.json')
     notes=json.loads(path.read_text('utf8')) if path.exists() else {}
     review=projection(d,catalog,notes)
-    if review['items']:
+    ledger=project(root,d,catalog,review,notes)
+    if issues is not None and ledger['rows']:
+        (issues/review['deep']['ledger']).write_text(json.dumps(ledger,ensure_ascii=False,separators=(',',':')),encoding='utf8')
+    if review['items'] or review.get('deep'):
         table=root/'data/compression/tables/ic_compression_topics/rows.jsonl'
         topics=[v['row'] for v in map(json.loads,table.read_text('utf8').splitlines()) if not v.get('deleted')]
         review['topic_names']={t['compression_topic_id']:t['title_zh'] for t in topics}
@@ -126,6 +130,12 @@ def render(d,months,catalog=None,review_data=None):
          f'<p>UTC 事件窗口 {month}-01 至 {d["cutoff"]}，检索于 {d["checked"]}。按论文首投、往期修订、框架发行与行业动态分列。</p>',
          f'<p>本次命中 {events["first"]} 篇首投、{events["revision"]} 篇修订、{events["release"]} 项发布、{events["news"]} 条资讯。下方保留原始出处，自动筛选不能证明免训练条件或实测收益。</p></header>',
          '<aside aria-label="历史月份">'+''.join(f'<a href="{m}.html" class="{"active" if m==month else ""}">{m}</a>' for m in months)+'</aside>']
+    if reviews.get('deep'):
+        deep=reviews['deep']
+        out.append(f'<section class="ai-focus"><h2>推理压缩 · 逐篇全文研读</h2>'
+                   f'<p>已核对 {deep["complete"]} / {deep["total"]} 篇，排队 {deep["queued"]}，待复核 {deep["pending"]}，全文不可用 {deep["unavailable"]}，范围外 {deep["excluded"]}。</p>'
+                   f'<p>对照历史候选清单，含当月发现的往期论文。只将逐段检查并核对方法、实验和局限的论文计入全文。</p>'
+                   f'<a href="{BASE}index.html?reviewMonth={month}#view-updates">查看本期判断与验证方案 →</a></section>')
     if by_id:
         topics={}
         for item in by_id.values():
@@ -134,7 +144,7 @@ def render(d,months,catalog=None,review_data=None):
         lead=next(iter(by_id.values()))
         out.append(f'<section class="ai-focus"><h2>推理压缩 · AI 复核重点</h2>'
                    f'<p><b>{esc(lead["name"])}</b>　{esc(lead["judgment"])}</p>'
-                   f'<p class="meta">覆盖 {len(by_id)} 篇论文、{len(topics)} 个专题。核对范围按摘要与正文片段区分，实验数据取自作者。</p>'
+                   f'<p class="meta">覆盖 {len(by_id)} 篇论文、{len(topics)} 个专题。全文、摘要及选段分开标注。实验数据取自作者。</p>'
                    f'<aside><a class="active" href="{BASE}index.html?reviewMonth={month}#view-updates">查看本期判断与验证方案 →</a>')
         for topic,item in topics.items():
             name=reviews.get('topic_names',{}).get(topic,LANES[TOPICS[topic]][0])
@@ -223,8 +233,8 @@ def export_cloud(root,dist,issues):
     catalog=reviewed_index(root)
     for m in months:
         d=json.loads((source/(m+'.json')).read_text('utf8'))
-        reviews=review_data(root,d,catalog)
-        if reviews['items']:
+        reviews=review_data(root,d,catalog,issues)
+        if reviews['items'] or reviews.get('deep'):
             review_months.append(m)
             (issues/f'ai-review-{m}.json').write_text(json.dumps(reviews,ensure_ascii=False),encoding='utf8')
         page=render(d,months,catalog,reviews)

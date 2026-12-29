@@ -21,7 +21,7 @@ def latest_compression_link(scopes):
         if path.stem<=month:
             break
         issue=json.loads(path.read_text(encoding='utf8'))
-        if issue['period']==path.stem and any(r.get('ai_review') and not r.get('last_seen') for r in issue['rows']):
+        if issue['period']==path.stem and any(r['kind']=='paper' and not r.get('last_seen') for r in issue['rows']):
             return (f'{int(path.stem[-2:])} 月推理压缩洞察',
                     f'/business_insight/cloud_core/index.html?reviewMonth={path.stem}#view-updates')
     return (f'{int(month[-2:])} 月推理压缩洞察',

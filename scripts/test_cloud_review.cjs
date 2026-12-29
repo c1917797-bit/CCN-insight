@@ -33,7 +33,8 @@ class Element {
   get textContent() { return this.text + this.children.map(n => n.textContent).join(''); }
   set textContent(value) { this.replaceChildren(); this.text = String(value); }
   setAttribute(key, value) { this[key === 'class' ? 'className' : key] = String(value); }
-  addEventListener() {}
+  addEventListener(event,fn) { this['on'+event] = fn; }
+  dispatch(event) { return this['on'+event](); }
   append(...nodes) {
     for (const n of nodes) {
       const node = typeof n === 'string' ? textNode(n) : n;
@@ -73,7 +74,7 @@ const primary = paper('2612.11111', dec, kv, '十二月缓存量化判断');
 const adjacent = paper('2612.22222', dec, 'kv_cache-selection', '十二月缓存检索判断');
 const newer = paper('2701.33333', jan, kv, '一月缓存量化判断');
 
-function reader({delayDecember, mismatch = false} = {}) {
+function reader({delayDecember, mismatch = false, projection, ledger, search=''} = {}) {
   const parent = new Element('body');
   const calls = [];
   const ctx = {
@@ -86,18 +87,21 @@ function reader({delayDecember, mismatch = false} = {}) {
       const file = url.pathname.split('/').pop();
       calls.push(file);
       if (file === 'cloud-index.json') return Response.json({months:[jan,dec], review_months:[jan,dec]});
+      if (file === 'fulltext-'+dec+'.json' && ledger) return Response.json(ledger);
       if (file === 'ai-review-' + dec + '.json' && delayDecember) await delayDecember;
       if (!['ai-review-' + jan + '.json','ai-review-' + dec + '.json'].includes(file))
         return new Response(null, {status:404});
       const period = mismatch || file.includes(jan) ? jan : dec;
+      if(period===dec&&projection)return Response.json({period,checked:period+'-28',cutoff:period+'-27',...projection});
       return Response.json({period, checked:period + '-28', cutoff:period + '-27',
         items:period === jan ? [newer] : [primary,adjacent]});
     }
   };
   ctx.window = ctx;
+  ctx.location.search=search;
   script.runInNewContext(ctx);
   return {
-    calls,
+    calls,parent,
     async show(month = '', topic = '', view = topic ? 'topic' : 'updates') {
       await ctx.CCNCloudReview.show(parent, {month,topic,view,locale:'zh'});
       await tick();
@@ -150,5 +154,67 @@ const watchdog = setTimeout(() => { throw new Error('Review render stalled'); },
   release();
   await pending;
   slow.expect(newer, primary, adjacent);
-  console.log('PASS: cloud review month, versioned reference, exact topic, repeated renders and delayed replies');
+
+  const file='fulltext-'+dec+'.json';
+  const full=(n,prep='direct',modality='text')=>({
+    ...paper('2611.'+(10000+n),dec,kv,'全文判断'+n),level:'fulltext',event:'discovery',prep,modality,pages:18,
+    evidence:[{page:4,kind:'method',text:'Proof on page four.'},{page:7,kind:'experiment',text:'Experiment.'},
+      {page:11,kind:'limit',text:'Limitations.'},{page:19,kind:'limit',text:'Invalid page.'}]
+  });
+  const vision=full(2,'direct','vision'),trained=full(1,'trained','text'),pendingItem={...full(99),status:'pending'};
+  const stats={total:1000,complete:9,pending:1,unavailable:2,queued:987,excluded:1};
+  const deep={...stats,by_topic:{[kv]:stats},ledger:file};
+  const projection={deep,items:[primary,adjacent,trained,pendingItem,...Array.from({length:7},(_,i)=>full(i+3)),vision]};
+  const ledger={period:dec,rows:[{...adjacent,status:'complete'},...Array.from({length:1000},(_,i)=>({
+    ...paper('2612.'+(50000+i),dec,kv,''),priority:i?'text':'vision',status:i?'queued':'unavailable',reason:'处理原因'+i
+  }))]};
+  const research=reader({projection,ledger});
+  await research.show(dec,kv);
+  research.expect(vision,pendingItem,adjacent,trained);
+  const panel=research.parent.querySelector('.ccn-ai-review');
+  assert.equal(panel.querySelector('progress').value,9);
+  assert.equal(panel.querySelector('progress').max,1000);
+  assert.ok(panel.textContent.includes('未开始 987'));
+  assert.ok(!research.calls.includes(file),'No eager full ledger request');
+  assert.ok(!panel.textContent.includes('Invalid page.'));
+  assert.ok(panel.textContent.includes('2026-12-12 发现'));
+  assert.ok(panel.querySelectorAll('a').some(a=>a.href==='https://arxiv.org/pdf/2611.10002v1#page=7'));
+  const list=panel.querySelector('.ccn-ai-list');
+  assert.equal(list.children.length,6);
+  assert.equal(list.children[0].dataset.reviewPaper,vision.id);
+  assert.equal(list.children[0].open,true);
+  const buttons=panel.querySelector('.ccn-ai-pager').querySelectorAll('button');
+  buttons[1].dispatch('click');
+  assert.equal(list.children.length,3);
+  assert.ok(list.textContent.includes(trained.judgment));
+  const [domain,prep]=panel.querySelectorAll('select');
+  prep.value='trained';prep.dispatch('change');
+  assert.equal(list.children.length,1);
+  domain.value='vision';domain.dispatch('change');
+  assert.equal(list.children.length,0);
+  panel.querySelector('.ccn-ai-filter').querySelector('button').dispatch('click');
+  const input=panel.querySelector('input');input.value='全文判断1 2611.10001';input.dispatch('input');
+  assert.equal(list.children.length,1);
+  const queue=panel.querySelector('.ccn-ai-queue');queue.open=true;await queue.dispatch('toggle');
+  assert.equal(research.calls.filter(x=>x===file).length,1);
+  assert.equal(queue.querySelectorAll('.ccn-ai-record').length,12);
+  assert.ok(!queue.textContent.includes(adjacent.title));
+  assert.ok(queue.querySelector('a').download===file);
+  const state=queue.querySelector('select');state.value='unavailable';state.dispatch('change');
+  assert.equal(queue.querySelectorAll('.ccn-ai-record').length,1);
+  assert.ok(queue.textContent.includes('处理原因0'));
+  const focus=reader({projection,search:'?reviewMonth='+dec+'&reviewPaper='+trained.id});
+  await focus.show(dec);
+  assert.equal(focus.parent.querySelector('.ccn-ai-item').dataset.reviewPaper,trained.id);
+  const waiting=reader({projection:{deep:{...deep,complete:0,by_topic:{[kv]:{total:1,complete:0,pending:1}}},items:[pendingItem]},
+    ledger:{...ledger,period:jan}});
+  await waiting.show(dec,kv);
+  assert.equal(waiting.parent.querySelector('progress').value,0);
+  assert.equal(waiting.parent.querySelector('.ccn-ai-item'),null);
+  const broken=waiting.parent.querySelector('.ccn-ai-queue');broken.open=true;await broken.dispatch('toggle');
+  assert.equal(broken.querySelector('.ccn-ai-record'),null);
+  assert.ok(broken.textContent.includes('重试'));
+  await waiting.show(dec,'parameters-precision');
+  waiting.expect(null);
+  console.log('PASS: monthly routing, exact topic, late replies, full-text progress, evidence links, filters and 1,000-row lazy ledger');
 })().catch(err => { console.error(err); process.exitCode = 1; }).finally(() => clearTimeout(watchdog));

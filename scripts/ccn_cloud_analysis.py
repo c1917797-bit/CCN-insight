@@ -374,13 +374,10 @@ def review_papers(rows):
     if not folder.is_absolute() or not all((folder / f).is_file() for f in ('model.gguf', 'llama-server')):
         print('No paper reviews: model or runtime unavailable.')
         return {}
-    results, last, started = {}, 0.0, time.monotonic()
+    results, last = {}, 0.0
     try:
         with _engine(folder) as infer:
-            for row in rows[:36]:
-                if time.monotonic() - started > 480:
-                    print('Paper review budget reached.')
-                    break
+            for row in rows:
                 title = _clean(row.get('title', '')[:240])
                 match = _ARXIV.fullmatch(row.get('url', ''))
                 if (row.get('kind') != 'paper' or not match or not title or not row.get('id')
@@ -410,5 +407,5 @@ def review_papers(rows):
                     results[row['id']] = review
     except (OSError, ValueError, subprocess.SubprocessError) as err:
         print('Paper review engine unavailable.', type(err).__name__)
-    print(f'AI-reviewed method excerpts {len(results)} of {min(36, len(rows))} papers.', flush=True)
+    print(f'AI-reviewed method excerpts {len(results)} of {len(rows)} papers.', flush=True)
     return results
