@@ -363,6 +363,12 @@
    "version": "v2"
   },
   {
+   "analysis": {
+    "evidence": "and values are stored in the KV cache and attended to at every generation step.",
+    "level": "keyword",
+    "limit": "分开比较冷启动、缓存命中与多请求并发，报告主机端开销。",
+    "method": "关注缓存占用与重复计算的取舍。"
+   },
    "date": "2026-12-11",
    "event": "first",
    "id": "2612.18394",
@@ -379,6 +385,12 @@
    "version": "v1"
   },
   {
+   "analysis": {
+    "evidence": "Speculative decoding drafters have moved to sliding-window attention to bound their KV memory and drafting time at long",
+    "level": "keyword",
+    "limit": "核对草稿是否另训，计入验证和被拒绝词元的耗时。",
+    "method": "关注草稿生成与目标模型验证的分工。"
+   },
    "date": "2026-12-09",
    "event": "first",
    "id": "2612.14420",
@@ -394,6 +406,12 @@
    "version": "v1"
   },
   {
+   "analysis": {
+    "evidence": "of larger ones with a smaller GPU memory footprint.",
+    "level": "keyword",
+    "limit": "核对峰值驻留量和跨设备传输，排除把成本转移到主机的情况。",
+    "method": "关注显存与数据搬运的约束。"
+   },
    "date": "2026-12-27",
    "event": "first",
    "id": "2612.43564",
@@ -443,6 +461,12 @@
    "version": "v2"
   },
   {
+   "analysis": {
+    "evidence": "document and can take gigabytes of GPU memory.",
+    "level": "keyword",
+    "limit": "核对峰值驻留量和跨设备传输，排除把成本转移到主机的情况。",
+    "method": "关注显存与数据搬运的约束。"
+   },
    "date": "2026-12-26",
    "event": "first",
    "id": "2612.42997",
@@ -474,6 +498,12 @@
    "version": "v1"
   },
   {
+   "analysis": {
+    "evidence": "propose ReBound, a training-free readout-aware boundary pruning method that runs the selected Mamba layer at full length and",
+    "level": "keyword",
+    "limit": "相同质量下，检查实现是否跳过零值和空块，记录端到端耗时。",
+    "method": "关注稀疏表示能否减少实际计算。"
+   },
    "date": "2026-12-24",
    "event": "first",
    "id": "2612.41482",
@@ -522,6 +552,12 @@
    "version": "v1"
   },
   {
+   "analysis": {
+    "evidence": "from extraction for effective and generalizable multimodal long-context compression.",
+    "level": "abstract",
+    "limit": "等保留量下检查小字、细节定位与跨帧事件，同时计入筛选耗时。",
+    "method": "关注视觉信息的筛选或压缩。"
+   },
    "date": "2026-12-22",
    "event": "first",
    "id": "2612.37363",
@@ -758,6 +794,12 @@
    "version": "v4"
   },
   {
+   "analysis": {
+    "evidence": "Large language model (LLM)-based multi-agent systems (MAS) achieve high accuracy by assembling agents with diverse roles, much as",
+    "level": "keyword",
+    "limit": "固定任务成功标准，核算重试次数、总词元和完成时延。",
+    "method": "关注智能体任务的调用链与资源开销。"
+   },
    "date": "2026-12-14",
    "event": "first",
    "id": "2612.22073",
@@ -1612,6 +1654,12 @@
    "version": "v1"
   },
   {
+   "analysis": {
+    "evidence": "efficiency does not translate proportionally into prefill latency.",
+    "level": "keyword",
+    "limit": "固定并发和输入输出长度，再将首词、逐词与排队时间拆开测量。",
+    "method": "关注请求处理各阶段的时延与吞吐。"
+   },
    "date": "2026-12-23",
    "event": "first",
    "id": "2612.39043",
@@ -1930,6 +1978,12 @@
    "version": "v2"
   },
   {
+   "analysis": {
+    "evidence": "Although learned orthogonal rotations preserve low-bit accuracy far better than fixed Hadamard transforms, what these dense transformations actually",
+    "level": "keyword",
+    "limit": "核实权重与激活格式、校准成本和实际内核，再比较同任务质量。",
+    "method": "关注数值精度与推理成本之间的取舍。"
+   },
    "date": "2026-12-14",
    "event": "first",
    "id": "2612.21533",
@@ -4344,6 +4398,12 @@
    "version": "v1"
   },
   {
+   "analysis": {
+    "evidence": "In disaggregated LLM serving, prefill routing selects a prefill instance per request, trading cache affinity against load balance",
+    "level": "keyword",
+    "limit": "固定并发和输入输出长度，再将首词、逐词与排队时间拆开测量。",
+    "method": "关注请求处理各阶段的时延与吞吐。"
+   },
    "date": "2026-12-25",
    "event": "first",
    "id": "2612.41966",
@@ -5726,7 +5786,7 @@
    "score": 7,
    "source": "vllm-project/llm-compressor",
    "tag": "other",
-   "title": "vllm-project/llm-compressor · 正式发布 · v0.16.0",
+   "title": "vllm-project/llm-compressor · 发布版本 · v0.16.0",
    "url": "https://github.com/vllm-project/llm-compressor/releases/tag/0.16.0",
    "version": "0.16.0"
   },
@@ -8484,6 +8544,12 @@
    "version": "v1"
   },
   {
+   "analysis": {
+    "evidence": "robot-use agent, and that advances in agentic coding should carry over to robots.",
+    "level": "keyword",
+    "limit": "固定任务成功标准，核算重试次数、总词元和完成时延。",
+    "method": "关注智能体任务的调用链与资源开销。"
+   },
    "date": "2026-12-28",
    "event": "first",
    "id": "2612.45193",
@@ -13542,7 +13608,7 @@
    "score": 5,
    "source": "LMCache/LMCache",
    "tag": "other",
-   "title": "LMCache/LMCache · 正式发布 · v0.6.0rc2-rocm Release v0.6.0rc2 · ROCm (gfx942, gfx950)",
+   "title": "LMCache/LMCache · 预发布 · v0.6.0rc2-rocm Release v0.6.0rc2 · ROCm (gfx942, gfx950)",
    "url": "https://github.com/LMCache/LMCache/releases/tag/v0.6.0rc2-rocm",
    "version": "v0.6.0rc2-rocm"
   },
@@ -14379,7 +14445,7 @@
    "score": 5,
    "source": "LMCache/LMCache",
    "tag": "other",
-   "title": "LMCache/LMCache · 正式发布 · v0.6.0rc1-rocm Release v0.6.0rc1 · ROCm (gfx942, gfx950)",
+   "title": "LMCache/LMCache · 预发布 · v0.6.0rc1-rocm Release v0.6.0rc1 · ROCm (gfx942, gfx950)",
    "url": "https://github.com/LMCache/LMCache/releases/tag/v0.6.0rc1-rocm",
    "version": "v0.6.0rc1-rocm"
   },
@@ -15149,7 +15215,7 @@
    "score": 5,
    "source": "LMCache/LMCache",
    "tag": "other",
-   "title": "LMCache/LMCache · 正式发布 · v0.5.9-rocm Release v0.5.9 · ROCm (gfx942, gfx950)",
+   "title": "LMCache/LMCache · 发布版本 · v0.5.9-rocm Release v0.5.9 · ROCm (gfx942, gfx950)",
    "url": "https://github.com/LMCache/LMCache/releases/tag/v0.5.9-rocm",
    "version": "v0.5.9-rocm"
   },
@@ -15226,7 +15292,7 @@
    "score": 5,
    "source": "LMCache/LMCache",
    "tag": "other",
-   "title": "LMCache/LMCache · 正式发布 · v0.5.9rc3-rocm Release v0.5.9rc3 · ROCm (gfx942, gfx950)",
+   "title": "LMCache/LMCache · 预发布 · v0.5.9rc3-rocm Release v0.5.9rc3 · ROCm (gfx942, gfx950)",
    "url": "https://github.com/LMCache/LMCache/releases/tag/v0.5.9rc3-rocm",
    "version": "v0.5.9rc3-rocm"
   },
@@ -17355,7 +17421,7 @@
    "score": 4,
    "source": "LMCache/LMCache",
    "tag": "other",
-   "title": "LMCache/LMCache · 正式发布 · v0.6.0rc2-xpu Release v0.6.0rc2 · Intel XPU (SYCL)",
+   "title": "LMCache/LMCache · 预发布 · v0.6.0rc2-xpu Release v0.6.0rc2 · Intel XPU (SYCL)",
    "url": "https://github.com/LMCache/LMCache/releases/tag/v0.6.0rc2-xpu",
    "version": "v0.6.0rc2-xpu"
   },
@@ -17387,7 +17453,7 @@
    "score": 4,
    "source": "LMCache/LMCache",
    "tag": "other",
-   "title": "LMCache/LMCache · 正式发布 · v0.6.0rc2-rbln Release v0.6.0rc2 · Rebellions RBLN",
+   "title": "LMCache/LMCache · 预发布 · v0.6.0rc2-rbln Release v0.6.0rc2 · Rebellions RBLN",
    "url": "https://github.com/LMCache/LMCache/releases/tag/v0.6.0rc2-rbln",
    "version": "v0.6.0rc2-rbln"
   },
@@ -17402,7 +17468,7 @@
    "score": 4,
    "source": "LMCache/LMCache",
    "tag": "other",
-   "title": "LMCache/LMCache · 正式发布 · v0.6.0rc2-rocm-torch210 Release v0.6.0rc2 · AMD ROCm 7.2.4 / torch 2.10.0 git3d3aa833 / cp312 / CXX11 ABI=1",
+   "title": "LMCache/LMCache · 预发布 · v0.6.0rc2-rocm-torch210 Release v0.6.0rc2 · AMD ROCm 7.2.4 / torch 2.10.0 git3d3aa833 / cp312 / CXX11 ABI=1",
    "url": "https://github.com/LMCache/LMCache/releases/tag/v0.6.0rc2-rocm-torch210",
    "version": "v0.6.0rc2-rocm-torch210"
   },
@@ -18358,7 +18424,7 @@
    "score": 4,
    "source": "LMCache/LMCache",
    "tag": "other",
-   "title": "LMCache/LMCache · 正式发布 · v0.6.0rc1-rbln Release v0.6.0rc1 · Rebellions RBLN",
+   "title": "LMCache/LMCache · 预发布 · v0.6.0rc1-rbln Release v0.6.0rc1 · Rebellions RBLN",
    "url": "https://github.com/LMCache/LMCache/releases/tag/v0.6.0rc1-rbln",
    "version": "v0.6.0rc1-rbln"
   },
@@ -18373,7 +18439,7 @@
    "score": 4,
    "source": "LMCache/LMCache",
    "tag": "other",
-   "title": "LMCache/LMCache · 正式发布 · v0.6.0rc1-rocm-torch210 Release v0.6.0rc1 · AMD ROCm 7.2.4 / torch 2.10.0 git3d3aa833 / cp312 / CXX11 ABI=1",
+   "title": "LMCache/LMCache · 预发布 · v0.6.0rc1-rocm-torch210 Release v0.6.0rc1 · AMD ROCm 7.2.4 / torch 2.10.0 git3d3aa833 / cp312 / CXX11 ABI=1",
    "url": "https://github.com/LMCache/LMCache/releases/tag/v0.6.0rc1-rocm-torch210",
    "version": "v0.6.0rc1-rocm-torch210"
   },
@@ -18388,7 +18454,7 @@
    "score": 4,
    "source": "LMCache/LMCache",
    "tag": "other",
-   "title": "LMCache/LMCache · 正式发布 · v0.6.0rc1-xpu Release v0.6.0rc1 · Intel XPU (SYCL)",
+   "title": "LMCache/LMCache · 预发布 · v0.6.0rc1-xpu Release v0.6.0rc1 · Intel XPU (SYCL)",
    "url": "https://github.com/LMCache/LMCache/releases/tag/v0.6.0rc1-xpu",
    "version": "v0.6.0rc1-xpu"
   },
@@ -19161,7 +19227,7 @@
    "score": 4,
    "source": "LMCache/LMCache",
    "tag": "other",
-   "title": "LMCache/LMCache · 正式发布 · v0.5.9",
+   "title": "LMCache/LMCache · 发布版本 · v0.5.9",
    "url": "https://github.com/LMCache/LMCache/releases/tag/v0.5.9",
    "version": "v0.5.9"
   },
@@ -19176,7 +19242,7 @@
    "score": 4,
    "source": "LMCache/LMCache",
    "tag": "other",
-   "title": "LMCache/LMCache · 正式发布 · v0.5.9-rbln Release v0.5.9 · Rebellions RBLN",
+   "title": "LMCache/LMCache · 发布版本 · v0.5.9-rbln Release v0.5.9 · Rebellions RBLN",
    "url": "https://github.com/LMCache/LMCache/releases/tag/v0.5.9-rbln",
    "version": "v0.5.9-rbln"
   },
@@ -19191,7 +19257,7 @@
    "score": 4,
    "source": "LMCache/LMCache",
    "tag": "other",
-   "title": "LMCache/LMCache · 正式发布 · v0.5.9-xpu Release v0.5.9 · Intel XPU (SYCL)",
+   "title": "LMCache/LMCache · 发布版本 · v0.5.9-xpu Release v0.5.9 · Intel XPU (SYCL)",
    "url": "https://github.com/LMCache/LMCache/releases/tag/v0.5.9-xpu",
    "version": "v0.5.9-xpu"
   },
@@ -19206,7 +19272,7 @@
    "score": 4,
    "source": "LMCache/LMCache",
    "tag": "other",
-   "title": "LMCache/LMCache · 正式发布 · v0.5.9-rocm-torch210 Release v0.5.9 · AMD ROCm 7.2.4 / torch 2.10.0 git3d3aa833 / cp312 / CXX11 ABI=1",
+   "title": "LMCache/LMCache · 发布版本 · v0.5.9-rocm-torch210 Release v0.5.9 · AMD ROCm 7.2.4 / torch 2.10.0 git3d3aa833 / cp312 / CXX11 ABI=1",
    "url": "https://github.com/LMCache/LMCache/releases/tag/v0.5.9-rocm-torch210",
    "version": "v0.5.9-rocm-torch210"
   },
@@ -19282,7 +19348,7 @@
    "score": 4,
    "source": "LMCache/LMCache",
    "tag": "other",
-   "title": "LMCache/LMCache · 正式发布 · v0.5.9rc3-rbln Release v0.5.9rc3 · Rebellions RBLN",
+   "title": "LMCache/LMCache · 预发布 · v0.5.9rc3-rbln Release v0.5.9rc3 · Rebellions RBLN",
    "url": "https://github.com/LMCache/LMCache/releases/tag/v0.5.9rc3-rbln",
    "version": "v0.5.9rc3-rbln"
   },
@@ -19297,7 +19363,7 @@
    "score": 4,
    "source": "LMCache/LMCache",
    "tag": "other",
-   "title": "LMCache/LMCache · 正式发布 · v0.5.9rc3-rocm-torch210 Release v0.5.9rc3 · AMD ROCm 7.2.4 / torch 2.10.0 git3d3aa833 / cp312 / CXX11 ABI=1",
+   "title": "LMCache/LMCache · 预发布 · v0.5.9rc3-rocm-torch210 Release v0.5.9rc3 · AMD ROCm 7.2.4 / torch 2.10.0 git3d3aa833 / cp312 / CXX11 ABI=1",
    "url": "https://github.com/LMCache/LMCache/releases/tag/v0.5.9rc3-rocm-torch210",
    "version": "v0.5.9rc3-rocm-torch210"
   },
@@ -19313,7 +19379,7 @@
    "score": 4,
    "source": "LMCache/LMCache",
    "tag": "other",
-   "title": "LMCache/LMCache · 正式发布 · v0.5.9rc3",
+   "title": "LMCache/LMCache · 预发布 · v0.5.9rc3",
    "url": "https://github.com/LMCache/LMCache/releases/tag/v0.5.9rc3",
    "version": "v0.5.9rc3"
   },
@@ -19331,7 +19397,7 @@
    "score": 4,
    "source": "ModelEngine-Group/unified-cache-management",
    "tag": "other",
-   "title": "ModelEngine-Group/unified-cache-management · 正式发布 · v0.10.0",
+   "title": "ModelEngine-Group/unified-cache-management · 发布版本 · v0.10.0",
    "url": "https://github.com/ModelEngine-Group/unified-cache-management/releases/tag/v0.10.0",
    "version": "v0.10.0"
   },
@@ -19346,7 +19412,7 @@
    "score": 4,
    "source": "LMCache/LMCache",
    "tag": "other",
-   "title": "LMCache/LMCache · 正式发布 · v0.5.9rc3-xpu Release v0.5.9rc3 · Intel XPU (SYCL)",
+   "title": "LMCache/LMCache · 预发布 · v0.5.9rc3-xpu Release v0.5.9rc3 · Intel XPU (SYCL)",
    "url": "https://github.com/LMCache/LMCache/releases/tag/v0.5.9rc3-xpu",
    "version": "v0.5.9rc3-xpu"
   },
@@ -20055,7 +20121,7 @@
    "score": 3,
    "source": "vllm-project/vllm",
    "tag": "other",
-   "title": "vllm-project/vllm · 正式发布 · v0.36.0",
+   "title": "vllm-project/vllm · 发布版本 · v0.36.0",
    "url": "https://github.com/vllm-project/vllm/releases/tag/v0.36.0",
    "version": "v0.36.0"
   },
@@ -20558,7 +20624,7 @@
    "score": 3,
    "source": "sgl-project/sglang",
    "tag": "other",
-   "title": "sgl-project/sglang · 正式发布 · v1.0.1",
+   "title": "sgl-project/sglang · 发布版本 · v1.0.1",
    "url": "https://github.com/sgl-project/sglang/releases/tag/v1.0.1",
    "version": "v1.0.1"
   },
@@ -23496,7 +23562,7 @@
    "score": 3,
    "source": "vllm-project/vllm",
    "tag": "other",
-   "title": "vllm-project/vllm · 正式发布 · v0.35.0",
+   "title": "vllm-project/vllm · 发布版本 · v0.35.0",
    "url": "https://github.com/vllm-project/vllm/releases/tag/v0.35.0",
    "version": "v0.35.0"
   },
@@ -23792,7 +23858,7 @@
    "score": 3,
    "source": "huggingface/transformers",
    "tag": "other",
-   "title": "huggingface/transformers · 正式发布 · Release v5.27.0",
+   "title": "huggingface/transformers · 发布版本 · Release v5.27.0",
    "url": "https://github.com/huggingface/transformers/releases/tag/v5.27.0",
    "version": "v5.27.0"
   },
@@ -24194,7 +24260,7 @@
    "score": 3,
    "source": "sgl-project/sglang",
    "tag": "other",
-   "title": "sgl-project/sglang · 正式发布 · v1.0.0",
+   "title": "sgl-project/sglang · 发布版本 · v1.0.0",
    "url": "https://github.com/sgl-project/sglang/releases/tag/v1.0.0",
    "version": "v1.0.0"
   },
@@ -28454,7 +28520,7 @@
    "score": 2,
    "source": "huggingface/transformers",
    "tag": "other",
-   "title": "huggingface/transformers · 正式发布 · Patch release v5.27.1",
+   "title": "huggingface/transformers · 发布版本 · Patch release v5.27.1",
    "url": "https://github.com/huggingface/transformers/releases/tag/v5.27.1",
    "version": "v5.27.1"
   },
@@ -29021,7 +29087,7 @@
    "score": 2,
    "source": "vllm-project/vllm-ascend",
    "tag": "other",
-   "title": "vllm-project/vllm-ascend · 正式发布 · v0.30.0.post2",
+   "title": "vllm-project/vllm-ascend · 发布版本 · v0.30.0.post2",
    "url": "https://github.com/vllm-project/vllm-ascend/releases/tag/v0.30.0.post2",
    "version": "v0.30.0.post2"
   },
@@ -29611,7 +29677,7 @@
    "score": 2,
    "source": "huggingface/transformers",
    "tag": "other",
-   "title": "huggingface/transformers · 正式发布 · Release v5.26.0",
+   "title": "huggingface/transformers · 发布版本 · Release v5.26.0",
    "url": "https://github.com/huggingface/transformers/releases/tag/v5.26.0",
    "version": "v5.26.0"
   },
@@ -29626,7 +29692,7 @@
    "score": 2,
    "source": "vllm-project/vllm-ascend",
    "tag": "other",
-   "title": "vllm-project/vllm-ascend · 正式发布 · v0.30.0.post1",
+   "title": "vllm-project/vllm-ascend · 发布版本 · v0.30.0.post1",
    "url": "https://github.com/vllm-project/vllm-ascend/releases/tag/v0.30.0.post1",
    "version": "v0.30.0.post1"
   },
@@ -30071,7 +30137,7 @@
    "score": 2,
    "source": "huggingface/transformers",
    "tag": "other",
-   "title": "huggingface/transformers · 正式发布 · Patch release v5.25.1",
+   "title": "huggingface/transformers · 发布版本 · Patch release v5.25.1",
    "url": "https://github.com/huggingface/transformers/releases/tag/v5.25.1",
    "version": "v5.25.1"
   },
@@ -30334,7 +30400,7 @@
    "score": 2,
    "source": "huggingface/transformers",
    "tag": "other",
-   "title": "huggingface/transformers · 正式发布 · Release v5.25.0",
+   "title": "huggingface/transformers · 发布版本 · Release v5.25.0",
    "url": "https://github.com/huggingface/transformers/releases/tag/v5.25.0",
    "version": "v5.25.0"
   },
@@ -33142,7 +33208,7 @@
    "score": 1,
    "source": "pytorch/pytorch",
    "tag": "other",
-   "title": "pytorch/pytorch · 正式发布 · v2.16.0 PyTorch 2.16.0 Release",
+   "title": "pytorch/pytorch · 发布版本 · v2.16.0 PyTorch 2.16.0 Release",
    "url": "https://github.com/pytorch/pytorch/releases/tag/v2.16.0",
    "version": "v2.16.0"
   },
@@ -34930,7 +34996,7 @@
    "score": 1,
    "source": "flashinfer-ai/flashinfer",
    "tag": "other",
-   "title": "flashinfer-ai/flashinfer · 正式发布 · Release v0.7.7",
+   "title": "flashinfer-ai/flashinfer · 发布版本 · Release v0.7.7",
    "url": "https://github.com/flashinfer-ai/flashinfer/releases/tag/v0.7.7",
    "version": "v0.7.7"
   },
@@ -37543,6 +37609,21 @@
   {
    "date": "2026-12-29",
    "event": "release",
+   "id": "gh-e3a8bd827961f5ed00568882",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13799",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13799",
+   "version": "b13799"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "release",
    "id": "gh-8902d228965900a406699413",
    "kind": "industry",
    "lanes": [
@@ -37551,7 +37632,7 @@
    "score": 0,
    "source": "langchain-ai/langgraph",
    "tag": "other",
-   "title": "langchain-ai/langgraph · 正式发布 · checkpointpostgres==3.3.1 langgraph-checkpoint-postgres==3.3.1",
+   "title": "langchain-ai/langgraph · 发布版本 · checkpointpostgres==3.3.1 langgraph-checkpoint-postgres==3.3.1",
    "url": "https://github.com/langchain-ai/langgraph/releases/tag/checkpointpostgres%3D%3D3.3.1",
    "version": "checkpointpostgres==3.3.1"
   },
@@ -37870,7 +37951,7 @@
    "score": 0,
    "source": "nvidia/cutlass",
    "tag": "other",
-   "title": "nvidia/cutlass · 正式发布 · v4.9.1 CUTLASS 4.9.1",
+   "title": "nvidia/cutlass · 发布版本 · v4.9.1 CUTLASS 4.9.1",
    "url": "https://github.com/NVIDIA/cutlass/releases/tag/v4.9.1",
    "version": "v4.9.1"
   },
@@ -40276,7 +40357,7 @@
    "score": 0,
    "source": "deepspeedai/DeepSpeed",
    "tag": "other",
-   "title": "deepspeedai/DeepSpeed · 正式发布 · v0.20.4",
+   "title": "deepspeedai/DeepSpeed · 发布版本 · v0.20.4",
    "url": "https://github.com/deepspeedai/DeepSpeed/releases/tag/v0.20.4",
    "version": "v0.20.4"
   },
@@ -40413,7 +40494,7 @@
    "score": 0,
    "source": "langchain-ai/langgraph",
    "tag": "other",
-   "title": "langchain-ai/langgraph · 正式发布 · langgraph-checkpoint==4.4.2",
+   "title": "langchain-ai/langgraph · 发布版本 · langgraph-checkpoint==4.4.2",
    "url": "https://github.com/langchain-ai/langgraph/releases/tag/checkpoint%3D%3D4.4.2",
    "version": "checkpoint==4.4.2"
   },
@@ -40473,7 +40554,7 @@
    "score": 0,
    "source": "langchain-ai/langgraph",
    "tag": "other",
-   "title": "langchain-ai/langgraph · 正式发布 · langgraph==1.3.6",
+   "title": "langchain-ai/langgraph · 发布版本 · langgraph==1.3.6",
    "url": "https://github.com/langchain-ai/langgraph/releases/tag/1.3.6",
    "version": "1.3.6"
   },
@@ -42369,7 +42450,7 @@
    "score": 0,
    "source": "langchain-ai/langgraph",
    "tag": "other",
-   "title": "langchain-ai/langgraph · 正式发布 · langgraph-prebuilt==1.2.0",
+   "title": "langchain-ai/langgraph · 发布版本 · langgraph-prebuilt==1.2.0",
    "url": "https://github.com/langchain-ai/langgraph/releases/tag/prebuilt%3D%3D1.2.0",
    "version": "prebuilt==1.2.0"
   },
@@ -42399,7 +42480,7 @@
    "score": 0,
    "source": "langchain-ai/langgraph",
    "tag": "other",
-   "title": "langchain-ai/langgraph · 正式发布 · langgraph==1.3.5",
+   "title": "langchain-ai/langgraph · 发布版本 · langgraph==1.3.5",
    "url": "https://github.com/langchain-ai/langgraph/releases/tag/1.3.5",
    "version": "1.3.5"
   },
@@ -42928,7 +43009,7 @@
    "score": 0,
    "source": "kubernetes-sigs/kueue",
    "tag": "other",
-   "title": "kubernetes-sigs/kueue · 正式发布 · v0.21.2",
+   "title": "kubernetes-sigs/kueue · 发布版本 · v0.21.2",
    "url": "https://github.com/kubernetes-sigs/kueue/releases/tag/v0.21.2",
    "version": "v0.21.2"
   },
@@ -42988,7 +43069,7 @@
    "score": 0,
    "source": "kubernetes-sigs/kueue",
    "tag": "other",
-   "title": "kubernetes-sigs/kueue · 正式发布 · v0.20.11",
+   "title": "kubernetes-sigs/kueue · 发布版本 · v0.20.11",
    "url": "https://github.com/kubernetes-sigs/kueue/releases/tag/v0.20.11",
    "version": "v0.20.11"
   },
@@ -43357,7 +43438,7 @@
    "score": 0,
    "source": "flashinfer-ai/flashinfer",
    "tag": "other",
-   "title": "flashinfer-ai/flashinfer · 正式发布 · Release v0.7.8",
+   "title": "flashinfer-ai/flashinfer · 发布版本 · Release v0.7.8",
    "url": "https://github.com/flashinfer-ai/flashinfer/releases/tag/v0.7.8",
    "version": "v0.7.8"
   },
@@ -43403,7 +43484,7 @@
    "score": 0,
    "source": "langchain-ai/langgraph",
    "tag": "other",
-   "title": "langchain-ai/langgraph · 正式发布 · langgraph-checkpoint==4.4.1",
+   "title": "langchain-ai/langgraph · 发布版本 · langgraph-checkpoint==4.4.1",
    "url": "https://github.com/langchain-ai/langgraph/releases/tag/checkpoint%3D%3D4.4.1",
    "version": "checkpoint==4.4.1"
   },
@@ -43419,7 +43500,7 @@
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
-   "title": "ggml-org/llama.cpp · 正式发布 · v1.2.0",
+   "title": "ggml-org/llama.cpp · 发布版本 · v1.2.0",
    "url": "https://github.com/ggml-org/llama.cpp/releases/tag/v1.2.0",
    "version": "v1.2.0"
   },
@@ -43659,7 +43740,7 @@
    "score": 0,
    "source": "langchain-ai/langgraph",
    "tag": "other",
-   "title": "langchain-ai/langgraph · 正式发布 · langgraph==1.3.4",
+   "title": "langchain-ai/langgraph · 发布版本 · langgraph==1.3.4",
    "url": "https://github.com/langchain-ai/langgraph/releases/tag/1.3.4",
    "version": "1.3.4"
   },
@@ -43975,7 +44056,7 @@
    "score": 0,
    "source": "langchain-ai/langgraph",
    "tag": "other",
-   "title": "langchain-ai/langgraph · 正式发布 · langgraph-cli==0.5.2",
+   "title": "langchain-ai/langgraph · 发布版本 · langgraph-cli==0.5.2",
    "url": "https://github.com/langchain-ai/langgraph/releases/tag/cli%3D%3D0.5.2",
    "version": "cli==0.5.2"
   },
@@ -44487,7 +44568,7 @@
    "score": 0,
    "source": "langchain-ai/langgraph",
    "tag": "other",
-   "title": "langchain-ai/langgraph · 正式发布 · langgraph-checkpoint==4.4.0",
+   "title": "langchain-ai/langgraph · 发布版本 · langgraph-checkpoint==4.4.0",
    "url": "https://github.com/langchain-ai/langgraph/releases/tag/checkpoint%3D%3D4.4.0",
    "version": "checkpoint==4.4.0"
   },
@@ -44502,7 +44583,7 @@
    "score": 0,
    "source": "langchain-ai/langgraph",
    "tag": "other",
-   "title": "langchain-ai/langgraph · 正式发布 · checkpointconformance==0.0.3 langgraph-checkpoint-conformance==0.0.3",
+   "title": "langchain-ai/langgraph · 发布版本 · checkpointconformance==0.0.3 langgraph-checkpoint-conformance==0.0.3",
    "url": "https://github.com/langchain-ai/langgraph/releases/tag/checkpointconformance%3D%3D0.0.3",
    "version": "checkpointconformance==0.0.3"
   },
@@ -45053,7 +45134,7 @@
    "score": 0,
    "source": "langchain-ai/langgraph",
    "tag": "other",
-   "title": "langchain-ai/langgraph · 正式发布 · langgraph==1.3.3",
+   "title": "langchain-ai/langgraph · 发布版本 · langgraph==1.3.3",
    "url": "https://github.com/langchain-ai/langgraph/releases/tag/1.3.3",
    "version": "1.3.3"
   },
@@ -45083,7 +45164,7 @@
    "score": 0,
    "source": "langchain-ai/langgraph",
    "tag": "other",
-   "title": "langchain-ai/langgraph · 正式发布 · langgraph-sdk==0.4.17",
+   "title": "langchain-ai/langgraph · 发布版本 · langgraph-sdk==0.4.17",
    "url": "https://github.com/langchain-ai/langgraph/releases/tag/sdk%3D%3D0.4.17",
    "version": "sdk==0.4.17"
   },
@@ -45294,7 +45375,7 @@
    "score": 0,
    "source": "langchain-ai/langgraph",
    "tag": "other",
-   "title": "langchain-ai/langgraph · 正式发布 · langgraph-cli==0.5.1",
+   "title": "langchain-ai/langgraph · 发布版本 · langgraph-cli==0.5.1",
    "url": "https://github.com/langchain-ai/langgraph/releases/tag/cli%3D%3D0.5.1",
    "version": "cli==0.5.1"
   },
@@ -45310,7 +45391,7 @@
    "score": 0,
    "source": "deepspeedai/DeepSpeed",
    "tag": "other",
-   "title": "deepspeedai/DeepSpeed · 正式发布 · v0.20.3",
+   "title": "deepspeedai/DeepSpeed · 发布版本 · v0.20.3",
    "url": "https://github.com/deepspeedai/DeepSpeed/releases/tag/v0.20.3",
    "version": "v0.20.3"
   },
@@ -45478,7 +45559,7 @@
    "score": 0,
    "source": "langchain-ai/langgraph",
    "tag": "other",
-   "title": "langchain-ai/langgraph · 正式发布 · langgraph==1.3.2",
+   "title": "langchain-ai/langgraph · 发布版本 · langgraph==1.3.2",
    "url": "https://github.com/langchain-ai/langgraph/releases/tag/1.3.2",
    "version": "1.3.2"
   },
@@ -45508,7 +45589,7 @@
    "score": 0,
    "source": "kubernetes-sigs/kueue",
    "tag": "other",
-   "title": "kubernetes-sigs/kueue · 正式发布 · v0.20.10",
+   "title": "kubernetes-sigs/kueue · 发布版本 · v0.20.10",
    "url": "https://github.com/kubernetes-sigs/kueue/releases/tag/v0.20.10",
    "version": "v0.20.10"
   },
@@ -45523,7 +45604,7 @@
    "score": 0,
    "source": "kubernetes-sigs/kueue",
    "tag": "other",
-   "title": "kubernetes-sigs/kueue · 正式发布 · v0.21.1",
+   "title": "kubernetes-sigs/kueue · 发布版本 · v0.21.1",
    "url": "https://github.com/kubernetes-sigs/kueue/releases/tag/v0.21.1",
    "version": "v0.21.1"
   },
@@ -45538,7 +45619,7 @@
    "score": 0,
    "source": "langchain-ai/langgraph",
    "tag": "other",
-   "title": "langchain-ai/langgraph · 正式发布 · checkpointpostgres==3.3.0 langgraph-checkpoint-postgres==3.3.0",
+   "title": "langchain-ai/langgraph · 发布版本 · checkpointpostgres==3.3.0 langgraph-checkpoint-postgres==3.3.0",
    "url": "https://github.com/langchain-ai/langgraph/releases/tag/checkpointpostgres%3D%3D3.3.0",
    "version": "checkpointpostgres==3.3.0"
   },
@@ -45553,7 +45634,7 @@
    "score": 0,
    "source": "langchain-ai/langgraph",
    "tag": "other",
-   "title": "langchain-ai/langgraph · 正式发布 · checkpointsqlite==3.2.0 langgraph-checkpoint-sqlite==3.2.0",
+   "title": "langchain-ai/langgraph · 发布版本 · checkpointsqlite==3.2.0 langgraph-checkpoint-sqlite==3.2.0",
    "url": "https://github.com/langchain-ai/langgraph/releases/tag/checkpointsqlite%3D%3D3.2.0",
    "version": "checkpointsqlite==3.2.0"
   },
@@ -45568,7 +45649,7 @@
    "score": 0,
    "source": "langchain-ai/langgraph",
    "tag": "other",
-   "title": "langchain-ai/langgraph · 正式发布 · langgraph==1.3.1",
+   "title": "langchain-ai/langgraph · 发布版本 · langgraph==1.3.1",
    "url": "https://github.com/langchain-ai/langgraph/releases/tag/1.3.1",
    "version": "1.3.1"
   },
@@ -45598,7 +45679,7 @@
    "score": 0,
    "source": "langchain-ai/langgraph",
    "tag": "other",
-   "title": "langchain-ai/langgraph · 正式发布 · langgraph-sdk==0.4.16",
+   "title": "langchain-ai/langgraph · 发布版本 · langgraph-sdk==0.4.16",
    "url": "https://github.com/langchain-ai/langgraph/releases/tag/sdk%3D%3D0.4.16",
    "version": "sdk==0.4.16"
   },
@@ -45628,7 +45709,7 @@
    "score": 0,
    "source": "langchain-ai/langgraph",
    "tag": "other",
-   "title": "langchain-ai/langgraph · 正式发布 · langgraph-sdk==0.4.15",
+   "title": "langchain-ai/langgraph · 发布版本 · langgraph-sdk==0.4.15",
    "url": "https://github.com/langchain-ai/langgraph/releases/tag/sdk%3D%3D0.4.15",
    "version": "sdk==0.4.15"
   },
@@ -45914,6 +45995,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -45947,7 +46029,7 @@
    "score": 0,
    "source": "NVIDIA/Model-Optimizer",
    "tag": "other",
-   "title": "NVIDIA/Model-Optimizer · 正式发布 · ModelOpt 0.48.1 Release",
+   "title": "NVIDIA/Model-Optimizer · 发布版本 · ModelOpt 0.48.1 Release",
    "url": "https://github.com/NVIDIA/Model-Optimizer/releases/tag/0.48.1",
    "version": "0.48.1"
   },
@@ -45964,7 +46046,7 @@
    "score": 0,
    "source": "NVIDIA/Model-Optimizer",
    "tag": "other",
-   "title": "NVIDIA/Model-Optimizer · 正式发布 · ModelOpt 0.49.0 Release",
+   "title": "NVIDIA/Model-Optimizer · 发布版本 · ModelOpt 0.49.0 Release",
    "url": "https://github.com/NVIDIA/Model-Optimizer/releases/tag/0.49.0",
    "version": "0.49.0"
   },
@@ -46133,7 +46215,7 @@
    "score": 0,
    "source": "temporalio/sdk-go",
    "tag": "other",
-   "title": "temporalio/sdk-go · 正式发布 · contrib/aws/lambdaworker/v0.3.0",
+   "title": "temporalio/sdk-go · 发布版本 · contrib/aws/lambdaworker/v0.3.0",
    "url": "https://github.com/temporalio/sdk-go/releases/tag/contrib/aws/lambdaworker/v0.3.0",
    "version": "contrib/aws/lambdaworker/v0.3.0"
   },
@@ -46148,7 +46230,7 @@
    "score": 0,
    "source": "langchain-ai/langgraph",
    "tag": "other",
-   "title": "langchain-ai/langgraph · 正式发布 · langgraph==1.3.0",
+   "title": "langchain-ai/langgraph · 发布版本 · langgraph==1.3.0",
    "url": "https://github.com/langchain-ai/langgraph/releases/tag/1.3.0",
    "version": "1.3.0"
   },
@@ -46163,7 +46245,7 @@
    "score": 0,
    "source": "temporalio/sdk-go",
    "tag": "other",
-   "title": "temporalio/sdk-go · 正式发布 · v1.53.0",
+   "title": "temporalio/sdk-go · 发布版本 · v1.53.0",
    "url": "https://github.com/temporalio/sdk-go/releases/tag/v1.53.0",
    "version": "v1.53.0"
   },
@@ -46178,7 +46260,7 @@
    "score": 0,
    "source": "temporalio/sdk-go",
    "tag": "other",
-   "title": "temporalio/sdk-go · 正式发布 · contrib/tools/workflowcheck/v0.7.0",
+   "title": "temporalio/sdk-go · 发布版本 · contrib/tools/workflowcheck/v0.7.0",
    "url": "https://github.com/temporalio/sdk-go/releases/tag/contrib/tools/workflowcheck/v0.7.0",
    "version": "contrib/tools/workflowcheck/v0.7.0"
   },
@@ -46302,7 +46384,7 @@
    "score": 0,
    "source": "langchain-ai/langgraph",
    "tag": "other",
-   "title": "langchain-ai/langgraph · 正式发布 · langgraph-cli==0.5.0",
+   "title": "langchain-ai/langgraph · 发布版本 · langgraph-cli==0.5.0",
    "url": "https://github.com/langchain-ai/langgraph/releases/tag/cli%3D%3D0.5.0",
    "version": "cli==0.5.0"
   },
@@ -46863,7 +46945,7 @@
    "score": 0,
    "source": "ray-project/ray",
    "tag": "other",
-   "title": "ray-project/ray · 正式发布 · ray-2.61.0 Ray-2.61.0",
+   "title": "ray-project/ray · 发布版本 · ray-2.61.0 Ray-2.61.0",
    "url": "https://github.com/ray-project/ray/releases/tag/ray-2.61.0",
    "version": "ray-2.61.0"
   },
@@ -46939,7 +47021,7 @@
    "score": 0,
    "source": "flashinfer-ai/flashinfer",
    "tag": "other",
-   "title": "flashinfer-ai/flashinfer · 正式发布 · Release v0.7.6.post1",
+   "title": "flashinfer-ai/flashinfer · 发布版本 · Release v0.7.6.post1",
    "url": "https://github.com/flashinfer-ai/flashinfer/releases/tag/v0.7.6.post1",
    "version": "v0.7.6.post1"
   },
@@ -47440,7 +47522,7 @@
    "score": 0,
    "source": "NVIDIA/nccl",
    "tag": "other",
-   "title": "NVIDIA/nccl · 正式发布 · nccl4py-v0.7.0 NCCL4Py v0.7.0 Release",
+   "title": "NVIDIA/nccl · 发布版本 · nccl4py-v0.7.0 NCCL4Py v0.7.0 Release",
    "url": "https://github.com/NVIDIA/nccl/releases/tag/nccl4py-v0.7.0",
    "version": "nccl4py-v0.7.0"
   },
@@ -47455,7 +47537,7 @@
    "score": 0,
    "source": "nvidia/cutlass",
    "tag": "other",
-   "title": "nvidia/cutlass · 正式发布 · v4.9.0 CUTLASS 4.9.0",
+   "title": "nvidia/cutlass · 发布版本 · v4.9.0 CUTLASS 4.9.0",
    "url": "https://github.com/NVIDIA/cutlass/releases/tag/v4.9.0",
    "version": "v4.9.0"
   },
@@ -47696,7 +47778,7 @@
    "score": 0,
    "source": "langchain-ai/langgraph",
    "tag": "other",
-   "title": "langchain-ai/langgraph · 正式发布 · langgraph-cli==0.4.45",
+   "title": "langchain-ai/langgraph · 发布版本 · langgraph-cli==0.4.45",
    "url": "https://github.com/langchain-ai/langgraph/releases/tag/cli%3D%3D0.4.45",
    "version": "cli==0.4.45"
   },
@@ -47726,7 +47808,7 @@
    "score": 0,
    "source": "langchain-ai/langgraph",
    "tag": "other",
-   "title": "langchain-ai/langgraph · 正式发布 · langgraph==1.2.25",
+   "title": "langchain-ai/langgraph · 发布版本 · langgraph==1.2.25",
    "url": "https://github.com/langchain-ai/langgraph/releases/tag/1.2.25",
    "version": "1.2.25"
   },
