@@ -1,6 +1,14 @@
 {
   "workflow": "https://github.com/c1917797-bit/CCN-insight/actions/workflows/build.yml",
   "branch": "main",
+  "first_verified_release": {
+    "commit": "d2fc665858276dc6a6727497aa066d481a95429e",
+    "workflow_run": "https://github.com/c1917797-bit/CCN-insight/actions/runs/52482363477",
+    "ccn_pages_checked": 105,
+    "standalone_agent_pages_checked": 23,
+    "matching_agent_pages": 23,
+    "pdf_range_checked": true
+  },
   "bootstrap_commit": "32b3b0aa99610c53ca570ecfa5b794bf663268ac",
   "sites": [
     {

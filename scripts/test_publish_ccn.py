@@ -57,7 +57,7 @@ class ReleaseTests(unittest.TestCase):
     @patch.object(pub, 'latest', return_value=False)
     def test_no_activation_for_old_or_unprepared_releases(self, latest):
         a, b = Mock(), Mock()
-        pub.publish([a,b], SHA)
+        self.assertFalse(pub.publish([a,b], SHA))
         latest.assert_called_once_with(SHA)
         for site in [a,b]:
             site.prepare.assert_called_once()
@@ -67,6 +67,11 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaises(pub.ReleaseError):
             pub.publish([a,b], SHA)
         a.post.assert_not_called()
+        b.prepare.side_effect = None
+        self.assertTrue(pub.publish([a,b], SHA))
+        for site in (a, b):
+            site.post.assert_called_once_with('activate', site.manifest)
+            site.verify.assert_called_once()
 
     @patch.object(pub, 'request')
     @patch.object(pub.time, 'sleep')

@@ -207,11 +207,12 @@ def publish(sites, sha):
     for site in sites:
         site.prepare()
     if not latest(sha):
-        return
+        return False
     for site in sites:
         site.post('activate', site.manifest)
     for site in sites:
         site.verify()
+    return True
 
 
 def main():
@@ -229,7 +230,9 @@ def main():
     if latest(sha):
         sites = [Publisher(*pack(getattr(args, site), site, sha, int(env['GITHUB_RUN_ID']),
                                  int(env['GITHUB_RUN_ATTEMPT']))) for site in ORIGINS]
-        publish(sites, sha)
+        if publish(sites, sha) and env.get('GITHUB_OUTPUT'):
+            with open(env['GITHUB_OUTPUT'], 'a', encoding='utf8') as output:
+                output.write('live=true\n')
 
 
 if __name__ == '__main__':

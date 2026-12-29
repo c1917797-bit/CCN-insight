@@ -6,8 +6,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - run: python scripts/build.py
@@ -40,13 +42,13 @@ jobs:
       - run: python scripts/test_paper_experiments.py
       - run: node scripts/test_paper_effects.cjs
       - run: python scripts/audit_compression_inventory.py --self-test
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ccn-static-site
           path: dist/
           retention-days: 5
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: agent-reports
           path: research/agent-scheduling/outputs/isolated-preview/
@@ -69,23 +71,33 @@ jobs:
           test -n "$ACTIONS_ID_TOKEN_REQUEST_URL"
           curl --retry 2 -fsS https://ccn-insight-four.sunshinepmy.chatgpt.site/ccn-versions.json | jq -e '.schema=="ccn.pages.v1"'
           curl --retry 2 -fsS https://cloud-core-agent-scheduling-preview.sunshinepmy.chatgpt.site/business_insight/cloud_core/agent_orchestration/ccn-versions.json | jq -e '.schema=="ccn.pages.v1"'
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: scripts/publish_ccn.py
           sparse-checkout-cone-mode: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: agent-reports
           path: checked/agent
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ccn-static-site
           path: checked/ccn
       - name: Publish both verified editions and read back the active commits
+        id: publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: python scripts/publish_ccn.py checked/ccn checked/agent
+      - name: Link the verified live editions
+        if: steps.publish.outputs.live == 'true'
+        run: |
+          {
+            echo "## 已核对两个线上版本"
+            echo "主仓提交 [${GITHUB_SHA:0:7}](https://github.com/c1917797-bit/CCN-insight/commit/$GITHUB_SHA)"
+            echo ""
+            echo "[CCN 主页](https://ccn-insight-four.sunshinepmy.chatgpt.site/) · [推理压缩](https://ccn-insight-four.sunshinepmy.chatgpt.site/business_insight/cloud_core/#view-updates) · [Agent 调度](https://cloud-core-agent-scheduling-preview.sunshinepmy.chatgpt.site/business_insight/cloud_core/agent_orchestration/)"
+          } >> "$GITHUB_STEP_SUMMARY"
