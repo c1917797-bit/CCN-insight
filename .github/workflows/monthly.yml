@@ -57,12 +57,22 @@ jobs:
     # Read-only collection may start while an older deployment is being checked.
     concurrency:
       group: ccn-source-collection
-      cancel-in-progress: false
+      # Only a replacement of this workflow supersedes work under the previous policy.
+      cancel-in-progress: ${{ github.event_name == 'push' }}
     timeout-minutes: 190
     env:
       MONTH: ${{ needs.plan.outputs.month }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        id: checkout
+        timeout-minutes: 3
+        continue-on-error: true
+        with:
+          persist-credentials: false
+      - name: Retry a timed-out source checkout
+        if: steps.checkout.outcome != 'success'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        timeout-minutes: 4
         with:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0

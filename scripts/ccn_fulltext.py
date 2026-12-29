@@ -176,12 +176,16 @@ def validate_record(key,r):
         raise ValueError('Incomplete body review')
     if {e['kind'] for e in r['evidence']}!={'method','experiment','limit'} or len(r['evidence'])!=3:
         raise ValueError('Missing research evidence')
+    if 'prep_page' in r and (type(r['prep_page']) is not int or not 0<=r['prep_page']<=r['pages']):
+        raise ValueError('Invalid preparation source')
     if sum(len(e['text'].split()) for e in r['evidence'])>25:
         raise ValueError('Excess quote')
     for e in r['evidence']:
         if not isinstance(e['page'],int) or not 1<=e['page']<=r['pages']:
             raise ValueError('Invalid page')
-    for text in [r[k] for k in ('judgment','method','test','limit')]+[e['text'] for e in r['evidence']]:
+    fields=[r[k] for k in ('judgment','method','test','limit')]
+    fields.extend(r[k] for k in ('observed','takeaway') if k in r)
+    for text in fields+[e['text'] for e in r['evidence']]:
         if not isinstance(text,str) or not 3<len(text.strip())<=500 or FORBIDDEN.search(text) or re.search(r'[<>]|https?://',text):
             raise ValueError('Unsafe field')
 
@@ -267,15 +271,23 @@ def project(root,d,catalog,review,notes):
             continue
         item=dict(visible,level='fulltext',paper=key,engine=PROTOCOLS[rec['protocol']],name=row['title'].split(': ')[0],training=LABELS[rec['prep']])
         item.update({k:rec[k] for k in ('method','judgment','limit','test','evidence','sha256','modality')})
+        if rec.get('observed'):item['result']=rec['observed']
         previous=old.pop(row['id'],{})
         ref=match(item,catalog)
         if ref:
             day,link,study=ref
             item.update(name=study['name'],question=study['question'],result=study['result'],setup=study['setup'],
                         source=study['url'],locator=study['locator'],metric=study['metric'],boundary=study['caveat'],
-                        study=link,study_checked=day,training=TRAINING[study['prep']])
-            item['prep']={'online':'direct','calib':'calibration','grad':'gradient','fit':'trained'}.get(study['prep'],'unknown')
+                        study=link,study_checked=day)
+            # A frozen backbone can still need calibration or a separately trained selector.
+            requires={'online':'direct','calib':'calibration','grad':'gradient','fit':'trained'}.get(study['prep'],'unknown')
+            order=['unknown','direct','calibration','gradient','trained']
+            if order.index(requires)>order.index(item['prep']):
+                item.update(prep=requires,training=TRAINING[study['prep']])
             if study.get('mechanism'):item['mechanism']=study['mechanism']
+        if item['prep']==rec['prep'] and rec.get('prep_page'):item['prep_page']=rec['prep_page']
+        visible['prep']=item['prep']
+        if rec.get('takeaway'):item['metric']=rec['takeaway']
         if previous.get('editorial') and previous.get('paper')==key:
             item['judgment']=previous['judgment']+' '+item['judgment']
             item['editorial']=True

@@ -1,6 +1,46 @@
 {
  "period": "2026-12",
  "records": {
+  "2612.00844v1": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 24,
+   "chunks": 24,
+   "evidence": [
+    {
+     "kind": "method",
+     "page": 18,
+     "text": "100 images from COCO train2017"
+    },
+    {
+     "kind": "experiment",
+     "page": 13,
+     "text": "POPE, batch size 1, single A40"
+    },
+    {
+     "kind": "limit",
+     "page": 14,
+     "text": "our coverage-based selector drops fine text"
+    }
+   ],
+   "judgment": "在 LLaVA-1.5-7B 上，StandIn 值得用于缓解裁剪后的质量损失。作者从 576 个视觉词元保留 64 个，九项任务得分相对完整模型的平均保留率为 98.1%，同预算 AnchorPrune 为 96.8%（表 1）。固定选择器后，四项主任务只裁剪保留 96.66%，单独恢复位置降至 93.54%，单独补偿注意力降至 96.48%，两项合用才升至 98.08%（表 5）。单张 A40、批量 1，预热 5 张后测 100 张 POPE 图像，平均端到端时延从完整模型的 178.8 降至 90.8 毫秒，提速 1.97 倍，但较 AnchorPrune 的 88.8 毫秒多用 2.0 毫秒（表 6）。",
+   "limit": "高分辨率多裁块输入会改变结论。LLaVA-NeXT-7B 保留 160 个视觉词元时，StandIn 的 TextVQA 得分为 52.5，同流程适配的 AnchorPrune 为 56.4（表 4）。作者发现原始位置会干扰指令遵循，按区域覆盖选词元还可能漏掉小字。Qwen2.5-VL 缺少选择器依赖的 CLS 注意力，直接照搬也有风险。",
+   "method": "StandIn 在图像送入语言模型前，先保留与提问有关的区域，再补选能覆盖其余图像的视觉词元。每个被删词元归给最相似的保留词元，按相似度计算各自代表的份额。模型保留原始位置和特征，把份额的对数乘以分层系数，加到视觉注意力分数上。系数用 100 张与评测集不重叠的 COCO 无标注图像逐组搜索，使视觉注意力占比接近完整模型。校准只需前向计算，无需反向传播或更新权重。",
+   "modality": "vision",
+   "pages": 24,
+   "prep": "calibration",
+   "prep_page": 18,
+   "protocol": "page-review-v1",
+   "reason": "verified",
+   "sha256": "920c73ea99ba3803f7c3534efad220e2e5eed56d3db6109010337ccc7101d35f",
+   "status": "complete",
+   "takeaway": "只留 64 个视觉词元时，StandIn 比同预算 AnchorPrune 多保留 1.3 个百分点的任务表现，平均慢 2 毫秒。",
+   "test": "在 Qwen2.5-VL-7B 上先固定 AnchorPrune 选择器，以 1008×1008 输入、保留 64 和 256 个词元，交叉测试原生多维位置和分层注意力补偿。表 3 中两项合用让 DocVQA 在 64 个词元时从 31.13 降到 29.95，在 256 个时从 72.84 升到 75.31。建议按文字大小分组复测，统一 OCR 提示、解码长度和批量，单列校准耗时、选择耗时与端到端时延。",
+   "topics": [
+    "activations-selection"
+   ],
+   "version": "v1"
+  },
   "2612.01353v1": {
    "attempts": 1,
    "calls": 68,
@@ -82,6 +122,88 @@
    "status": "pending",
    "version": "v1"
   },
+  "2612.01389v1": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 15,
+   "chunks": 15,
+   "evidence": [
+    {
+     "kind": "method",
+     "page": 15,
+     "text": "GHA uses calibration data but is training-free"
+    },
+    {
+     "kind": "experiment",
+     "page": 7,
+     "text": "GPTQ-G improves both metrics for all five models"
+    },
+    {
+     "kind": "limit",
+     "page": 9,
+     "text": "Our greedy search is heuristic"
+    }
+   ],
+   "judgment": "先看分组和预填充方式，再判断 GHA 是否值得用。表 4 在 LLaMA-3 70B、W4A4KV4 下用 128 条长度 2048 的 WikiText-2 序列校准。相较 QuaRot 随机旋转，权重每 128 个一组的 GPTQ-G 困惑度均值从 5.546 降到 5.448，换成不分组的 GPTQ 却从 6.520 升到 7.365，均为 10 个种子的结果。表 1 的 Qwen3 4B 在 RULER-4096 上采用 2 位非对称 KV 量化、RoPE 前逐头变换和均值校准。预填充各层都引入量化误差时，准确率从 74.25% 升至 78.29%。若只量化写入缓存的副本，增益缩至 0.68 个百分点。",
+   "limit": "作者无法预判均值、中位数和极值中哪一种最适合新模型。只有固定目标后的对齐步骤能保证最优，贪心搜索可能漏掉更好的目标。表 11 的 Qwen3 4B 逐头 KV 校准耗时 366 秒，使用 Xeon Platinum 8592+ 和单张 RTX 5880。表 6 测的是变换算子相对稠密矩阵乘法的速度，无法据此推算整机吞吐。",
+   "method": "GHA 需要校准，无需反向传播或更新模型权重。它从校准样本提取各通道的代表值，贪心搜索幅度均匀的目标向量，再按幅度排序匹配通道并调整符号，让 Hadamard 变换后的激活峰值更低。推理时复用同一套置换与符号。作者在 QuaRot 中只替换隐藏状态的随机旋转，保留原有权重量化方法。",
+   "modality": "text",
+   "pages": 15,
+   "prep": "calibration",
+   "prep_page": 2,
+   "protocol": "page-review-v1",
+   "reason": "verified",
+   "sha256": "8bf9ad9b9340f7cdd61609d28ca4222ca486965f326c84c24a8bf80a2d65237f",
+   "status": "complete",
+   "takeaway": "同为 W4A4KV4，分组大小改变了 GHA 相对随机旋转的优劣。需要校准，无需梯度。",
+   "test": "在同一 LLaMA-3 70B 上分别运行分组和不分组的 GPTQ，每组只切换随机旋转与 GHA，固定 W4A4KV4、校准样本、评测集和 10 个配对种子。另换代码语料校准，复测困惑度、任务准确率、校准耗时和逐词时延。如果分组后的优势换域即消失，或只来自个别随机种子，就不把 GHA 设为默认旋转。",
+   "topics": [
+    "activations-precision",
+    "kv_cache-precision",
+    "parameters-precision"
+   ],
+   "version": "v1"
+  },
+  "2612.01812v1": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 15,
+   "chunks": 15,
+   "evidence": [
+    {
+     "kind": "method",
+     "page": 4,
+     "text": "SERA minimizes the worse normalized error"
+    },
+    {
+     "kind": "experiment",
+     "page": 7,
+     "text": "Table 3. Inference efficiency on Video-MME."
+    },
+    {
+     "kind": "limit",
+     "page": 15,
+     "text": "Failure on immediate action order"
+    }
+   ],
+   "judgment": "视觉词元预算很紧时，值得把“留哪个词元”和“每帧留几个”一起优化。作者在 Qwen3-VL-8B、32 帧、保留 5% 视觉词元时，11 项基准等权平均准确率为 56.77%，比同预算 FastVID 高 4.36 个百分点，仍低于未压缩的 62.55%。仅把帧间分配改为均分，均值降至 55.70%（表 1、5）。在 Video-MME 的 2700 题上，批量为 1，预填充从 477.93 降至 63.19 毫秒，端到端从 2765.07 降至 2299.78 毫秒，缩短 16.8%，准确率从 65.59% 降至 58.44%（表 3）。对比同预算 VidCom²，端到端仅快 1.74 毫秒，主要优势是准确率高 1.22 个百分点。换到 LVBench，SERA 得分 34.09%，反而低于 VidCom² 的 35.96%。",
+   "limit": "作者在附录 E 给出反例。保留 25% 视觉词元时，模型把挤出护肤品后的下一步答成涂脸，漏掉了先盖瓶盖。固定原来的帧配额、只改区域划分和代表词元时，这一题能答对。按重建误差分配名额可能遗漏与具体问题有关的短暂动作。算法还要先看完整段视频才能确定锚点，视觉编码计算量不变，论文结果不能直接外推到实时视频流。",
+   "method": "SERA 在视觉编码完成后、语言模型读入视频前筛选词元，无需训练，也不依赖用户提问。先选出能代表场景的锚点帧并压缩，再给其余帧分配剩下的名额。对每个区域，逐一尝试用一个原始词元代表整个区域，分别计算普通重建误差和按时间变化加权的重建误差。两种误差各自归一化后，取较大值作为代价，保留代价最低的词元。再用同一代价判断哪些区域值得细分、哪些帧应多留词元，保留原始特征和位置。",
+   "modality": "vision",
+   "pages": 15,
+   "prep": "direct",
+   "prep_page": 5,
+   "protocol": "page-review-v1",
+   "reason": "verified",
+   "sha256": "21b19dc0c6ecf4d837c3cb23157525b90c30b771e512d9ee62c579cec69f017c",
+   "status": "complete",
+   "takeaway": "Video-MME 上保留 5% 的视觉词元，预填充时间缩短 86.8%，端到端只缩短 16.8%，准确率下降 7.15 个百分点。",
+   "test": "在目标设备上先复测 32 帧、批量 1，固定输入分辨率、抽帧和生成长度，分别按 5%、15%、25% 的实际保留量对齐 SERA、均分帧配额和 VidCom²，另设未压缩对照。单列动作先后、短事件和长视频检索题的准确率，逐题检查哪些正确答案在改配额后变错。分开记录视觉编码、筛选、预填充和端到端时延，多次重复测量，判断毫秒级差距是否超过波动。",
+   "topics": [
+    "activations-selection"
+   ],
+   "version": "v1"
+  },
   "2612.08134v1": {
    "attempts": 1,
    "checked": "2026-12-29",
@@ -110,10 +232,12 @@
    "modality": "vision",
    "pages": 16,
    "prep": "direct",
+   "prep_page": 2,
    "protocol": "page-review-v1",
    "reason": "verified",
    "sha256": "646f44fdbfc3b8f259137f6d8a6bce34b6158cc8638303000a82768136dcc0f4",
    "status": "complete",
+   "takeaway": "同等视觉 KV 预算，DocVQA 上保留全部词元做 4 位量化，比均匀删掉四分之三更能保住读图收益。仅模拟量化。",
    "test": "在目标设备上固定图像分辨率、批量与解码长度，以全量 16 位为基准，按含缩放系数和零点的实际字节数匹配全量 4 位、均匀删减和注意力引导删减三组。先保持循环状态为 FP32，再单独改为每次写入均量化到 8 位，分开报告 DocVQA、ChartQA 的原始分数、峰值内存、首字时延和逐词解码时延。",
    "topics": [
     "kv_cache-compact_architecture",
@@ -150,10 +274,12 @@
    "modality": "text",
    "pages": 26,
    "prep": "direct",
+   "prep_page": 3,
    "protocol": "page-review-v1",
    "reason": "verified",
    "sha256": "9f30ca987ce6526c7be447ff9c306cbee54dffd22ff234d1c2fafb71da23b44f",
    "status": "complete",
+   "takeaway": "ATP 在 128K 单请求下把解码峰值显存降低 22.8%，首词反而慢了 0.42 秒。适合先验证并发容量。",
    "test": "在同一张卡上固定 Qwen 模型和 128K 输入，分别测短答与长答。将 ATP 与完整缓存、固定保留 25% 和 10% 的 Ada-SnapKV 对照，开启按需分页，逐步增加并发。记录实际占用页数、首词 P95 延迟、多键检索准确率和每秒按时答对的请求数。若节省的缓存页无法增加按时答对的请求数，就撤回服务增容判断。",
    "topics": [
     "kv_cache-kv_eviction",

@@ -49,6 +49,18 @@ class OfflineEngine:
 
 
 class ReaderTests(unittest.TestCase):
+    def test_only_named_attributed_and_comparable_measurements_are_reported(self):
+        line='Compared with the FP16 baseline on H100, our approach reduces peak memory from 12 GB to 8 GB.'
+        def result(s,engine=None):
+            return review([BODY[0],'3 Experiments\n'+s,*BODY[2:]],engine or OfflineEngine())
+        self.assertIn('12GB → 8GB',result(line)['observed'])
+        self.assertNotIn('observed',result(line,OfflineEngine(refuse='measured baseline')))
+        for changed in ('8 MB','8 ms','12 GB'):
+            self.assertNotIn('observed',result(line.replace('8 GB',changed)))
+        for changed in ('the previous approach','the estimated value','some model'):
+            self.assertNotIn('observed',result(line.replace('our approach',changed)))
+        self.assertNotIn('observed',result(line.replace('H100','some device')))
+
     def test_all_blocks_including_appendix_and_then_rechecks(self):
         engine = OfflineEngine()
         result = review(BODY, engine)
@@ -95,6 +107,7 @@ class ReaderTests(unittest.TestCase):
                 result = review(BODY+[text], OfflineEngine())
                 self.assertEqual(result['status'], 'complete')
                 self.assertEqual(result['prep'],expected)
+                self.assertEqual(result['prep_page'],len(BODY)+1)
         no_claim = [p.replace('training-free ', '') for p in BODY]
         self.assertEqual(review(no_claim, OfflineEngine())['prep'], 'unknown')
 

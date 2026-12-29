@@ -28,7 +28,7 @@
  function dictionaries(word){
   return {
    modality:{vision:word('多模态与视觉','Vision & multimodal'),text:word('文本','Text'),other:word('其他方向','Other')},
-   prep:{direct:word('免训练 · 直接用','Training-free'),calibration:word('免训练 · 需校准','Calibration only'),
+   prep:{direct:word('免训练 · 未见校准要求','Training-free · no calibration identified'),calibration:word('免训练 · 需校准','Calibration only'),
     gradient:word('需梯度计算','Gradients needed'),trained:word('需训练','Training required'),unknown:word('训练条件待核','Training unclear')},
    status:{complete:word('全文已核','Reviewed'),pending:word('待复核','Pending'),queued:word('未开始','Queued'),
     unavailable:word('待重试','Retry needed'),out_of_scope:word('已排除','Excluded')},
@@ -82,6 +82,9 @@
   body.append(quote);
   const actions=node('div','','ccn-ai-links');
   actions.append(link('arXiv '+version+' ↗',item.url,true));
+  if(full&&Number.isInteger(item.prep_page)&&item.prep_page>0&&item.prep_page<=item.pages)
+   actions.append(link(word('训练条件','Preparation')+' · PDF p.'+item.prep_page+' ↗',
+    'https://arxiv.org/pdf/'+version+'#page='+item.prep_page,true));
   if(item.source&&item.locator){
    const src=new URL(item.source,location.href);
    if(src.origin==='https://arxiv.org'&&['/pdf/'+version,'/html/'+version].includes(src.pathname))
@@ -271,8 +274,8 @@
    let first,more,legacy=box;
    if(tracked){
     progress(box,stats,data.deep.ledger,selected,topic,names,word,live);
-    box.append(node('p',full.length?word('优先展示免训练方案。点击原文页码核对方法、实验和限制。结果来自作者，本站未复现。',
-     'Training-free methods first. Page links point to author evidence, not independent replications.'):
+    box.append(node('p',full.length?word('免训练方案优先，需校准的单列。自动研读覆盖 PDF 可提取文字，纯图片表格可能遗漏。点击页码核查原文。实验结果来自作者，本站未复现。',
+     'Training-free methods first. Automated reading covers extractable text and may miss figures. Follow page links for author evidence. No independent replication.'):
      word('暂无通过全文复核的论文。下方如有摘要或选段，仅供查找研究线索。',
       'No full-text reviews yet. Abstracts and excerpts are leads only.'),'ccn-ai-intro'));
     if(full.length)first=fullReviews(box,full,selected,targetTopic,names,word,paper);

@@ -170,13 +170,53 @@ def _ask(infer, instruction, material, alphabet):
     return answer
 
 
+_PAIR = _rx(r'\b(?P<metric>peak memory|KV cache size|memory footprint|end.to.end latency|prefill latency|'
+            r'decode latency|throughput|time to first token|accuracy|recall)\s+'
+            r'(?:decreases? |drops? |increases? |improves? |falls? |rises? )?from\s+'
+            r'(?P<a>\d{1,7}(?:\.\d{1,5})?)\s*(?P<u>GB|MB|ms|seconds?|tokens/s|%)?\s+to\s+'
+            r'(?P<b>\d{1,7}(?:\.\d{1,5})?)\s*(?P<v>GB|MB|ms|seconds?|tokens/s|%)(?!\w)')
+_CONDITION = _rx(r'\b(?:Llama|Qwen|Mistral|LLaVA|Gemma|DeepSeek|OPT|Falcon|Phi|Mamba)[\w.-]{0,20}'
+                 r'[- ]\d+(?:\.\d+)?B\b|\b(?:Video-MME|DocVQA|TextVQA|POPE|RULER|LongBench|MMLU|'
+                 r'GSM8K|WikiText-2|ImageNet|VQAv2|MMBench|A100|H100|H200|B200|A800|H800)\b')
+_NAMED_REFERENCE = _rx(r'\b(?:FP16|BF16|full.precision|uncompressed|dense baseline|full KV|'
+                       r'full cache|full attention|vanilla attention|original model)\b')
+
+
+def _measured(sentence):
+    """Keep only unambiguous single-setting comparisons and preserve the original units."""
+    pairs=list(_PAIR.finditer(sentence))
+    if len(pairs)!=1 or len(sentence)>480 or _INJECT.search(sentence) or _BLOCK.search(sentence):
+        return None
+    pair=pairs[0]
+    what=pair['metric'].lower()
+    unit=pair['v'].lower()
+    if (pair['u'] and pair['u'].lower()!=unit) or float(pair['a'])==float(pair['b']):
+        return None
+    if what in ('accuracy','recall'):
+        if unit!='%' or max(float(pair['a']),float(pair['b']))>100:return None
+    elif what in ('peak memory','kv cache size','memory footprint'):
+        if unit not in ('mb','gb'):return None
+    elif what=='throughput':
+        if unit!='tokens/s':return None
+    elif 'latency' in what or what=='time to first token':
+        if unit not in ('ms','second','seconds'):return None
+    else:return None
+    if re.search(r'\b(?:ranges?|vary|varies|spans?|hypothetical|estimated|predicted|theoretical|'
+                 r'could|would|may|prior|previous|projected|simulation|respectively)\b',sentence,re.I):
+        return None
+    conditions=list(dict.fromkeys(_CONDITION.findall(sentence)))
+    base=list(dict.fromkeys(_NAMED_REFERENCE.findall(sentence)))
+    if not conditions or len(base)!=1 or not _AUTHOR.search(sentence):return None
+    return ' · '.join(conditions[:3])+'，对照为 '+base[0]+'，'+pair['metric']+' '+pair['a']+pair['v']+' → '+pair['b']+pair['v']
+
+
 def _snippet(sentence, hit, count):
     words = sentence.split()
     position = len(sentence[:hit.start()].split())
     start = max(0, min(len(words)-count, position-3))
     text = ' '.join(words[start:start+count])
     if (len(text) < 15 or len(text) > 140 or len(text.split()) < 4
-            or hit.group().lower() not in text.lower() or _METRIC.search(text)):
+            or hit.group().lower() not in text.lower() or (_METRIC.search(text) and not _measured(sentence))):
         return ''
     return text
 
@@ -216,7 +256,8 @@ def _candidates(pool, sentence, page, role, title):
         for pattern, label, test in _METRICS:
             metric = pattern.search(sentence)
             if metric:
-                add('experiment', metric, label, test, 2*bool(re.search(r'\d|table|figure', sentence, re.I)))
+                add('experiment', metric, label, test, 2*bool(re.search(r'\d|table|figure', sentence, re.I))
+                    + 7*bool(_measured(sentence)))
                 break
     weakness = _WEAKNESS.search(sentence)
     if weakness and not _rx(r'\b(?:reduce|reduces|mitigate|avoid|overcome|without|negligible|little|remove|eliminate)(?:\s+\w+){0,4}\s+(?:overhead|degradation|failure)\b|to address this (?:failure|limitation)').search(sentence):
@@ -291,8 +332,8 @@ def _preparation(infer, title, pool):
                          '? Y=yes, N=negated, uncertain, prior work or a different method.',
                          'Title: '+title+'\nPassage: '+item[2], 'YN')
             if check == 'Y':
-                return key
-    return 'unknown'
+                return key,item[1]
+    return 'unknown',0
 
 
 def read_paper(row, doc, infer):
@@ -352,7 +393,7 @@ def read_paper(row, doc, infer):
         if len(main.split()) < 70 or (len(pages) == 1 and not re.search(
                 r'(?im)^\s*(?:\d+[. ]*)?(?:introduction|method|experiments?)\b', pages[0])):
             return dict(state, reason='insufficient_body')
-        state['prep'] = _preparation(infer, title, pool)
+        state['prep'],state['prep_page'] = _preparation(infer, title, pool)
         selected, excluded = {}, set()
         for kind in _BUDGET:
             if not pool[kind]:
@@ -368,6 +409,14 @@ def read_paper(row, doc, infer):
                      'Title: '+title+'\n'+'\n'.join(k+': '+item[3] for k,item in selected.items()), 'YN')
         if final != 'Y':
             return dict(state, reason='inconsistent_evidence')
+        experiment=selected['experiment']
+        pair=_measured(experiment[2])
+        if pair and _ask(infer,
+                'Does the sentence explicitly report a measured baseline to proposed-method change, '
+                'in this order, for the same setting and the stated metric? Y=yes, N=uncertain, '
+                'prior work, reversed, changing conditions, different methods, or estimates.',
+                'Title: '+title+'\nReading: '+pair+'\nSentence: '+experiment[2], 'YN')=='Y':
+            state['observed']='作者报告（PDF 第 '+str(experiment[1])+' 页）'+pair+'。'
     except (OSError, ValueError, KeyError) as err:
         return dict(state, reason='invalid_reply' if str(err)=='bad_model_reply' else 'inference_failed')
 
