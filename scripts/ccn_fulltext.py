@@ -16,6 +16,8 @@ from ccn_inference_review import categories,match,TRAINING
 
 ENGINE='Qwen2.5-1.5B · PDF 全文分块研读'
 PROTOCOL='pdf-v1'
+PAGE_PROTOCOL='page-review-v1'
+PROTOCOLS={PROTOCOL:ENGINE,PAGE_PROTOCOL:'Codex · PDF 逐页研读'}
 DIRECTORY='data/compression/fulltext'
 LABELS={'direct':'未发现新增训练要求','calibration':'需要校准','gradient':'需要反向计算','trained':'需要额外训练','unknown':'训练依赖待核'}
 STATUS=('complete','queued','pending','unavailable','out_of_scope')
@@ -43,6 +45,24 @@ HINTS=[
  ('parameters-factorization',r'(?:weight|parameter).{0,45}(?:svd|low.rank|factorization)')]
 def route(text):
     return [t for t,pattern in HINTS if re.search(pattern,text,re.I)][:1]
+
+def method_topics(sentence,code):
+    specific={
+        'spectral-tail':'activations-selection','visual-budget':'activations-selection',
+        'visual-selection':'activations-selection','visual-merge':'activations-merging',
+        'probe-correction':'kv_cache-selection','kv-index':'kv_cache-selection',
+        'kv-eviction':'kv_cache-kv_eviction','kv-selection':'kv_cache-selection',
+        'kv-precision':'kv_cache-precision','weight-only':'parameters-precision',
+        'state-rank':'kv_cache-factorization','linear-state':'kv_cache-compact_architecture'}
+    if code in specific:return [specific[code]]
+    for topic,pattern in (
+        ('kv_cache-factorization',r'(?:key.value|kv cache|recurrent state).{0,70}(?:low.rank|factoriz|singular value)'),
+        ('kv_cache-sharing',r'(?:share|sharing|reuse).{0,40}(?:kv heads|key.value heads)'),
+        ('activations-precision',r'quantiz\w* (?:the )?activations?'),
+        ('parameters-precision',r'quantiz\w* (?:the )?(?:model )?weights?'),
+        ('parameters-selection',r'prun\w* (?:the )?(?:model )?(?:weights?|channels?|experts?)')):
+        if re.search(pattern,sentence,re.I):return [topic]
+    return route(sentence)
 
 def table(root,name):
     f=root/'data/compression/tables'/('ic_'+name)/'rows.jsonl'
@@ -145,12 +165,14 @@ def validate_record(key,r):
     if 'partial' in r and (len(r['partial'])>10000 or any(not re.fullmatch('[a-f0-9]{64}',k) or
             not re.fullmatch('[A-Za-z0-9]{1,4}',v) for k,v in r['partial'].items())):
         raise ValueError('Bad model checkpoint')
-    if r['status']!='complete':
+    awaiting=r['status']=='pending' and r['reason']=='no_topic' and bool(r.get('evidence'))
+    if r['status']!='complete' and not awaiting:
         return
     if (not VER.fullmatch(r['version']) or 'v' in key and not key.endswith(r['version']) or
         not re.fullmatch('[0-9a-f]{64}',r['sha256']) or r['pages']<1 or r['checked_chunks']!=r['chunks'] or
-        r['chunks']<1 or not r['topics'] or r['prep'] not in LABELS or
-        r['modality'] not in ('vision','text','other') or r['protocol']!=PROTOCOL):
+        r['chunks']<1 or (not awaiting and not r['topics']) or r['prep'] not in LABELS or
+        r['modality'] not in ('vision','text','other') or r['protocol'] not in PROTOCOLS or
+        (r['protocol']==PAGE_PROTOCOL and r['chunks']!=r['pages'])):
         raise ValueError('Incomplete body review')
     if {e['kind'] for e in r['evidence']}!={'method','experiment','limit'} or len(r['evidence'])!=3:
         raise ValueError('Missing research evidence')
@@ -168,8 +190,12 @@ def existing(row,state):
 
 def due(row,state,today):
     rec=existing(row,state)
-    if not rec or rec.get('protocol')!=PROTOCOL:return True
+    if not rec or rec.get('protocol') not in PROTOCOLS:return True
     if rec['status'] in ('complete','out_of_scope'):return False
+    if rec['reason']=='no_topic' and rec.get('evidence'):return False
+    if rec.get('consecutive',1)>=2 and rec['reason'].startswith(('missing_method','missing_limit','missing_experiment',
+            'unsupported_','inconsistent_evidence','needs_ocr','scope_uncertain','insufficient_body','unverified_version')):
+        return False
     if rec.get('reason')=='partial':return True
     return (today-date.fromisoformat(rec['checked'])).days>=min(28,2**min(5,rec['attempts']-1))
 
@@ -221,6 +247,11 @@ def project(root,d,catalog,review,notes):
         version=rec.get('version') or row['version']
         if not VER.fullmatch(version) and version:raise ValueError('Bad ledger version')
         key=row['id']+version
+        assigned=notes.get(key,{}).get('topics') or row['topics']
+        if status=='pending' and rec.get('reason')=='no_topic' and rec.get('evidence') and assigned:
+            rec=dict(rec,status='complete',reason='verified',topics=assigned)
+            validate_record(key,rec)
+            status='complete'
         visible={k:row[k] for k in ('id','title','priority','date','event')}
         visible.update(version=version,url='https://arxiv.org/abs/'+key,status=status,topics=rec.get('topics',row['topics']),
                        reason=REASON.get(rec.get('reason',status),REASON.get(status,'待复核')),checked=rec.get('checked',''),
@@ -234,7 +265,7 @@ def project(root,d,catalog,review,notes):
             old.pop(row['id'],None)
         if status!='complete':
             continue
-        item=dict(visible,level='fulltext',paper=key,engine=ENGINE,name=row['title'].split(': ')[0],training=LABELS[rec['prep']])
+        item=dict(visible,level='fulltext',paper=key,engine=PROTOCOLS[rec['protocol']],name=row['title'].split(': ')[0],training=LABELS[rec['prep']])
         item.update({k:rec[k] for k in ('method','judgment','limit','test','evidence','sha256','modality')})
         previous=old.pop(row['id'],{})
         ref=match(item,catalog)
@@ -277,10 +308,11 @@ def process(row,previous,doc,infer,deadline,today):
     except CarryForward:
         return dict(common,status='pending',reason='partial',partial=saved,pages=len(doc['pages']),calls=len(saved))
     if result['status']=='complete':
-        topics=row['topics'] or route(row['title']+' '+result['evidence'][0]['text'])
+        inferred=result.pop('method_topics',[])
+        topics=row['topics'] if row.get('known') else inferred or row['topics']
+        topics=topics or route(row['title']+' '+result['evidence'][0]['text'])
         if not topics:
-            result={k:result[k] for k in ('pages','chunks','checked_chunks','prep','modality')}
-            result.update(status='pending',reason='no_topic')
+            result.update(status='pending',reason='no_topic',topics=[])
         else:
             result['topics']=topics
     return dict(common,**result)
@@ -309,6 +341,8 @@ def execute(d,state,batch,today,infer,fetch,seconds):
             result=dict(status='pending',reason='invalid_evidence',checked=today.isoformat(),protocol=PROTOCOL,
                         attempts=previous.get('attempts',0)+1,version=r['version'])
         validate_record(key,result)
+        if result['reason']==previous.get('reason') and result['status']!='complete':
+            result['consecutive']=previous.get('consecutive',1)+1
         state['records'][key]=result
         counts[result['reason']]+=1
         print(key,result['status'],result['reason'],result.get('pages',0),result.get('checked_chunks',0),flush=True)
@@ -363,7 +397,9 @@ def main():
     out=ROOT/DIRECTORY/(args.month+'.json')
     out.parent.mkdir(parents=True,exist_ok=True)
     out.write_text(json.dumps(state,ensure_ascii=False,indent=1,sort_keys=True)+'\n',encoding='utf8')
-    counts=stats([dict(status=existing(r,state).get('status','queued')) for r in batch])
+    # Include any later editorial topic assignment, as the reader does.
+    from ccn_cloud_render import review_data
+    counts=review_data(ROOT,d,catalog).get('deep',stats([]))
     print(counts)
     if os.getenv('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf8') as fp:

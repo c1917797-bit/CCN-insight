@@ -148,6 +148,34 @@ class FullTextQueueTests(unittest.TestCase):
             self.assertEqual(len(engine.calls), len(cold.calls)-saved_calls)
             self.assertNotIn('partial', result)
 
+    def test_resolve_from_body_and_keep_evidence_until_topic_exists(self):
+        unknown = dict(self.batch[0], topics=[], title='Compression for language models')
+        complete = queue.process(unknown, {}, PDF, OfflineEngine(), float('inf'), TODAY)
+        self.assertEqual(complete['topics'], [TOPIC])
+        self.assertEqual(queue.method_topics('We quantize the model weights offline.',None),['parameters-precision'])
+        self.assertEqual(queue.method_topics('Experiments compare models.',None),[])
+        delayed = dict(complete, status='pending', reason='no_topic', topics=[])
+        st=state()
+        st['records'][self.key]=delayed
+        self.assertFalse(queue.due(unknown,st,TODAY+timedelta(days=70)))
+        folder=self.root/queue.DIRECTORY
+        folder.mkdir(parents=True)
+        (folder/(MONTH+'.json')).write_text(json.dumps(st),encoding='utf8')
+        review=dict(items=[])
+        queue.project(self.root,month(dict(paper(),title=unknown['title'])),{},review,{self.key:{'topics':[TOPIC]}})
+        self.assertEqual(review['items'][0]['evidence'],complete['evidence'])
+        self.assertEqual(review['deep']['complete'],1)
+
+    def test_page_reviews_are_version_bound_and_must_cover_all_pages(self):
+        rec=dict(self.complete(),protocol=queue.PAGE_PROTOCOL,chunks=len(BODY),checked_chunks=len(BODY))
+        queue.validate_record(self.key,rec)
+        self.assertFalse(queue.due(self.batch[0],dict(records={self.key:rec}),TODAY))
+        with self.assertRaises(ValueError):
+            queue.validate_record(self.key,dict(rec,chunks=3,checked_chunks=3))
+        st=dict(records={self.key:dict(rec,status='unavailable',reason='needs_ocr',attempts=2,consecutive=2)})
+        self.assertFalse(queue.due(self.batch[0],st,TODAY+timedelta(days=99)))
+        self.assertTrue(queue.due(dict(self.batch[0],version='v3'),st,TODAY+timedelta(days=99)))
+
     def test_retry_backoff_rate_limit_and_recovery(self):
         batch = queue.inventory(self.root, month(paper(),paper(1)), {})
         st = state()

@@ -37,7 +37,7 @@ def verify_review(expected, index, report, read):
                 or not all(data['topic_names'].get(t) for t in item['topics'])
                 or not all(item[k].strip() for k in ('limit','judgment','method'))
                 or not (item.get('evidence') if item['level']=='fulltext' else item.get('excerpt'))
-                or (review_topic(month,item,item['topics'][0]) not in links and item['level']!='fulltext')):
+                or review_topic(month,item,item['topics'][0]) not in links):
             raise ValueError('Incomplete monthly review or topic link')
     for script in ('reader-entry.js','topic-entry.js'):
         if 'CCNCloudReview' not in read(script):

@@ -58,7 +58,7 @@ jobs:
     concurrency:
       group: ccn-source-collection
       cancel-in-progress: false
-    timeout-minutes: 110
+    timeout-minutes: 190
     env:
       MONTH: ${{ needs.plan.outputs.month }}
     steps:
@@ -86,9 +86,11 @@ jobs:
           fi
           bash scripts/ccn_cloud_setup.sh
       - name: Read versioned papers and save resumable per-paper progress
-        timeout-minutes: 82
+        timeout-minutes: 161
         run: |
-          seconds=4200
+          # A new issue should go out promptly. The six-hourly queue processes the rest.
+          seconds=9000
+          if [[ "${{ needs.plan.outputs.refresh }}" == yes ]]; then seconds=1200; fi
           if [[ "$GITHUB_EVENT_NAME" == push ]]; then seconds=300; fi
           python -u scripts/ccn_fulltext.py --month "$MONTH" --seconds "$seconds"
           python scripts/ccn_fulltext.py --month "$MONTH" --validate
@@ -139,6 +141,13 @@ jobs:
           [[ $MONTH =~ ^20[0-9][0-9]-(0[1-9]|1[012])$ ]]
           file="data/compression/cloud-monthly/$MONTH.json"
           checkpoint="data/compression/fulltext/$MONTH.json"
+            # Keep unrelated main updates made during a long review; never overwrite newer evidence.
+            git fetch --no-tags --depth=1 origin refs/heads/main
+            if ! git diff --quiet HEAD FETCH_HEAD -- "$file" "$checkpoint" scripts/ccn_fulltext*.py scripts/ccn_cloud*.py scripts/ccn_inference_review.py .github/workflows/monthly.yml; then
+              echo "::error::Newer inputs or review logic on main. Keeping the review artifact. Resume against main."
+              exit 1
+            fi
+            git checkout --detach FETCH_HEAD
           for src in "cloud-monthly/$MONTH.json" "fulltext/$MONTH.json"; do
             test ! -L "$RUNNER_TEMP/ccn-month/$src"
             install -D -m 0644 "$RUNNER_TEMP/ccn-month/$src" "data/compression/$src"

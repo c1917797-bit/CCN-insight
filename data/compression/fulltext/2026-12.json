@@ -81,6 +81,85 @@
    "sha256": "171b897e25525eabd01bcb23453bafc647375881fb00b53617ba763ef809d05b",
    "status": "pending",
    "version": "v1"
+  },
+  "2612.08134v1": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 16,
+   "chunks": 16,
+   "evidence": [
+    {
+     "kind": "method",
+     "page": 5,
+     "text": "Two-stage prefill and the intervention point"
+    },
+    {
+     "kind": "experiment",
+     "page": 8,
+     "text": "Fewer visual tokens or fewer bits"
+    },
+    {
+     "kind": "limit",
+     "page": 11,
+     "text": "no memory or speed is saved"
+    }
+   ],
+   "judgment": "文档读数任务值得先试保留全部视觉词元、降低 KV 位宽。作者在 Qwen3.5-0.8B 上固定循环状态为 FP32，以相同的视觉 KV 位数预算比较全量 4 位和均匀保留四分之一的 16 位方案。前者与后者在 DocVQA 200 题上分别保留约 100% 和 31% 的看图收益，在 POPE 300 题上却为 98% 和 90%（表 7）。这里的收益是相对无图输入增加的任务分数。只测物体是否存在，会低估删减对读字的损伤。另一个对照中，ChartQA 单清循环状态保留 66% 的收益，连同卷积缓存一起清除只余 33%（图 3）。",
+   "limit": "论文用浮点运算模拟量化，未测得实际内存节省或加速。全量 4 位方案仍需读完图像，不能据此推断首字更快。作者未对比注意力引导的删减方法，4B 模型也只抽查了五种条件。清空卷积缓存还会扰动读题初期的计算，不能把分数差全部归因于缓存中的图像信息。",
+   "method": "作者把预填充分成读图、读题两段。读图后、读题前，分别改动注意力层的视觉 KV、线性注意力层的循环状态与短卷积缓存，观察回答变化。量化时每 128 个元素按当组范围确定缩放系数和零点，无需额外训练或校准数据。删减视觉词元的对照则在语言模型读图前进行。",
+   "modality": "vision",
+   "pages": 16,
+   "prep": "direct",
+   "protocol": "page-review-v1",
+   "reason": "verified",
+   "sha256": "646f44fdbfc3b8f259137f6d8a6bce34b6158cc8638303000a82768136dcc0f4",
+   "status": "complete",
+   "test": "在目标设备上固定图像分辨率、批量与解码长度，以全量 16 位为基准，按含缩放系数和零点的实际字节数匹配全量 4 位、均匀删减和注意力引导删减三组。先保持循环状态为 FP32，再单独改为每次写入均量化到 8 位，分开报告 DocVQA、ChartQA 的原始分数、峰值内存、首字时延和逐词解码时延。",
+   "topics": [
+    "kv_cache-compact_architecture",
+    "kv_cache-precision",
+    "activations-selection"
+   ],
+   "version": "v1"
+  },
+  "2612.38937v1": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 26,
+   "chunks": 26,
+   "evidence": [
+    {
+     "kind": "method",
+     "page": 4,
+     "text": "Eviction is applied once"
+    },
+    {
+     "kind": "experiment",
+     "page": 8,
+     "text": "it cuts that peak by 22.8%"
+    },
+    {
+     "kind": "limit",
+     "page": 9,
+     "text": "does not support prefix caching"
+    }
+   ],
+   "judgment": "长输入、短回答且解码显存紧张时，值得先试 ATP。作者在单张 H100 上以批量 1 测 Qwen3-30B-A3B-Instruct-2507-FP8。RULER 128K 下，每层上限 50% 时实际保留 25.6% 的 KV，较完整缓存低 0.25 分。另测 130 条请求，含权重的解码峰值显存下降 22.8%，首词耗时却从 31.43 秒增至 31.85 秒。表 8 显示，固定保留 25% 的 Ada-SnapKV 只降 0.08 分。将上限收紧到 10% 后，ATP 实留 9.0%，降 1.59 分，反而优于 Ada-SnapKV 的 2.71 分。实际能留多少缓存，会改变方法选择。",
+   "limit": "作者没有在分页缓存和连续批处理下验证吞吐。压缩结果依赖当前问题，现有实现不支持前缀缓存，生成时新增的 KV 也不压缩。表 9 中 Llama-3.1-8B-Instruct 在 128K、50% 上限下，多键检索 MK-NIAH-3 的准确率从 59.6% 降至 36.4%，平均分掩盖了这类退化。",
+   "method": "ATP 在预填充时逐层决定保留多少 KV。末尾查询的注意力越集中，且相邻层关注的位置越一致，保留的累计重要性门槛就越低。再按注意力峰值与值向量 L1 范数的乘积给位置打分，经过平滑、排序，保留达到门槛所需的最少位置，并保护末尾窗口。各头共用索引，每层只淘汰一次，无需训练或逐模型校准。",
+   "modality": "text",
+   "pages": 26,
+   "prep": "direct",
+   "protocol": "page-review-v1",
+   "reason": "verified",
+   "sha256": "9f30ca987ce6526c7be447ff9c306cbee54dffd22ff234d1c2fafb71da23b44f",
+   "status": "complete",
+   "test": "在同一张卡上固定 Qwen 模型和 128K 输入，分别测短答与长答。将 ATP 与完整缓存、固定保留 25% 和 10% 的 Ada-SnapKV 对照，开启按需分页，逐步增加并发。记录实际占用页数、首词 P95 延迟、多键检索准确率和每秒按时答对的请求数。若节省的缓存页无法增加按时答对的请求数，就撤回服务增容判断。",
+   "topics": [
+    "kv_cache-kv_eviction",
+    "kv_cache-selection"
+   ],
+   "version": "v1"
   }
  }
 }

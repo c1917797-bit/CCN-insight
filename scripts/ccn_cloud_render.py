@@ -149,7 +149,16 @@ def render(d,months,catalog=None,review_data=None):
         for topic,item in topics.items():
             name=reviews.get('topic_names',{}).get(topic,LANES[TOPICS[topic]][0])
             out.append(f'<a href="{esc(review_topic(month,item,topic))}">{esc(name)} →</a>')
-        out.append('</aside></section>')
+        out.append('</aside>')
+        indexed={r['id'] for r in rows}
+        historical=[item for i,item in by_id.items() if i not in indexed]
+        if historical:
+            out.append('<details><summary>从原月刊补入的研读记录</summary>')
+            for item in historical:
+                link=review_topic(month,item,item['topics'][0])
+                out.append(f'<p><a href="{esc(link)}">{esc(item["title"])} · {esc(item["paper"])} →</a></p>')
+            out.append('</details>')
+        out.append('</section>')
     if cross:
         out.append(f'<aside><a href="#reviewed">专题对照 · {len(cross)} 篇</a><a href="#catalog">检索全部线索</a></aside>')
         out.append('<details id="reviewed"><summary>已核对的专题与实验条件</summary><p>按论文编号关联历次核对记录。链接标明所读版本。遇到新修订时，应重新对照实验条件。</p>')

@@ -378,7 +378,10 @@ def read_paper(row, doc, infer):
         return dict(state, reason='evidence_mismatch')
     decision = next((advice for pattern, advice in _DECISIONS if pattern.search(title+' '+method[3])),
                     experiment[5])
+    # Route from the verified full sentence, without storing the sentence in Git.
+    from ccn_fulltext import method_topics
     return dict(state, status='complete', reason='verified', evidence=evidence, method=method[4],
+                method_topics=method_topics(method[2],next((code for code,_,desc,_ in _BODY_RULES if desc==method[4]),None)),
                 judgment=_PREP_LABEL[state['prep']]+decision,
                 limit='第 '+str(limit[1])+' 页提示需要核查'+limit[4]+'。'+limit[5],
                 test='第 '+str(experiment[1])+' 页可核对'+experiment[4]+'的对照。'+method[5])
