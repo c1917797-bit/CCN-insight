@@ -1,6 +1,7 @@
 """Build the searchable machine-sourced annex, separate from reviewed conclusions."""
 from collections import Counter
 import html
+import math
 import json
 from pathlib import Path
 from urllib.parse import urlencode
@@ -87,12 +88,40 @@ def reviewed_index(root):
             catalog.setdefault(number,[]).append((guide['reviewed'],link,study))
     return catalog
 
+def decision_examples(root,review):
+    """Keep authored comparisons attached to exactly one verified PDF revision."""
+    path=root/'data/compression/cloud-review-notes'/(review['period']+'-decisions.json')
+    if not path.is_file():return []
+    current={x['paper']:x for x in review['items'] if x['level']=='fulltext'}
+    chosen=[]
+    seen=set()
+    for row in json.loads(path.read_text('utf8')):
+        if row['paper'] in seen:raise ValueError('Duplicate comparison')
+        seen.add(row['paper'])
+        paper=current.get(row['paper'])
+        if not paper:continue  # a revision must be rechecked before it can inherit a conclusion
+        for key in ('name','label','question','claim','setup','base','variant','exception','test'):
+            if not isinstance(row[key],str) or not row[key].strip() or len(row[key])>250:
+                raise ValueError('Missing comparison condition')
+        if row['base']==row['variant'] or len(row['pairs'])!=2:
+            raise ValueError('Invalid comparison baseline')
+        for label,unit,a,b,direction,page in row['pairs']:
+            if (not label or unit not in ('ms','s','PPL','分','%','×','GB','MB','tokens/s')
+                or direction not in ('up','down') or type(page)!=int or not 1<=page<=paper['pages']
+                or not all(type(v) in (float,int) and math.isfinite(v) and v>=0 for v in (a,b))
+                or (unit=='%' and max(a,b)>100)):
+                raise ValueError('Invalid comparison pair or page')
+        chosen.append(row)
+    return chosen
+
 def review_data(root,d,catalog,issues=None):
     from ccn_fulltext import project
     path=root/'data/compression/cloud-review-notes'/(d['period']+'.json')
     notes=json.loads(path.read_text('utf8')) if path.exists() else {}
     review=projection(d,catalog,notes)
     ledger=project(root,d,catalog,review,notes)
+    decisions=decision_examples(root,review)
+    if decisions:review['decisions']=decisions
     if issues is not None and ledger['rows']:
         (issues/review['deep']['ledger']).write_text(json.dumps(ledger,ensure_ascii=False,separators=(',',':')),encoding='utf8')
     if review['items'] or review.get('deep'):

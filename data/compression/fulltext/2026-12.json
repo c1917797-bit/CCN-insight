@@ -164,36 +164,86 @@
    ],
    "version": "v1"
   },
-  "2612.04275v1": {
+  "2612.01823v1": {
    "attempts": 1,
-   "calls": 19,
    "checked": "2026-12-29",
+   "checked_chunks": 12,
+   "chunks": 12,
+   "evidence": [
+    {
+     "kind": "method",
+     "page": 2,
+     "text": "a dynamic dual-band importance estimator"
+    },
+    {
+     "kind": "experiment",
+     "page": 8,
+     "text": "achieves a 2.07× speedup"
+    },
+    {
+     "kind": "limit",
+     "page": 6,
+     "text": "batch size 1 with use_cache=False"
+    }
+   ],
+   "judgment": "修正此前只看到算子加速的判断。DBA 已测得整模型长输入预填充收益，适合按输入长度决定是否启用。若已有 XAttention，A100 上两者相对稠密基线的速度几乎持平，更有价值的差别是 128K 下 RULER 高 2.01 分。这里减少的是注意力计算和掩码开销，没有测得持久 KV 缓存缩小。",
+   "limit": "第 9 页图 13 给出了免逐头校准的替代方案。全局阈值设为 0.95 时，128K RULER 从 72.61 降至 70.99，1300 条样本合计的预填充注意力耗时反增 12.9%。第 10 页仍将解码与 vLLM 集成列为后续工作，不能把前向加速倍数套用到服务首词延迟。",
+   "method": "DBA 在预填充阶段按查询块选择要计算的注意力块。双带采样减少对角线漏检，合并查询和键向量后用一次点积替代四次采样点积。按预估注意力累计占比选块，以压缩索引引导内核跳过未选块的读写和计算。采样布局只取决于小块大小，无需训练。主要文本结果复用了 XAttention 逐头校准的 MTP 阈值。",
+   "modality": "text",
+   "observed": "作者用 Llama-3.1-8B-Instruct、批量 1、采样小块边长 16 测预填充前向。第 6、8 页和第 9 页图 11、12 显示，128K 下 A100 80GB 相对 FlashAttention 2 加速 2.07 倍，XAttention 同基线为 2.05 倍。H20 96GB 相对 FlashAttention 3 加速 1.82 倍，MInference 为 2.20 倍。4K 下 DBA 在两张卡上分别只有 0.98 和 0.97 倍。第 9 页表 III 中 128K 的 RULER 得分为稠密注意力 74.08、DBA 72.61、XAttention 70.60、MInference 65.32。",
+   "pages": 12,
+   "prep": "calibration",
+   "prep_page": 9,
+   "protocol": "page-review-v1",
+   "reason": "verified",
+   "sha256": "3e7d47c67006620cbe53d36d188a1194d22aa959defdcd2db097f3d318b13880",
+   "status": "complete",
+   "takeaway": "DBA 在 A100 上将 128K 输入的整模型预填充从 31.60 秒缩至 15.30 秒，4K 时略慢。计时关闭了 KV 缓存，线上首词收益待测。",
+   "test": "在同一 A100 上启用 KV 缓存，按 4K、32K、64K 和 128K 分桶，对比 FlashAttention 2、XAttention 与使用逐头或统一阈值的 DBA。固定输入、输出长度和并发，按相同检索质量比较首词 P95 延迟并单列掩码耗时。若长输入下相对 XAttention 既未缩短首词等待，也未改善检索质量，就保留现有实现。",
+   "topics": [
+    "activations-selection"
+   ],
+   "version": "v1"
+  },
+  "2612.04275v1": {
+   "attempts": 2,
+   "checked": "2026-12-29",
+   "checked_chunks": 22,
+   "chunks": 22,
+   "evidence": [
+    {
+     "kind": "method",
+     "page": 4,
+     "text": "neither model training nor an offline calibration dataset"
+    },
+    {
+     "kind": "experiment",
+     "page": 11,
+     "text": "The reported means differ by 1.96 points"
+    },
+    {
+     "kind": "limit",
+     "page": 8,
+     "text": "excluding prefill, initial regrouping"
+    }
+   ],
+   "judgment": "先分开图文缩放系数，再验证重排。作者固定缓存字节数、INT2 格式、键块容量和 Jensen 校正后，图文分池时重排让 AI2D 与 MMStar 两项均分从 62.98 升至 63.63，混池时反从 62.57 降至 62.40（第 7–8 页表 4）。这个对照能区分重排和模态分池各自的作用。五项均分对 KIVI 的优势还包含量化方案本身的差别，不能全部归给重排。",
+   "limit": "名义 INT2 对照未验证各方法总缓存字节数相等（第 15 页）。另测单张 RTX A6000、批量 1、两条图文输入，在生成前缀长 128 时，2B 模型的 CATR 解码吞吐为 60.3 词元/秒，DKVQ 为 40.0。作者选预热后四次中的最佳一轮，排除了预填充、初始重排和首词等待（第 8 页图 5），短回答的端到端收益仍未知。",
+   "method": "CATR 在图文两类缓存内分别重排键（K），让量化时共享缩放系数的词元更合适。每 64 个键选 4 个候选，在相邻 4 个块间交换。用本次 BF16 预填充查询，估计交换对 Jensen 校正后注意力输出的影响，同时考虑目标块里其他键的变化。值（V）、逻辑位置和词元总数不变。无需训练或离线校准集，但要从输出残差经投影和 softmax 解析反推局部梯度，用于候选打分，无需全模型反传（第 4–5 页、第 12 页式 B.4）。",
+   "modality": "vision",
+   "observed": "作者在 Qwen3-VL-2B-Instruct 上统一名义 INT2 精度，五项均分为 CATR 77.75、KIVI 75.79、BF16 79.18。CATR 在 AI2D、MMStar、ScienceQA 得分较高，但 DocVQA 从 KIVI 的 90.93 降至 90.21，OCRBench 从 83.80 降至 82.40（第 6 页表 2）。另按各自默认配置统计，CATR 在首个回答词元生成前的常驻 KV 平均每个标量占 3.31 位，KIVI 为 4.20 位，包含元数据和 BF16 尾块，不含转换工作区（第 6 页表 1、第 11 页附录 A.2）。",
    "pages": 22,
-   "partial": {
-    "015b68c26cf34e2495d21953cb2df5cc4a12982fc5f9ae6218e409cf9f0a18fb": "T",
-    "11fbe3d58efd7aaad6e6951b9954450361053f27ce88f92c26f9a8e372aaa027": "X",
-    "204d1ecbd37e394df8e0b6547e1c853d33828cbead05f38f09cc5b83eff266a5": "T",
-    "2a99f2294d0649a51d3d4b6e3de5c43955d4327b58f4abbe36551872dda11941": "T",
-    "37b009621dd245af5618b05cb1fc74e58ac49cc2572fe6a0715eb475b77df6d9": "X",
-    "4380182d3d9e63bb11c334d73cc65ca8e7e9550cf253de6b0071bbad8a0ca5cc": "T",
-    "58c0fd4e4da44de25793650744f58ae9c5a07fd4fbab87637294f082203e1910": "T",
-    "5ecf9de003c3dc37b5299883a9523c082623b2b51ecffb799ada5f65e50b667f": "T",
-    "6363bd6f78fda5203598155dfe3b7c8329009773d8e8ac288c873147fb1af6de": "T",
-    "72267146be3ebaacf731603e7dfe370da7bf776945e9d2fff33810f8c78a9193": "X",
-    "86c8e50c1abc621df49d7c46a6d88d6ded66aa57ccd94f4019d56197be6318a8": "E",
-    "8a2077c26b66dd08b05cd9e4d9b444fd0be10ecb04868eab83300fef5b3523aa": "T",
-    "a4c9036103aec2a0abd14a8b81691002dab26e40e6882f35b9693811b545d108": "T",
-    "aa3b83dce24c414e70ca75dcfdf99440ed5a0d796b3402f39b5bb07ab9ef9fdf": "T",
-    "ae3b927e19197e3d3812fecf051dbbbe111b80161165329b75d47b4529f084d5": "L",
-    "beb18ca1c3ad1dffe83f615b213707bda967a9869b7f41d733e4c40406fca5c6": "T",
-    "c02696ee79b5201b5b2f0d743d4622bd1021418d714dce2c54e81c2f77783d51": "M",
-    "c9f0bb1cef409dd7121e63f4ad30edb13d635a3c949855f043cfdb99910f2051": "M",
-    "d010f02fc16518d3d9cced67ceb48b23e4e1bd05d51328f32b72a9a3bb36cb40": "T"
-   },
-   "protocol": "pdf-v1",
-   "reason": "partial",
+   "prep": "gradient",
+   "prep_page": 5,
+   "protocol": "page-review-v1",
+   "reason": "verified",
    "sha256": "829798c741bb69c4fe6554123a5e40865cc92b9cb2b6beaa5c6a743895dc400e",
-   "status": "pending",
+   "status": "complete",
+   "takeaway": "Qwen3-VL-2B 同用 INT2 时，CATR 比 KIVI 五项均分高 1.96 分，OCRBench 却低 1.40 分。",
+   "test": "用同一批表格、票据和图表题，固定真实 KV 字节数、BF16 保留项、输出长度和解码内核，交叉比较图文混池或分池、按到达顺序或重排。分别统计数字精确匹配、行列错配和截断率，逐请求测重排耗时、首词时延、解码吞吐与峰值显存。若分池后重排仍增加数字误读，或短回答时省下的解码时间抵不过重排开销，优先保留仅分池的方案。",
+   "topics": [
+    "kv_cache-precision"
+   ],
    "version": "v1"
   },
   "2612.08134v1": {
@@ -234,6 +284,170 @@
    "topics": [
     "kv_cache-compact_architecture",
     "kv_cache-precision",
+    "activations-selection"
+   ],
+   "version": "v1"
+  },
+  "2612.14420v1": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 11,
+   "chunks": 11,
+   "evidence": [
+    {
+     "kind": "method",
+     "page": 4,
+     "text": "positions by slot rather than by origin"
+    },
+    {
+     "kind": "experiment",
+     "page": 6,
+     "text": "Mean decode speedup over the target alone"
+    },
+    {
+     "kind": "limit",
+     "page": 8,
+     "text": "serving-engine support for paged"
+    }
+   ],
+   "judgment": "更适合需要频繁回查旧证据的长文本生成。收益来自每轮确认更多词元，即使每轮略慢，单位时间也能生成更多内容。第 7 页表 3 中，Qwen3.8-27B 配 DFlash2 的平均接受长度从滑窗的 4.47 升至 9.73，只在预填充后选一次页则为 4.79。对照说明动态选页很关键。应把该方法视为草稿 KV 的显存驻留策略，目标模型仍按原规则验证，不能据此推算目标模型 KV 的压缩率。",
+   "limit": "免训练以已有兼容草稿模型为前提，草稿侧需要旋转位置编码，目标侧至少有一层保留全部历史键。主机内存占用随上下文增长，推理引擎还要支持分页与异步取回（第 3、4、8 页）。论文报告的约 2.2 倍并发容量以全部草稿 KV 驻留 GPU 的动态选页方案为基线，HiDraft 与普通滑窗达到的最大并发相同（第 7 页图 8）。解码加速比不含首字等待。",
+   "method": "已有草稿模型和目标模型的权重、验证规则都不变。目标模型验证时，用中间全注意力层最近 8 个已确认词元的查询，按注意力总量给历史页打分。草稿模型保留最近 512 个词元，再按分数取每页 64 个词元的远端内容，按原先顺序紧接到近期窗口之前，按新位置施加旋转编码。主机保存完整草稿 KV，GPU 只驻留本轮需要的页。目标模型的后续层继续验证时，同时从主机取回缺页。",
+   "modality": "text",
+   "observed": "作者在 SGLang 上用贪心解码、批量 1，对比同一草稿模型的 2048 词元滑窗与 HiDraft。DFlash2 搭配四种目标模型，表 1 的跨模型平均解码加速比为 2.82× 和 4.04×，分母均为各自的目标模型单独解码。单张 H100 上的 Qwen3.8-27B NVFP4 这一组从 3.44× 升至 5.72×（第 5、6、11 页）。换成双 H100 上的 Qwen3.8-Flash-Next，图 6 中同一 DFlash2 在 AgentLongBench 比滑窗快 55%，在 CodeSpan 却慢 1%。LongProc 上，32 并发的单步耗时从滑窗的 39.1 毫秒升至 41.8 毫秒，关闭传输与验证重叠后为 52.2 毫秒（第 6 页表 2）。",
+   "pages": 11,
+   "prep": "direct",
+   "prep_page": 3,
+   "protocol": "page-review-v1",
+   "reason": "verified",
+   "sha256": "9ca82724eeb347187223185e2d3a1771ff1e8c41d289f408cd6a4cd49182a00f",
+   "status": "complete",
+   "takeaway": "HiDraft 让草稿模型在 2K 窗口预算内回读远处的 KV。相对目标模型单独解码，DFlash2 的平均加速比从 2.82× 升至 4.04×，代价是主机仍须保存全部草稿 KV。",
+   "test": "固定模型、卡数、输入和输出长度，分别用需远程检索的任务和主要依赖最近文本的代码任务，对比滑窗、全量驻留 GPU 后动态选页、主机分层串行取页与重叠取页。逐步增加并发，记录每步接受长度、主机内存、回传字节、单用户生成速度、总吞吐与逐词时延 P95。若取页等待抵消接受长度收益，或相同延迟要求下吞吐不及滑窗，则保留滑窗。",
+   "topics": [
+    "kv_cache-kv_eviction"
+   ],
+   "version": "v1"
+  },
+  "2612.14972v2": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 17,
+   "chunks": 17,
+   "evidence": [
+    {
+     "kind": "method",
+     "page": 3,
+     "text": "Proposition 1 converts propagated output error"
+    },
+    {
+     "kind": "experiment",
+     "page": 6,
+     "text": "one 1.30-point drop"
+    },
+    {
+     "kind": "limit",
+     "page": 7,
+     "text": "obtained from a finite calibration set"
+    }
+   ],
+   "judgment": "决定是否启用 CoPE 时，应先固定剪枝算法再看关键任务。按表 10 重算，Wanda 这组除 BoolQ 外的另外五项平均还提高约 0.33 个百分点。六项均分的下降主要集中在是非问答，不能仅凭困惑度降低就判定问答能力恢复。若部署需要 2∶4 稀疏，应对该格式单独验收。",
+   "limit": "第 11 页附录 B.5 明确校正的是施加因果掩码和 softmax 之前的注意力打分。第 7 页表 5 在单张 H200 上测 LLaMA-3.1-8B 的 2∶4 剪枝，Wanda 从 3.39 分钟增至 6.51 分钟。这是一次性剪枝耗时，论文未报告生成速度、首词延迟或在线吞吐。",
+   "method": "CoPE 在选定要删除的权重之前，先让稠密模型和已部分剪枝的模型处理同一批校准样本，用两者的输出差异修正当前层的重建目标。在注意力层先剪查询投影，再根据已剪查询留下的打分误差决定如何剪键投影。默认只对注意力投影做传播误差修正，依靠前向统计和线性方程求解，无需额外训练或损失反向传播。",
+   "modality": "text",
+   "observed": "作者用 128 条各长 2048 词元的 WikiText-2 样本校准。第 5 页表 1、第 6 页表 2 和第 17 页表 10 显示，在 LLaMA-2-7B 的 70% 非结构化剪枝下，Wanda 加入 CoPE 后，C4 困惑度从 77.28 降至 72.40，六项零样本平均准确率从 39.79% 降至 38.49%，其中 BoolQ 从 55.93% 降至 46.51%。同模型同稀疏率下，给 SparseGPT 加 CoPE，六项均分从 43.98% 升至 44.62%，BoolQ 从 58.23% 升至 59.45%。",
+   "pages": 17,
+   "prep": "calibration",
+   "prep_page": 5,
+   "protocol": "page-review-v1",
+   "reason": "verified",
+   "sha256": "8538c36ee630856c725598a64de89a1f1b87d05d68811fc208fa2ee6b5e39a81",
+   "status": "complete",
+   "takeaway": "LLaMA-2-7B 用 Wanda 剪去 70% 权重时，加上 CoPE 使 WikiText-2 困惑度从 57.96 降至 51.34，BoolQ 准确率却下降 9.42 个百分点。",
+   "test": "在同一 LLaMA-2-7B 上固定 70% 非结构化稀疏率，将 Wanda 与 SparseGPT 各自做开关 CoPE 的配对测试。换三批同规模校准样本，按题记录 BoolQ 答对和答错的转换，对比六项准确率及 C4 困惑度。若不同校准集下都能保持 BoolQ 且改善困惑度，再扩大验证。另用支持 2∶4 的内核对照稠密模型和两种稀疏版本，实测解码吞吐。",
+   "topics": [
+    "parameters-selection"
+   ],
+   "version": "v2"
+  },
+  "2612.33367v1": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 17,
+   "chunks": 17,
+   "evidence": [
+    {
+     "kind": "method",
+     "page": 4,
+     "text": "a training-free KV eviction framework"
+    },
+    {
+     "kind": "experiment",
+     "page": 7,
+     "text": "System efficiency under long-horizon generation"
+    },
+    {
+     "kind": "limit",
+     "page": 12,
+     "text": "anchor queries alone is insufficient to improve accuracy"
+    }
+   ],
+   "judgment": "同样的缓存容量下，优先验证图文配额能否随推理阶段调整。作者在每头 512 个位置的 CharXiv RQ 消融中，冻结各头初始图文配额，准确率从 40.20% 降至 33.50%。保留动态配额、去掉视觉锚点则为 39.40%（第 12 页表 7）。对这项任务，先实现动态分配更值得，再判断额外筛选锚点的开销能否换回足够的质量。该方法淘汰的是完整历史位置，保留下来的 KV 特征通道不变。",
+   "limit": "论文中 98.36% 是六项均分相对 FullKV 的保留率。多图任务 MMMU 仍从 65.22 分降到 62.11 分。每头只留 512 个位置时，MMr-Life 得分 25.37，落后于 TriAttention 的 26.83（第 12 页表 6）。质量和吞吐使用不同负载，无法据此保证在 4K 视觉输入和 16K 输出下仍有同样的质量。每头位置预算在淘汰时生效，不能直接当作峰值显存。",
+   "method": "ViFlow-KV 无需额外训练，生成期间每隔 128 步检查缓存，超预算时先保留最近 8 个位置。每个 KV 头依据近期查询对图像和文字的关注程度，重新分配两者的历史位置名额。再从本窗口选出对图像关注最强的 8 个推理位置，把这些查询和近期查询的打分等权合并，扣除键的冗余惩罚，在两类位置中分别择优保留。这样既能留住关键图像区域，也能保留早先描述该区域的文字。",
+   "modality": "vision",
+   "observed": "作者在 Qwen3-VL-4B-Thinking 上将每张图统一为 2048 个视觉词元，每头缓存预算为 2048 时，六项均分为 FullKV 61.10、ViFlow-KV 60.10、R-KV 57.05。预算缩至 512 时，后两者分别为 50.96 和 45.92（第 6 页表 1）。系统实验另用 4K 视觉和 512 文本词元输入、16K 词元输出，vLLM 配 8 张 A800 80GB。批量同为 21 时，FullKV、ViFlow-KV、R-KV 吞吐依次为 574.9、1007.8、1033.5 词元/秒。ViFlow-KV 把批量增至 127 后为 2152.3 词元/秒，相对批量 21 的 FullKV 才达到 3.74 倍，整批耗时从 598.47 秒增至 966.75 秒（第 7 页表 2、第 17 页附录 E）。",
+   "pages": 17,
+   "prep": "direct",
+   "prep_page": 4,
+   "protocol": "page-review-v1",
+   "reason": "verified",
+   "sha256": "9d988a148f98490a04e63240ba421208caaf7006d0425069e4f2eec6b019173d",
+   "status": "complete",
+   "takeaway": "ViFlow-KV 每头保留 2048 个位置时，六项均分比 R-KV 高 3.05 分。另测长输出时，同批吞吐比 FullKV 高 75%，略低于 R-KV。3.74 倍需要扩大批量。",
+   "test": "在相同硬件、图像分辨率、并发与生成上限下，对比 FullKV、R-KV、TriAttention、只做动态配额和完整 ViFlow-KV。单独统计多图对照、图表读数和末段必须重新看图的题目，多次采样记录正确率、重复核查次数、峰值显存、逐词时延 P95 和每秒正确完成的请求数。若末段错误没有减少，或加入视觉锚点后相同时延要求下正确完成的请求更少，则优先使用较简单的配置。",
+   "topics": [
+    "kv_cache-kv_eviction"
+   ],
+   "version": "v1"
+  },
+  "2612.34553v1": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 18,
+   "chunks": 18,
+   "evidence": [
+    {
+     "kind": "method",
+     "page": 11,
+     "text": "SHARP is training-free"
+    },
+    {
+     "kind": "experiment",
+     "page": 16,
+     "text": "203 false positives against SHARP’s 180"
+    },
+    {
+     "kind": "limit",
+     "page": 8,
+     "text": "an external CLIP model"
+    }
+   ],
+   "judgment": "固定漏报数再看误报，更能判断裁剪后是否保住了辨别能力。把相关性基线调到同样漏报 258 次，仍误报 203 次，比 SHARP 多 23 次。SHARP 的 ROC AUC 从该基线的 0.917 提至 0.924，仍略低于完整模型的 0.926（第 15–16 页表 S5）。这表明收益有一部分来自更好的证据选择，直接比较默认阈值下的误报降幅会高估这一部分。",
+   "limit": "POPE 三个划分共用图像。改用按图像隔离的五折验证、按准确率选参后，SHARP 仍有 188 次误报和 262 次漏报（第 14 页）。当画面缺少背景线索时，SHARP 仍可能把不存在的杯子说成存在（第 17–18 页图 S5）。Qwen3-VL 要额外运行一次 CLIP，非方形图像的特征位置只能近似对齐，不能沿用 LLaVA 的时延结论。",
+   "method": "SHARP 在首个语言模型层前只裁剪一次。它用 CLIP 的图文相关性挑选视觉词元，相关性越集中，越多地用显著且互补的背景替换低排名词元，并减弱最强线索的特征，避免模型只看见支持提问假设的区域。作者用 5,910 道有标签的 POPE 随机与热门划分题校准两个系数，从 36 种组合选出 0.25 和 0.5。无需训练模型或反向传播，直接沿用这组系数可免去本地校准（第 6、11、13 页）。",
+   "modality": "vision",
+   "observed": "作者用 LLaVA-1.5-7B 回答 3,000 道 POPE 对抗集问题。完整 576 词元和仅按相关性保留 64 个词元的 F1 均为 84.2，但误报从 133 增至 232，漏报从 313 减至 241。同样保留 64 个词元，SHARP 的误报为 180，漏报为 258，F1 为 85.0（第 4–5 页表 1–2）。另在单张 A100 80GB、FP16、未用 FlashAttention 的 100 个 POPE 样本上，含视觉编码、筛选、预填充和解码的平均时延为完整模型 136.0 毫秒、CDPruner 96.4 毫秒、SHARP 86.5 毫秒（第 7 页表 9、第 11 页附录 A）。",
+   "pages": 18,
+   "prep": "calibration",
+   "prep_page": 13,
+   "protocol": "page-review-v1",
+   "reason": "verified",
+   "sha256": "5f80a3b2ab7ae83ce443065945d9d18995ec781643e120c388758f748a567501",
+   "status": "complete",
+   "takeaway": "LLaVA-1.5-7B 保留 64 个视觉词元时，SHARP 比仅按相关性裁剪少 52 次误报、多 17 次漏报。",
+   "test": "在目标模型上用互不重叠的图像分别选参和评测，加入目标缺失、相似物干扰、目标很小及背景被裁去四组样本。固定词元预算，比较仅按相关性选择、只补背景、只衰减强线索和完整 SHARP。用验证集设定相同漏报率后，检查测试集误报率与含外部 CLIP 的端到端时延。若同等漏报下误报优势消失，先调分类阈值。",
+   "topics": [
     "activations-selection"
    ],
    "version": "v1"

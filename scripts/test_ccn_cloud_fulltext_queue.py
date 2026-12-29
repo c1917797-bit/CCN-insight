@@ -10,7 +10,7 @@ from unittest.mock import Mock, patch
 
 import ccn_fulltext as queue
 from ccn_fulltext_sources import SourceError
-from ccn_cloud_render import reviewed_index
+from ccn_cloud_render import reviewed_index, decision_examples
 from test_ccn_cloud_fulltext_reader import BODY, META, OfflineEngine
 
 
@@ -75,6 +75,31 @@ class FullTextQueueTests(unittest.TestCase):
         self.assertEqual(len(checkpoint['records']), 80)
         self.assertTrue(all(x['status']=='complete' for x in checkpoint['records'].values()))
         self.assertEqual(queue.order(batch, checkpoint, TODAY), [])
+
+    def test_short_runs_keep_both_modalities_and_show_partial_progress(self):
+        batch=queue.inventory(self.root,month(paper(),paper(2),paper(1,vision=False)),{})
+        st=state()
+        st['records'][self.key]=self.complete()
+        self.assertEqual(queue.order(batch,st,TODAY)[0]['priority'],'text')
+        summary=queue.stats([dict(status='pending',stage='resume'),dict(status='pending',stage='manual')])
+        self.assertEqual((summary['pending'],summary['interrupted'],summary['needs_review']),(2,1,1))
+
+    def test_comparison_requires_matching_revision_units_and_pages(self):
+        path=self.root/'data/compression/cloud-review-notes'/f'{MONTH}-decisions.json'
+        path.parent.mkdir(parents=True)
+        row=dict.fromkeys(('name','label','question','claim','setup','base','exception','test'),'read')
+        pair=['accuracy','%',89,87,'up',4]
+        row.update(variant='trial',paper=self.key,pairs=[pair,['latency','s',18,12,'down',2]])
+        review=dict(period=MONTH,items=[dict(paper=self.key,level='fulltext',pages=4)])
+        path.write_text(json.dumps([row]),encoding='utf8')
+        self.assertEqual(decision_examples(self.root,review),[row])
+        self.assertEqual(decision_examples(self.root,dict(period=MONTH,items=[])),[])
+        for field,value in ((1,'other'),(2,101),(4,'n/a'),(5,5)):
+            previous=pair[field]
+            pair[field]=value
+            path.write_text(json.dumps([row]),encoding='utf8')
+            with self.assertRaises(ValueError):decision_examples(self.root,review)
+            pair[field]=previous
 
     def test_schedule_serves_archives_and_rejects_mismatched_checkpoint(self):
         folder = self.root/'data/compression/cloud-monthly'

@@ -37,6 +37,8 @@ const element = (tag, text='', cls='') => { const el=document.createElement(tag)
 const viewIds={library:['topic-catalog','expert-library','representative-routes','knowledge','map-references'],sources:['judgment-basis','channels-panel'],updates:['monthly'],topics:['map'],home:['insight-overview','ascend'],reports:['reports','evidence','source-panel','document-detail','validation','appendix','legacy','governance']};
 function viewForTarget(id) {
   if(!id)return 'sources';
+  if(['monthly-reading','monthly-fulltexts'].includes(id))return 'updates';
+  if(['report-reading','report-fulltexts'].includes(id))return 'home';
   if(['expert-library','representative-routes','knowledge','map-references'].includes(id))return 'library';
   if(/^direction-[A-Z]_[A-Z]$/.test(id)||/^focus-[a-z_]+-[a-z_]+$/.test(id)||/^route-(precision|selection|distillation|factorization)$/.test(id))return 'topics';
   if(/^view-(home|updates|topics|library|sources|reports)$/.test(id))return id.slice(5);
@@ -761,6 +763,11 @@ function mountMonthlyReview(){
   mount.insertBefore(host,before||null);
  }
  const view=state.view;
+ const routes=$('monthly-route-report');
+ if(routes){
+  routes.dataset.sectionLabel='学术路线进展';
+  routes.dataset.sectionLabelEn='Research progress';
+ }
  globalThis.CCNCloudReview.show(host,{view,locale:state.locale,month:selectedReviewMonth(),topic:state.focusTarget?compressionTopicId():''}).then(()=>{
   const date=$('period-navigation-date'),month=host.querySelector('.ccn-ai-review:not([hidden])')?.dataset.period;
   if(date&&host.isConnected&&state.view===view)date.textContent=month||state.period||'';

@@ -24,6 +24,7 @@ class Element {
     this.className = this.text = '';
     this.children = [];
     this.dataset = {};
+    this.style = {};
     this.classList = {
       contains: key => this.className.split(/\s+/).includes(key),
       add: key => { this.className += ' ' + key; }
@@ -183,11 +184,28 @@ const watchdog = setTimeout(() => { throw new Error('Review render stalled'); },
   assert.equal(list.children.length,6);
   assert.equal(list.children[0].dataset.reviewPaper,vision.id);
   assert.equal(list.children[0].open,true);
+  const brief={paper:vision.id+'v1',label:'视觉证据',claim:'同模型两组指标',setup:'实验环境',name:'Vision',
+    base:'baseline',variant:'trial',question:'测量变化',test:'改判条件',exception:'适用边界',
+    pairs:[['预填充','ms',120,90,'down',3],['准确率','%',89.4,87.6,'up',4]]};
+  const experimental=reader({projection:{...projection,decisions:[brief,{...brief,paper:trained.id+'v1',claim:'第二组实验'}]}});
+  await experimental.show(dec);
+  const scene=experimental.parent.querySelector('.ccn-decision');
+  assert.ok(scene.textContent.includes('−25%')&&scene.textContent.includes('−1.8 个百分点'));
+  assert.equal(scene.querySelectorAll('.ccn-pair-line').length,4);
+  scene.querySelectorAll('button')[1].dispatch('click');
+  assert.ok(scene.textContent.includes('第二组实验'));
+  assert.ok(!scene.textContent.includes('同模型两组指标'));
+  const next=reader({projection:{...projection,items:[{...vision,observed:'经核对的新增实验'}],decisions:[{...brief,paper:vision.id+'v2'}]}});
+  await next.show(dec);
+  assert.equal(next.parent.querySelector('.ccn-decision'),null);
+  assert.ok(next.parent.querySelector('.ccn-review-picks').textContent.includes('经核对的新增实验'));
   const buttons=panel.querySelector('.ccn-ai-pager').querySelectorAll('button');
   buttons[1].dispatch('click');
   assert.equal(list.children.length,3);
   assert.ok(list.textContent.includes(trained.judgment));
   const [domain,prep]=panel.querySelectorAll('select');
+  prep.value='free';prep.dispatch('change');
+  assert.ok(!list.textContent.includes(trained.judgment)&&list.textContent.includes(vision.judgment));
   prep.value='trained';prep.dispatch('change');
   assert.equal(list.children.length,1);
   domain.value='vision';domain.dispatch('change');

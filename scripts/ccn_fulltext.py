@@ -213,8 +213,11 @@ def order(batch,state,today):
         elif rec:retry.append(r)
         else:untouched[r['tier'],r['priority']].append(r)
     work=[]
+    # Continue alternating across job boundaries, including one-paper runs.
+    seen=Counter((r['tier'],r['priority']) for r in batch if existing(r,state))
     for tier in sorted(set(k[0] for k in untouched)):
-        slots=[untouched[tier,k] for k in ('vision','text','other')]
+        modes=['vision','text'] if seen[tier,'vision']<=seen[tier,'text'] else ['text','vision']
+        slots=[untouched[tier,k] for k in [*modes,'other']]
         work.extend(g[i] for i in range(max(map(len,slots))) for g in slots if i<len(g))
     retry.sort(key=lambda r:(existing(r,state)['checked'],existing(r,state)['attempts']))
     mixed=list(partial)
@@ -236,6 +239,8 @@ for k,label in [('method','方法'),('experiment','实验对照'),('limit','局�
 def stats(rows):
     c=Counter(x['status'] for x in rows)
     return dict(total=len(rows),complete=c['complete'],queued=c['queued'],pending=c['pending'],
+                interrupted=sum(x.get('stage')=='resume' for x in rows),
+                needs_review=sum(x.get('stage')=='manual' for x in rows),
                 unavailable=c['unavailable'],excluded=c['out_of_scope'])
 
 def project(root,d,catalog,review,notes):
@@ -257,6 +262,13 @@ def project(root,d,catalog,review,notes):
             validate_record(key,rec)
             status='complete'
         visible={k:row[k] for k in ('id','title','priority','date','event')}
+        stage=status
+        if status in ('pending','unavailable'):
+            if rec['reason']=='partial':stage='resume'
+            elif not due(row,state,date.max):stage='manual'
+            else:stage='retry'
+        if status=='complete':visible['priority']=rec['modality']
+        visible.update(stage=stage, saved_calls=len(rec.get('partial',{})))
         visible.update(version=version,url='https://arxiv.org/abs/'+key,status=status,topics=rec.get('topics',row['topics']),
                        reason=REASON.get(rec.get('reason',status),REASON.get(status,'待复核')),checked=rec.get('checked',''),
                        pages=rec.get('pages',0),chunks=rec.get('chunks',0),checked_chunks=rec.get('checked_chunks',0),

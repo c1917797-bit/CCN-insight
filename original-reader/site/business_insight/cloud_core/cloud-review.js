@@ -28,8 +28,8 @@
  function dictionaries(word){
   return {
    modality:{vision:word('多模态与视觉','Vision & multimodal'),text:word('文本','Text'),other:word('其他方向','Other')},
-   prep:{direct:word('免训练 · 未见校准要求','Training-free · no calibration identified'),calibration:word('免训练 · 需校准','Calibration only'),
-    gradient:word('需梯度计算','Gradients needed'),trained:word('需训练','Training required'),unknown:word('训练条件待核','Training unclear')},
+   prep:{direct:word('免训练 · 未见校准要求','Training-free · no calibration identified'),calibration:word('免训练 · 有校准或调参','Calibration or tuning'),
+    gradient:word('需梯度打分','Gradient scoring'),trained:word('需训练','Training required'),unknown:word('训练条件待核','Training unclear')},
    status:{complete:word('全文已核','Reviewed'),pending:word('待复核','Pending'),queued:word('未开始','Queued'),
     unavailable:word('待重试','Retry needed'),out_of_scope:word('已排除','Excluded')},
    kind:{method:word('方法','Method'),experiment:word('实验','Experiment'),limit:word('边界','Limits')}
@@ -39,6 +39,91 @@
  const inTopic=(e,topic)=>Array.isArray(e.topics)&&(!topic||e.topics.includes(topic));
  const pageEvidence=item=>Array.isArray(item.evidence)?item.evidence.filter(e=>Number.isInteger(e?.page)&&
   e.page>0&&e.page<=item.pages&&['method','experiment','limit'].includes(e.kind)&&typeof e.text==='string'&&e.text.trim()):[];
+ function highlights(box,full,month,topic,word){
+  // When there are no edited pairs, surface page-checked findings without inferring any numbers.
+  const ready=full.filter(e=>e.metric||e.observed||e.result);
+  const rank=e=>({direct:0,calibration:1,gradient:2,unknown:3,trained:4}[e.prep]??3);
+  ready.sort((a,b)=>rank(a)-rank(b)||String(b.checked).localeCompare(String(a.checked))||b.date.localeCompare(a.date));
+  const area=node('div','','ccn-review-picks');
+  for(const [key,name] of Object.entries(dictionaries(word).modality)){
+   const e=ready.find(x=>x.modality===key);
+   if(!e)continue;
+   const params={reviewMonth:month,reviewPaper:e.id};
+   if(topic)params.topic=topic;
+   const jump=link(name+' · '+e.name+' →',(topic?'topic.html?':'index.html?')+new URLSearchParams(params)+
+    (topic?'#topic-monthly-review':'#view-updates'));
+   const item=node('div');
+   item.append(jump,node('span',dictionaries(word).prep[e.prep]),node('p',e.metric||e.observed||e.result));
+   area.append(item);
+  }
+  if(area.children.length)box.append(area);
+  return !!area.children.length;
+ }
+ function decisions(box,full,choices,month,topic,names,word,paper){
+  const valid=new Map(full.map(e=>[e.id+e.version,e]));
+  const cases=(choices||[]).filter(r=>valid.has(r.paper));
+  if(!cases.length)return highlights(box,full,month,topic,word);
+  const panel=node('div','','ccn-decision'),tabs=node('div','','ccn-decision-tabs');
+  tabs.setAttribute('role','group');tabs.setAttribute('aria-label',word('按研究问题切换','Research questions'));
+  const detail=node('div','','ccn-decision-body');
+  detail.setAttribute('aria-live','polite');
+  const buttons=cases.map((d,i)=>{
+   const b=node('button',d.label);
+   b.type='button';
+   b.addEventListener('click',()=>showCase(i));
+   tabs.append(b);return b;
+  });
+  function showCase(index){
+   const d=cases[index],item=valid.get(d.paper);
+   buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+   const copy=node('div','','ccn-decision-copy'),chart=node('div','','ccn-pairs');
+   const tag=node('div','','ccn-decision-tag');
+   tag.append(node('b',d.name),node('span',dictionaries(word).prep[item.prep]));
+   copy.append(tag,node('h4',d.question),node('p',d.claim,'ccn-conclusion'));
+   for(const [title,txt] of [[word('适用边界','Limits'),d.exception],[word('如何验证','Test'),d.test]]){
+    const p=node('p');p.append(node('b',title),node('span',txt));copy.append(p);
+   }
+   const jumps=node('div','','ccn-ai-links');
+   const params={reviewMonth:month,reviewPaper:item.id};
+   if(topic)params.topic=topic;
+   jumps.append(link(word('查看全文分析 →','Full analysis →'),
+    (topic?'topic.html?':'index.html?')+new URLSearchParams(params)+(topic?'#topic-monthly-review':'#view-updates')));
+   if(!topic){
+    const t=item.topics[0];
+    jumps.append(link((names[t]||t)+' →','topic.html?'+new URLSearchParams({topic:t,...params})+'#topic-monthly-review'));
+   }else jumps.append(link(word('本期洞察 →','Monthly →'),
+    'index.html?'+new URLSearchParams({reviewMonth:month,reviewPaper:item.id})+'#view-updates'));
+   copy.append(jumps);
+   chart.append(node('strong',d.setup));
+   for(const [label,unit,a,b,direction,page] of d.pairs){
+    const block=node('div','','ccn-pair');
+    const heading=node('div','','ccn-pair-heading');
+    const change=b-a,good=direction==='down'?change<0:change>0;
+    const abs=(unit==='%'&&a!==100)||unit==='分'||unit==='PPL'||a===0;
+    const diff=abs?Math.abs(change):Math.abs(change/a)*100;
+    const sign=change===0?'':change>0?'+':'−';
+    const delta=sign+Number(diff.toFixed(abs?3:1))+(abs?(unit==='%'?word(' 个百分点',' pp'):' '+unit):'%');
+    heading.append(node('span',label+(direction==='down'?' ↓':' ↑')),node('b',delta,good?'gain':change?'cost':''));
+    block.append(heading);
+    for(const [name,value] of [[d.base,a],[d.variant,b]]){
+     const line=node('div','','ccn-pair-line'),track=node('span'),fill=node('i');
+     fill.style.width=(100*value/(Math.max(a,b)||1))+'%';track.append(fill);
+     line.append(node('span',name),track,node('b',value+(unit==='%'||unit==='×'?'':' ')+unit));
+     block.append(line);
+    }
+    chart.append(block);
+   }
+   const sources=node('div','','ccn-pair-sources');
+   sources.append(node('span',word('作者实测 · 各指标独立刻度','Authors’ results · independent scales')));
+   for(const page of new Set(d.pairs.map(row=>row[5])))
+    sources.append(link('PDF p.'+page+' ↗','https://arxiv.org/pdf/'+d.paper+'#page='+page,true));
+   chart.append(sources);
+   detail.replaceChildren(copy,chart);
+  }
+  showCase(Math.max(0,cases.findIndex(c=>valid.get(c.paper).id===paper)));
+  if(cases.length>1)panel.append(tabs);
+  panel.append(detail);box.append(panel);return true;
+ }
  function card(item,month,topic,names,word){
   const box=node('details','','ccn-ai-item');
   box.dataset.reviewPaper=item.id;
@@ -96,6 +181,7 @@
   const params={reviewMonth:month,reviewPaper:item.id};
   if(topic)actions.append(link(word('回到本期洞察','Monthly review')+' →',
     'index.html?'+new URLSearchParams(params)+'#view-updates'));
+  else actions.append(link(word('本篇固定链接','Permalink'),'index.html?'+new URLSearchParams(params)+'#view-updates'));
   for(const id of item.topics){
    if(id===topic)continue;
    actions.append(link((names[id]||id)+' →',
@@ -134,7 +220,8 @@
   const terms=rows.map(r=>searchText(r).toLowerCase());
   function filter(){
    const words=(input.value||'').trim().toLowerCase().split(/\s+/);
-   matched=rows.filter((r,i)=>selects.every(({select,field})=>!select.value||r[field]===select.value)&&
+   matched=rows.filter((r,i)=>selects.every(({select,field})=>!select.value||
+    (field==='prep'&&select.value==='free'?['direct','calibration'].includes(r.prep):r[field]===select.value))&&
     words.every(w=>terms[i].includes(w)));
    page=0;paint();
   }
@@ -166,6 +253,10 @@
    if(Number.isInteger(value))counts.append(node('span',labels.status[id]+' '+value));
   }
   section.append(counts);box.append(section);
+  if(stats.interrupted||stats.needs_review){
+   section.append(node('span',word('其中 '+(stats.interrupted||0)+' 篇已保存进度，'+(stats.needs_review||0)+' 篇需另行核查',
+    (stats.interrupted||0)+' paused · '+(stats.needs_review||0)+' need review'),'ccn-ai-statnote'));
+  }
   if(file!=='fulltext-'+month+'.json')return;
   const queue=node('details','','ccn-ai-queue');
   const summary=node('summary',topic?word('查看专题候选论文与处理记录','Topic candidates & status'):
@@ -182,12 +273,15 @@
     if(!live())return;
     if(result.period!==month||!Array.isArray(result.rows))throw new Error('Ledger period mismatch');
     const rows=result.rows.filter(e=>inTopic(e,topic));
+    const order={resume:0,manual:1,retry:2,complete:3,queued:4,out_of_scope:5};
+    rows.sort((a,b)=>(order[a.stage]??6)-(order[b.stage]??6));
     body.replaceChildren();
     const download=link(word('下载全月处理记录（JSON）','Download all monthly records (JSON)'),asset(file));
     download.download=file;
     body.append(download);
     paged(body,rows,{word,size:12,placeholder:word('搜索论文、编号或处理原因','Search title, ID or reason'),
-     filters:[['status',word('全部状态','All statuses'),labels.status],['priority',word('全部方向','All domains'),labels.modality]],
+     filters:[['status',word('全部状态','All statuses'),labels.status],['priority',word('全部方向','All domains'),labels.modality],
+       ['stage',word('全部处理阶段','All stages'),{resume:word('等待续读','Resume'),retry:word('等待重试','Retry'),manual:word('需另行核查','Needs review')}]],
      searchText:e=>[e.id+e.version,e.title,e.reason,...e.topics.map(t=>names[t]||t)].join(' '),
      render:e=>{
       const row=node('div','','ccn-ai-record'),meta=node('div','','ccn-ai-meta');
@@ -197,6 +291,8 @@
       const safe=verified||(/^\d{4}\.\d{4,5}$/.test(e.id)&&e.url==='https://arxiv.org/abs/'+e.id);
       row.append(meta,safe?link(e.title+' · '+e.id+(verified?e.version:'')+' ↗',e.url,true):node('strong',e.title));
       if(e.reason)row.append(node('span',e.reason));
+      if(e.stage==='resume')row.append(node('span',word('已保存 '+e.saved_calls+' 次模型判断，下一轮接续处理。',e.saved_calls+' decisions saved for the next run.')));
+      if(e.stage==='manual')row.append(node('span',word('需另行核查，等待补证或新版本。','Needs evidence or a new revision.')));
       if(verified&&e.status==='complete'){
        const params=new URLSearchParams({reviewMonth:month,reviewPaper:e.id});
        if(topic)params.set('topic',topic);
@@ -210,17 +306,17 @@
    }
   });
  }
- function fullReviews(box,items,month,topic,names,word,paper){
+ function fullReviews(box,items,month,topic,names,word,paper,hasBrief){
   const labels=dictionaries(word);
   const rank=e=>({direct:0,calibration:1,unknown:2,gradient:3,trained:4}[e.prep]??2)*3+
    ({vision:0,text:1,other:2}[e.modality]??2);
   items.sort((a,b)=>Number(b.id===paper)-Number(a.id===paper)||rank(a)-rank(b)||b.date.localeCompare(a.date));
   const list=paged(box,items,{word,size:6,placeholder:word('搜索标题、方法、结论或编号','Search title, method, assessment or ID'),
-   filters:[['modality',word('全部方向','All domains'),labels.modality],['prep',word('全部训练条件','All preparation'),labels.prep]],
-   searchText:e=>[e.id+e.version,e.title,e.name,e.method,e.judgment,e.limit,e.result,e.test,...e.topics.map(t=>names[t]||t)].join(' '),
+   filters:[['modality',word('全部方向','All domains'),labels.modality],['prep',word('全部训练条件','All preparation'),{free:word('免训练 · 含校准，不含梯度','Training-free incl. calibration, no gradients'),...labels.prep}]],
+   searchText:e=>[e.id+e.version,e.title,e.name,e.method,e.judgment,e.limit,e.result,e.metric,e.observed,e.setup,e.test,...e.topics.map(t=>names[t]||t)].join(' '),
    render:(e,i)=>{
     const detail=card(e,month,topic,names,word);
-    detail.open=i===0;return detail;
+    detail.open=i===0&&(!hasBrief||paper===e.id);return detail;
    }});
   return list.querySelector('.ccn-ai-item');
  }
@@ -237,7 +333,10 @@
   const box=node('section','','ccn-ai-review');
   box.hidden=true;
   const word=(zh,en)=>locale==='en'?en:zh;
-  box.dataset.sectionLabel=word('AI 复核','AI review');
+  box.dataset.sectionLabel=word('关键实验对照','Key experiments');
+  box.dataset.sectionLabelEn='Key experiments';
+  const baseId=view==='home'?'report':'monthly';
+  if(view!=='topic')box.id=baseId+'-reading';
   parent.append(box);
   const slot={box,key};
   slots.set(parent,slot);
@@ -267,19 +366,33 @@
    const focused=items.findIndex(e=>e.id===paper);
    if(focused>0)items.unshift(...items.splice(focused,1));
    const head=node('header');
-   head.append(node('h3',selected+word(' · AI 复核',' · AI review')),
-    node('span',(tracked?'':items.length+word(' 篇 · ',' papers · '))+word('证据截至 ','Through ')+data.cutoff));
+   const hasExamples=full.some(e=>data.decisions?.some(r=>r.paper===e.id+e.version));
+   if(!hasExamples){box.dataset.sectionLabel='全文复核';box.dataset.sectionLabelEn='Full-text coverage';}
+   head.append(node('h3',selected+(hasExamples?word(' · 推理压缩关键实验',' · Key compression experiments'):word(' · AI 复核',' · AI review'))),
+    node('span',(tracked?'':items.length+word(' 篇 · ',' papers · '))+word('检索截至 ','Sources through ')+data.cutoff));
    box.append(head);
    const names=data.topic_names||index.topic_names||{};
    const targetTopic=view==='topic'?topic:'';
    let first,more,legacy=box;
    if(tracked){
+    const hasBrief=decisions(box,full,data.decisions,selected,targetTopic,names,word,paper);
+    if(full.length){
+     const title=node('div','','ccn-studies');
+     const lastRead=full.map(e=>e.checked).filter(Boolean).sort().pop();
+     title.append(node('strong',word('论文研读','Paper reviews')),
+      node('span',Object.entries(dictionaries(word).modality).map(([m,l])=>[l,full.filter(e=>e.modality===m).length])
+       .filter(([,n])=>n).map(([l,n])=>l+' '+n).join(' · ')));
+     if(lastRead)title.append(node('span',word('最近研读 ','Latest review ')+lastRead));
+     if(view!=='topic'){title.id=baseId+'-fulltexts';title.dataset.sectionId=title.id;
+      title.dataset.sectionLabel='论文研读';title.dataset.sectionLabelEn='Paper reviews';}
+     box.append(title);
+    }
     progress(box,stats,data.deep.ledger,selected,topic,names,word,live);
     box.append(node('p',full.length?word('免训练方案优先，需校准的单列。自动研读覆盖 PDF 可提取文字，纯图片表格可能遗漏。点击页码核查原文。实验结果来自作者，本站未复现。',
      'Training-free methods first. Automated reading covers extractable text and may miss figures. Follow page links for author evidence. No independent replication.'):
      word('暂无通过全文复核的论文。下方如有摘要或选段，仅供查找研究线索。',
       'No full-text reviews yet. Abstracts and excerpts are leads only.'),'ccn-ai-intro'));
-    if(full.length)first=fullReviews(box,full,selected,targetTopic,names,word,paper);
+    if(full.length)first=fullReviews(box,full,selected,targetTopic,names,word,paper,hasBrief);
     if(items.length){
      legacy=node('details','','ccn-ai-more');
      legacy.open=focused>=0;
@@ -302,6 +415,8 @@
    box.dataset.period=selected;
    box.hidden=false;
    document.dispatchEvent(new Event('lri:sections-changed'));
+   if(!paper&&view!=='topic'&&[box.id,baseId+'-fulltexts'].includes(location.hash?.slice(1)))
+    requestAnimationFrame(()=>{if(live())document.getElementById(location.hash.slice(1))?.scrollIntoView({block:'start'});});
    if(first&&first.dataset.reviewPaper===paper)requestAnimationFrame(()=>requestAnimationFrame(()=>{
     if(live()&&!box.closest?.('[hidden]')&&new URLSearchParams(location.search).get('reviewPaper')===paper)
      first.scrollIntoView?.({block:'start'});
