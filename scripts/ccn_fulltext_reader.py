@@ -21,7 +21,9 @@ def _rx(pattern):
 
 _LLM = _rx(r'\b(?:llms?|vlms?|mllms?|language models?|large multimodal models?|gptq|qwen\w*|'
            r'llama|mamba|gated deltanet|autoregressive decoding|kv[ -]cache|vision.language)\b')
-_VISION = _rx(r'\b(?:multi.modal|multimodal|vlms?|mllms?|audio|image|video|visual|vision.language)\b')
+_VISION = _rx(r'\b(?:multi.modal|multimodal|vlas?|vlms?|mllms?|audio|images?|video|visual|vision.language)\b')
+_MULTIMODAL_MODEL = _rx(r'\b(?:vlms?|vlas?|mllms?|vision.language|audio.language|'
+                        r'multi.?modal (?:large )?language model|llava|qwen[\w.-]*-vl)\b')
 _EXCLUDED = _rx(r'\b(?:protein|molecular|brain|robotic|drug discovery|image generation|time series|'
                 r'weather forecast|medical image|graph neural networks?|speech recognition)\b')
 _TRAIN_ONLY = _rx(r'\b(?:pre.training|pretraining|training throughput|optimizer states?|distributed training|'
@@ -51,6 +53,32 @@ _WEAKNESS = _rx(r'\b(?:limited to|limitation|cannot|fails?|failure|struggl\w*|'
                 r'not (?:yet |always )?(?:support\w*|evaluate\w*|generaliz\w*)|'
                 r'(?:remain|still|may be) (?:a )?(?:challenge|challenging|unclear|unexplored)|'
                 r'only (?:evaluate|tested|test|consider|support)\w*|sensitive to|trade.off)\b')
+# A caption or section pointer alone does not establish a comparison. Require an
+# action or outcome in the same sentence, even if the classifier would accept it.
+_EXPERIMENT_ACTION = _rx(
+    r'\b(?:compare[sd]?|evaluat(?:e[sd]?|ing)|measur(?:e[sd]?|ing)|test(?:s|ed)?|'
+    r'report(?:s|ed)?|conduct(?:s|ed)?|perform(?:s|ed)?|ablate[sd]?|find|found|'
+    r'show(?:s|ed)?|demonstrate[sd]?|reveal(?:s|ed)?|observe[sd]?|obtain(?:s|ed)?|'
+    r'achieve[sd]?|preserve[sd]?|retain(?:s|ed)?|exceed(?:s|ed)?|match(?:es|ed)?|'
+    r'outperform(?:s|ed)?|improve[sd]?|reduc(?:e[sd]?|ing)|drop(?:s|ped)?|'
+    r'increase[sd]?|decrease[sd]?|faster than|slower than)\b')
+_POSITIVE_COST = _rx(
+    r'\b(?:reduc\w*|mitigat\w*|avoid\w*|overcom\w*|without|negligible|little|remove\w*|'
+    r'eliminat\w*|no|less|lower|minimal|smaller|fewer|save\w*|minimi[sz]\w*|to limit)'
+    r'(?:\s+[\w-]+){0,4}\s+(?:overheads?|degradation|failures?|costs?|memory|'
+    r'computation|traffic|latency|regression|loss|delay)\b|'
+    r'\b(?:overhead|cost|degradation) (?:is|was|remains?) (?:negligible|zero|minimal)\b|'
+    r'\bto address this (?:failure|limitation)\b')
+_INCURRENCE = _rx(r'\b(?:overhead|incurs?|additional cost)\b')
+_COST_DOWNSIDE = _rx(r'\b(?:add(?:s|ed|itional)?|introduc\w*|impos\w*|incurs?|'
+                     r'increase[sd]?|penalty|higher|extra|non.?negligible|significant)\b')
+_GENERIC_CONSTRAINT = _rx(r'\b(?:excessive|excess|redundant|too many|uncompressed|'
+                          r'original|existing|previous|prior|baseline|conventional)\b')
+_TRADEOFF_CONDITION = _rx(r'\b(?:when|under|at the (?:expense|cost) of|lose[sd]?|'
+                          r'sacrifice[sd]?|decline[sd]?|lower|worse|however|but)\b')
+_BACKGROUND_METHOD = _rx(r'^(?:speculative decoding|token pruning|weight quantization|'
+                         r'knowledge distillation|quantization|pruning) '
+                         r'(?:accelerates|is|reduces|improves|typically|often)\b')
 _RISKS = [
     (_rx(r'long.context|sequence length|long.range|long sequences?'),
      '长序列', '将证据分别放在开头和中间，固定总长度后改变提问位置，检查退化是否集中在较早的证据上。'),
@@ -243,7 +271,7 @@ def _candidates(pool, sentence, page, role, title):
             score += 3
         pool[kind].append((score, page, sentence, quote, label, test))
 
-    if not _PRIOR.search(sentence) and _ACTION.search(sentence):
+    if not _PRIOR.search(sentence) and _ACTION.search(sentence) and not _BACKGROUND_METHOD.search(sentence):
         for i, (_, pattern, method, test) in enumerate(_BODY_RULES):
             hit = pattern.search(sentence)
             if hit:
@@ -253,7 +281,8 @@ def _candidates(pool, sentence, page, role, title):
                 add('method', hit, method, test, 6*(i<len(_SPECIFIC)+len(_MECHANISMS)) + 2*bool(pattern.search(title)))
                 break
     comparison = _COMPARE.search(sentence)
-    if comparison and not _rx(r'\b(?:against which|relative to (?:the|a) (?:number|size)|future work)\b').search(sentence):
+    if (comparison and _EXPERIMENT_ACTION.search(sentence)
+            and not _rx(r'\b(?:against which|relative to (?:the|a) (?:number|size)|future work)\b').search(sentence)):
         for pattern, label, test in _METRICS:
             metric = pattern.search(sentence)
             if metric:
@@ -261,7 +290,13 @@ def _candidates(pool, sentence, page, role, title):
                     + 7*bool(_measured(sentence)))
                 break
     weakness = _WEAKNESS.search(sentence)
-    if weakness and not _rx(r'\b(?:reduce|reduces|mitigate|avoid|overcome|without|negligible|little|remove|eliminate)(?:\s+\w+){0,4}\s+(?:overhead|degradation|failure)\b|to address this (?:failure|limitation)').search(sentence):
+    if weakness and _INCURRENCE.fullmatch(weakness.group()) and (
+            _POSITIVE_COST.search(sentence) or not _COST_DOWNSIDE.search(sentence)
+            or (_GENERIC_CONSTRAINT.search(sentence) and not author)):
+        weakness = None
+    if weakness and weakness.group().lower().startswith('trade') and not _TRADEOFF_CONDITION.search(sentence):
+        weakness = None
+    if weakness and not _POSITIVE_COST.search(sentence):
         for pattern, label, test in _RISKS:
             if pattern.search(sentence):
                 add('limit', weakness, label, test)
@@ -298,9 +333,43 @@ _PREP_CHECKS = {
 }
 
 
-def _verify(infer, title, pool, kind, excluded):
+def _surrounding(item, context):
+    """Keep the original candidate intact. Never borrow evidence from a neighbour."""
+    if not context:
+        return ''
+    _, page, sentence, quote, _, _ = item
+    body = context.get(page, '')
+    # A repeated quote can point to different experimental settings.
+    if body.count(sentence) != 1:
+        return ''
+    before, _, after = body.partition(sentence)
+    budget = min(210, (1130 - len(sentence.encode())) // 2)
+    if budget <= 0:
+        return ''
+    before = before.encode()[-budget:].decode('utf-8', 'ignore').strip()
+    after = after.encode()[:budget].decode('utf-8', 'ignore').strip()
+    safe = [label+part for label,part in (('Before: ',before),('After: ',after))
+            if part and not (_CMD.search(part) or _INJECT.search(part) or _BLOCK.search(part))]
+    return '\n'+'\n'.join(safe) if safe else ''
+
+
+def _verify(infer, title, pool, kind, excluded, context=None):
     # All blocks have already been classified. Rank excerpts across pages,
     # then check the selected candidate against its original complete sentence.
+    if context is not None:
+        # A second identical ranking at temperature zero cannot repair a refusal.
+        # Independently test more distinct sentences and provide bounded context
+        # from the same PDF page, never the abstract or bibliography.
+        for item in _best(pool[kind], excluded, 6):
+            material = ('Title: '+title+'\nReading: '+item[4]+'\nPassage: '+item[2]
+                        + _surrounding(item, context))
+            check = _ask(infer, 'Does the Passage itself support '+_CHECKS[kind]+
+                         '? Use neighbouring text only to check attribution. Y=yes. '
+                         'N=unclear, background, a caption alone, or a different method.',
+                         material, 'YN')
+            if check == 'Y':
+                return item
+        return None
     candidates = _best(pool[kind], excluded, 5)
     while candidates:
         by_letter = {chr(65+i):c for i,c in enumerate(candidates)}
@@ -324,14 +393,14 @@ def _verify(infer, title, pool, kind, excluded):
     return None
 
 
-def _preparation(infer, title, pool):
+def _preparation(infer, title, pool, context=None):
     # Never infer training-free operation from no mention of a training step.
     # A probe, calibration or auxiliary network may coexist with a frozen backbone.
     for key, desc in _PREP_CHECKS.items():
-        for item in _best(pool[key], (), 2):
+        for item in _best(pool[key], (), 3 if context is not None else 2):
             check = _ask(infer, 'Is the paper '+desc+
                          '? Y=yes, N=negated, uncertain, prior work or a different method.',
-                         'Title: '+title+'\nPassage: '+item[2], 'YN')
+                         'Title: '+title+'\nPassage: '+item[2]+_surrounding(item, context), 'YN')
             if check == 'Y':
                 return key,item[1]
     return 'unknown',0
@@ -365,6 +434,8 @@ def read_paper(row, doc, infer):
         return dict(state, reason='no_model')
     pool = defaultdict(list)
     body = []
+    retry = bool(row.get('retry'))
+    by_page = defaultdict(list)
     try:
         for page, mode, sentences in blocks:
             passage = ' '.join(sentences)
@@ -375,6 +446,8 @@ def read_paper(row, doc, infer):
             if mode != 'body':
                 continue
             body.append(passage)
+            if retry:
+                by_page[page].append(passage)
             for sentence in sentences:
                 _candidates(pool, sentence, page, role, title)
         if not body:
@@ -383,7 +456,10 @@ def read_paper(row, doc, infer):
         key = title+' '+' '.join(c[3] for c in _best(pool['method'], (), 4))
         # A video compression title often omits the model. Include body context and
         # require independent, positive evidence before excluding a candidate.
-        context=next((x for x in body if _LLM.search(x) and _TARGET.search(x)), '')
+        relevant = [x for x in body if _LLM.search(x) and _TARGET.search(x)]
+        if retry:
+            relevant.sort(key=lambda x:(bool(_AUTHOR.search(x)),bool(_ACTION.search(x))), reverse=True)
+        context = relevant[0] if relevant else ''
         sample=context.encode()[:700].decode('utf-8','ignore')
         scope = _ask(infer, 'What is the primary application? V=multimodal language model inference, '
                       'including image and video token compression. T=text language model inference. '
@@ -396,25 +472,34 @@ def read_paper(row, doc, infer):
             return dict(state, status='out_of_scope', reason='other_domain')
         if not supported or (scope=='O' and not known) or (unrelated and not known):
             return dict(state, reason='scope_uncertain')
-        state['modality'] = 'vision' if _VISION.search(key) or scope == 'V' or (
-            known and row.get('priority')=='vision') else 'text'
+        # A lone model vote is insufficient to classify a text-only LLM as a VLM.
+        # Look for multimodal information in the title or the authors' method.
+        is_vision = (_VISION.search(key) or (scope == 'V' and any(
+            _MULTIMODAL_MODEL.search(x) and _AUTHOR.search(x) for x in relevant))
+            or (known and row.get('priority')=='vision'))
+        state['modality'] = 'vision' if is_vision else 'text'
         if len(main.split()) < 70 or (len(pages) == 1 and not re.search(
                 r'(?im)^\s*(?:\d+[. ]*)?(?:introduction|method|experiments?)\b', pages[0])):
             return dict(state, reason='insufficient_body')
-        state['prep'],state['prep_page'] = _preparation(infer, title, pool)
+        context = {n:' '.join(parts) for n,parts in by_page.items()} if retry else None
+        state['prep'],state['prep_page'] = _preparation(infer, title, pool, context)
         selected, excluded = {}, set()
         for kind in _BUDGET:
             if not pool[kind]:
                 return dict(state, reason='missing_'+kind)
-            item = _verify(infer, title, pool, kind, excluded)
+            item = _verify(infer, title, pool, kind, excluded, context)
             if not item:
                 return dict(state, reason='unsupported_'+kind)
             selected[kind] = item
             excluded.add(item[2])
         # Do not publish a stitched-together verdict from unrelated experiments.
-        final = _ask(infer, 'Do these excerpts plausibly describe the same paper’s method, comparison '
-                     'and limitation? Y=yes, N=unrelated, contradictory, or background only.',
-                     'Title: '+title+'\n'+'\n'.join(k+': '+item[3] for k,item in selected.items()), 'YN')
+        # A retry checks the original sentences when short enough, not just
+        # isolated snippets. Long sentences were already checked individually.
+        final = _ask(infer, 'Do these excerpts describe the same paper’s method, comparison '
+                     'and limitation? Y=yes, N=uncertain, unrelated, contradictory, or background only.',
+                     'Title: '+title+'\n'+'\n'.join(
+                         k+': '+(item[2] if retry and len(item[2].encode())<=380 else item[3])
+                         for k,item in selected.items()), 'YN')
         if final != 'Y':
             return dict(state, reason='inconsistent_evidence')
         experiment=selected['experiment']

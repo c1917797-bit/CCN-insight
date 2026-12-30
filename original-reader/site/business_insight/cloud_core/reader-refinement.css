@@ -829,6 +829,11 @@ section.ccn-ai-review .ccn-decision-tabs button[aria-pressed=true]{background:#0
 .ccn-ai-review .ccn-studies{padding:15px 19px 0}
 .ccn-ai-review .ccn-studies strong{font-size:19px;color:#14354b}
 .ccn-ai-review .ccn-studies+.ccn-ai-progress{padding-top:7px}
+.ccn-ai-review .ccn-review-scope{display:flex;flex-wrap:wrap;gap:6px;padding:14px 19px 0}
+section.ccn-ai-review .ccn-review-scope button{color:#37566a;font-size:13px;font-variant-numeric:tabular-nums;line-height:1.45}
+section.ccn-ai-review .ccn-review-scope button[aria-pressed=true]:enabled{background:#006b66;color:white;border-color:#006b66}
+.ccn-ai-review .ccn-review-scope+.ccn-ai-filter{padding-top:9px}
+.ccn-ai-review .ccn-ai-origin{color:#41557a;font-weight:600}
 .ccn-ai-review .ccn-ai-statnote{font-size:13px;color:#476174}
 .ccn-ai-review .ccn-ai-queue-body .ccn-ai-filter{grid-template-columns:minmax(0,1fr) repeat(4,auto);padding-inline:0}
 @container(max-width:800px){
@@ -837,7 +842,12 @@ section.ccn-ai-review .ccn-decision-tabs button[aria-pressed=true]{background:#0
  section.ccn-ai-review .ccn-decision-tabs button{font-size:13px;padding:6px 1px}
  .ccn-ai-review .ccn-pairs{padding:12px}
  .ccn-ai-review .ccn-studies{padding:13px 12px 0}
+ .ccn-ai-review .ccn-review-scope{padding-inline:12px}
  .ccn-ai-review .ccn-ai-queue-body .ccn-ai-filter{grid-template-columns:repeat(2,minmax(0,1fr))}
  .ccn-ai-review .ccn-ai-queue-body .ccn-ai-filter input{grid-column:1/-1}
+}
+@container(max-width:540px){
+ .ccn-ai-review .ccn-review-scope{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ccn-ai-review .ccn-review-scope button:last-child,.ccn-ai-review .ccn-review-scope button:first-child:nth-last-child(2){grid-column:1/-1}
 }
 @media(max-width:760px){section.ccn-ai-review,.ccn-ai-review .ccn-studies{scroll-margin-top:165px}}

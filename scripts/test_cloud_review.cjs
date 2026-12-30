@@ -192,6 +192,7 @@ const watchdog = setTimeout(() => { throw new Error('Review render stalled'); },
   const scene=experimental.parent.querySelector('.ccn-decision');
   assert.ok(scene.textContent.includes('−25%')&&scene.textContent.includes('−1.8 个百分点'));
   assert.equal(scene.querySelectorAll('.ccn-pair-line').length,4);
+  assert.ok(scene.textContent.includes('编辑精选实验'));
   scene.querySelectorAll('button')[1].dispatch('click');
   assert.ok(scene.textContent.includes('第二组实验'));
   assert.ok(!scene.textContent.includes('同模型两组指标'));
@@ -224,6 +225,47 @@ const watchdog = setTimeout(() => { throw new Error('Review render stalled'); },
   const focus=reader({projection,search:'?reviewMonth='+dec+'&reviewPaper='+trained.id});
   await focus.show(dec);
   assert.equal(focus.parent.querySelector('.ccn-ai-item').dataset.reviewPaper,trained.id);
+
+  // The latest review date is scoped to the current issue and topic, not the paper's first submission.
+  const recent={...full(23),protocol:'pdf-v2',checked:jan+'-02',date:dec+'-01'};
+  const sameDay={...full(24,'direct','vision'),protocol:'page-review-v1',checked:recent.checked};
+  const older={...full(25,'trained'),protocol:'pdf-v1',checked:dec+'-29'};
+  const otherTopic={...full(26),topics:adjacent.topics,checked:jan+'-03',engine:'Qwen · PDF 全文分块研读'};
+  const many=Array.from({length:2052},(_,i)=>full(i+110,'direct','vision'));
+  const archive={deep:{...deep,total:2056,complete:2056,by_topic:{[kv]:{total:2055,complete:2055}}},
+    items:[...many,sameDay,recent,older,otherTopic,{...pendingItem,checked:jan+'-04'},{...primary,checked:jan+'-04'}]};
+  const live=reader({projection:archive,search:'?reviewMonth='+dec+'&reviewPaper='+older.id});
+  await live.show(dec);
+  const scope=()=>live.parent.querySelector('.ccn-review-scope').querySelectorAll('button');
+  const results=()=>live.parent.querySelector('.ccn-ai-list').children;
+  assert.equal(results()[0].dataset.reviewPaper,older.id,'Deep links outrank automatic ordering');
+  assert.equal(results().length,6);
+  assert.deepEqual(scope().map(b=>b.textContent),['全部全文 · 2056','云端自动研读 · 3','最近核对 2027-01-03 · 1']);
+  scope()[2].dispatch('click');
+  assert.equal(results().length,1);
+  assert.equal(results()[0].dataset.reviewPaper,otherTopic.id);
+  await live.show(dec,kv);
+  const [all,automatic,latest]=scope();
+  assert.equal(latest.textContent,'最近核对 2027-01-02 · 2');
+  latest.dispatch('click');
+  assert.equal(latest['aria-pressed'],'true');
+  assert.deepEqual(results().map(r=>r.dataset.reviewPaper),[recent.id,sameDay.id]);
+  assert.ok(results()[0].querySelector('.ccn-ai-origin'));
+  assert.equal(results()[1].querySelector('.ccn-ai-origin'),null);
+  assert.equal(results()[0].querySelector('.ccn-ai-metric'),null,'Do not invent a metric');
+  const training=live.parent.querySelectorAll('select')[1];
+  training.value='trained';training.dispatch('change');
+  assert.equal(results().length,0);
+  automatic.dispatch('click');
+  assert.equal(results().length,1);
+  assert.equal(results()[0].dataset.reviewPaper,older.id);
+  training.value='';training.dispatch('change');
+  assert.deepEqual(results().map(r=>r.dataset.reviewPaper),[recent.id,older.id]);
+  live.parent.querySelector('.ccn-ai-filter').querySelector('button').dispatch('click');
+  assert.equal(all['aria-pressed'],'true');
+  assert.equal(results()[0].dataset.reviewPaper,older.id);
+  await live.show(jan,kv);
+  assert.equal(live.parent.querySelector('.ccn-review-scope'),null);
   const waiting=reader({projection:{deep:{...deep,complete:0,by_topic:{[kv]:{total:1,complete:0,pending:1}}},items:[pendingItem]},
     ledger:{...ledger,period:jan}});
   await waiting.show(dec,kv);
@@ -234,5 +276,5 @@ const watchdog = setTimeout(() => { throw new Error('Review render stalled'); },
   assert.ok(broken.textContent.includes('重试'));
   await waiting.show(dec,'parameters-precision');
   waiting.expect(null);
-  console.log('PASS: monthly routing, exact topic, late replies, full-text progress, evidence links, filters and 1,000-row lazy ledger');
+  console.log('PASS: monthly routing, exact topic, late replies, evidence links, latest/automated filters across 2,056 reviews and 1,000-row lazy ledger');
 })().catch(err => { console.error(err); process.exitCode = 1; }).finally(() => clearTimeout(watchdog));

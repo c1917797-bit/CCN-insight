@@ -1,47 +1,57 @@
 name: Monthly CCN research
 on:
   schedule:
-    # 23:30 Beijing. Python checks the last calendar day, including leap years.
     - cron: '30 15 28-31 * *'
-    # Recover month-end releases, delayed announcements and late indexing.
     - cron: '17 3 4 * *'
-    # Build the month progressively. Resume unfinished full-text batches independently.
     - cron: '17 3 3,8,13,18,23,27 * *'
-    - cron: '37 0,6,12,18 * * *'
+    - cron: '37 */2 * * *'
   workflow_dispatch:
     inputs:
       month:
         description: 'UTC publication month (YYYY-MM). Leave blank for current month.'
         required: false
         type: string
+      resume:
+        description: 'Continue the scheduled full-text queue without refreshing sources'
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: ['.github/workflows/monthly.yml']
 
+# Hold the lock through publication. A push of the review policy replaces the old reader.
+concurrency:
+  group: ccn-source-collection
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 permissions:
   contents: read
 jobs:
   plan:
     if: github.repository == 'c1917797-bit/CCN-insight' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 30
     outputs:
       month: ${{ steps.date.outputs.month }}
       refresh: ${{ steps.date.outputs.refresh }}
+      base: ${{ steps.date.outputs.base }}
+      day: ${{ steps.date.outputs.day }}
+      lanes: ${{ steps.queue.outputs.lanes }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          ref: main
           persist-credentials: false
       - id: date
         env:
           REQUESTED: ${{ inputs.month }}
           TIMER: ${{ github.event.schedule }}
+          RESUME: ${{ inputs.resume }}
         run: |
           why=manual
           if [[ "$TIMER" == '30 15 28-31 * *' ]]; then why=closing; fi
           if [[ "$TIMER" == '17 3 4 * *' ]]; then why=catchup; fi
           refresh=yes
-          if [[ "$TIMER" == '37 0,6,12,18 * * *' ]]; then
+          if [[ "$TIMER" == '37 */2 * * *' || "$RESUME" == true ]]; then
             month=$(python3 scripts/ccn_fulltext.py --plan)
             refresh=no
           else
@@ -50,43 +60,66 @@ jobs:
           fi
           echo "refresh=$refresh" >> "$GITHUB_OUTPUT"
           echo "month=$month" >> "$GITHUB_OUTPUT"
+          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      - name: Refresh sources once per issue
+        if: steps.date.outputs.month != '' && steps.date.outputs.refresh == 'yes'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          MONTH: ${{ steps.date.outputs.month }}
+        run: python3 scripts/ccn_cloud_month.py --month "$MONTH"
+      - name: Freeze the queue and verify the reader
+        if: steps.date.outputs.month != ''
+        id: queue
+        env:
+          MONTH: ${{ steps.date.outputs.month }}
+          DAY: ${{ steps.date.outputs.day }}
+        run: |
+          python3 -m unittest discover -s scripts -p 'test_ccn_cloud_*.py'
+          node scripts/test_cloud_review.cjs
+          lanes=$(python3 scripts/ccn_review_pool.py plan --month "$MONTH" --day "$DAY")
+          echo "lanes=$lanes" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: steps.date.outputs.month != '' && steps.date.outputs.refresh == 'yes'
+        with:
+          name: issue-source
+          path: data/compression/cloud-monthly/${{ steps.date.outputs.month }}.json
+          if-no-files-found: error
+          retention-days: 2
   research:
     needs: plan
-    if: needs.plan.outputs.month != ''
+    if: needs.plan.outputs.month != '' && needs.plan.outputs.lanes != '[]'
     runs-on: ubuntu-latest
-    # Read-only collection may start while an older deployment is being checked.
-    concurrency:
-      group: ccn-source-collection
-      # Only a replacement of this workflow supersedes work under the previous policy.
-      cancel-in-progress: ${{ github.event_name == 'push' }}
-    timeout-minutes: 190
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        lane: ${{ fromJSON(needs.plan.outputs.lanes) }}
+    timeout-minutes: 99
     env:
       MONTH: ${{ needs.plan.outputs.month }}
+      DAY: ${{ needs.plan.outputs.day }}
+      LANE: ${{ matrix.lane }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         id: checkout
         timeout-minutes: 3
         continue-on-error: true
         with:
+          ref: ${{ needs.plan.outputs.base }}
           persist-credentials: false
       - name: Retry a timed-out source checkout
         if: steps.checkout.outcome != 'success'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         timeout-minutes: 4
         with:
+          ref: ${{ needs.plan.outputs.base }}
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.12'
-      - name: Test collection, evidence and both reader routes
-        run: |
-          python -m unittest discover -s scripts -p 'test_ccn_cloud_*.py'
-          node scripts/test_cloud_review.cjs
-      - name: Refresh sources and reconcile candidate versions
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         if: needs.plan.outputs.refresh == 'yes'
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: python scripts/ccn_cloud_month.py --month "$MONTH"
+        with:
+          name: issue-source
+          path: data/compression/cloud-monthly
       - name: Prepare isolated reviewer and PDF reader
         timeout-minutes: 9
         run: |
@@ -95,21 +128,56 @@ jobs:
             sudo apt-get -y install --no-install-recommends poppler-utils
           fi
           bash scripts/ccn_cloud_setup.sh
-      - name: Read versioned papers and save resumable per-paper progress
-        timeout-minutes: 161
+      - name: Read every page of the assigned versions and checkpoint after each paper
+        timeout-minutes: 79
+        env:
+          REFRESH: ${{ needs.plan.outputs.refresh }}
         run: |
-          # A new issue should go out promptly. The six-hourly queue processes the rest.
-          seconds=9000
-          if [[ "${{ needs.plan.outputs.refresh }}" == yes ]]; then seconds=1200; fi
-          if [[ "$GITHUB_EVENT_NAME" == push ]]; then seconds=300; fi
-          python -u scripts/ccn_fulltext.py --month "$MONTH" --seconds "$seconds"
-          python scripts/ccn_fulltext.py --month "$MONTH" --validate
+          seconds=4500
+          if [[ "$REFRESH" == yes ]]; then seconds=900; fi
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then seconds=360; fi
+          python3 -u scripts/ccn_review_pool.py read --month "$MONTH" --day "$DAY" --lane "$LANE" --seconds "$seconds" --folder "$RUNNER_TEMP/results"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: ${{ !cancelled() }}
+        with:
+          name: progress-${{ matrix.lane }}
+          path: ${{ runner.temp }}/results/part-${{ matrix.lane }}.json
+          if-no-files-found: error
+          retention-days: 2
+  assemble:
+    needs: [plan, research]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.month != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    env:
+      MONTH: ${{ needs.plan.outputs.month }}
+      DAY: ${{ needs.plan.outputs.day }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.plan.outputs.base }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        if: needs.plan.outputs.refresh == 'yes'
+        with:
+          name: issue-source
+          path: data/compression/cloud-monthly
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        if: needs.plan.outputs.lanes != '[]'
+        with:
+          pattern: progress-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/pool
+      - name: Check disjoint assignments and combine the available checkpoints
+        run: |
+          python3 scripts/ccn_review_pool.py merge --month "$MONTH" --day "$DAY" --folder "$RUNNER_TEMP/pool"
+          python3 scripts/ccn_fulltext.py --month "$MONTH" --validate
       - name: Validate report in a clean build
         run: |
-          python scripts/build.py
-          python scripts/verify.py
-          python scripts/verify_original_reader.py
-          python scripts/verify_agent_report.py
+          python3 scripts/build.py
+          python3 scripts/verify.py
+          python3 scripts/verify_original_reader.py
+          python3 scripts/verify_agent_report.py
           node scripts/test_reader_journey.cjs
           node scripts/test_paper_effects.cjs
           test -s "dist/monthly/$MONTH.html"
@@ -125,7 +193,8 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   publish:
-    needs: [plan, research]
+    needs: [plan, assemble]
+    if: ${{ !cancelled() && needs.assemble.result == 'success' }}
     runs-on: ubuntu-latest
     concurrency:
       group: ccn-monthly-publication
@@ -138,6 +207,8 @@ jobs:
       MONTH: ${{ needs.plan.outputs.month }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.plan.outputs.base }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: monthly-data
@@ -151,13 +222,13 @@ jobs:
           [[ $MONTH =~ ^20[0-9][0-9]-(0[1-9]|1[012])$ ]]
           file="data/compression/cloud-monthly/$MONTH.json"
           checkpoint="data/compression/fulltext/$MONTH.json"
-            # Keep unrelated main updates made during a long review; never overwrite newer evidence.
-            git fetch --no-tags --depth=1 origin refs/heads/main
-            if ! git diff --quiet HEAD FETCH_HEAD -- "$file" "$checkpoint" scripts/ccn_fulltext*.py scripts/ccn_cloud*.py scripts/ccn_inference_review.py .github/workflows/monthly.yml; then
+          # Keep unrelated main updates made during a long review; never overwrite newer evidence.
+          git fetch --no-tags --depth=1 origin refs/heads/main
+          if ! git diff --quiet HEAD FETCH_HEAD -- "$file" "$checkpoint" scripts/ccn_fulltext*.py scripts/ccn_cloud*.py scripts/ccn_inference_review.py scripts/ccn_review_pool.py .github/workflows/monthly.yml; then
               echo "::error::Newer inputs or review logic on main. Keeping the review artifact. Resume against main."
               exit 1
-            fi
-            git checkout --detach FETCH_HEAD
+          fi
+          git checkout --detach FETCH_HEAD
           for src in "cloud-monthly/$MONTH.json" "fulltext/$MONTH.json"; do
             test ! -L "$RUNNER_TEMP/ccn-month/$src"
             install -D -m 0644 "$RUNNER_TEMP/ccn-month/$src" "data/compression/$src"
@@ -178,6 +249,10 @@ jobs:
       revision: ${{ steps.commit.outputs.revision }}
   confirm:
     needs: [plan, publish]
+    permissions:
+      contents: read
+      actions: write
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 16
     env:
@@ -191,3 +266,8 @@ jobs:
       - name: Verify the new month and both live revisions
         run: |
           python3 scripts/ccn_cloud_check.py "$MONTH" "$REVISION"
+      - name: Start the full queue after a successful short rollout
+        if: github.event_name == 'push' && success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run monthly.yml --ref main -f resume=true

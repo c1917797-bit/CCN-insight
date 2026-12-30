@@ -46,38 +46,11 @@
    "checked": "2026-12-29",
    "checked_chunks": 63,
    "chunks": 63,
-   "evidence": [
-    {
-     "kind": "method",
-     "page": 2,
-     "text": "CAR-KV, a conditional visual KV selection and delivery framework"
-    },
-    {
-     "kind": "experiment",
-     "page": 10,
-     "text": "the median complete-answer latency (pooled over Q2 and"
-    },
-    {
-     "kind": "limit",
-     "page": 6,
-     "text": "To limit computational overhead, we restrict conditional selection"
-    }
-   ],
-   "judgment": "训练依赖尚不明确，暂不归入免训练基线。优先查删掉的区域是否恰好包含答案。若错误集中在小目标或短事件，先按局部证据分配预算，再考虑继续缩短序列。",
-   "limit": "第 6 页提示需要核查额外开销。计入预处理、筛选、重排及搬运，查看哪一档批量下端到端收益消失。",
-   "method": "关注视觉信息的筛选或压缩。",
-   "modality": "vision",
    "pages": 13,
-   "prep": "unknown",
-   "prep_page": 0,
    "protocol": "pdf-v1",
-   "reason": "verified",
+   "reason": "recheck",
    "sha256": "95e22f1948625858fb8b9defc5155d3d0ac9631e9e645dceedf22d9f999cb9b4",
-   "status": "complete",
-   "test": "第 10 页可核对时延或吞吐的对照。等保留量下检查小字、细节定位与跨帧事件，同时计入筛选耗时。",
-   "topics": [
-    "kv_cache-selection"
-   ],
+   "status": "pending",
    "version": "v2"
   },
   "2612.01154v1": {
@@ -85,38 +58,11 @@
    "checked": "2026-12-29",
    "checked_chunks": 76,
    "chunks": 76,
-   "evidence": [
-    {
-     "kind": "method",
-     "page": 2,
-     "text": "rate-distortion perspective for visual token compression, formulating it as"
-    },
-    {
-     "kind": "experiment",
-     "page": 14,
-     "text": "approach consistently demonstrates superior performance over the baseline."
-    },
-    {
-     "kind": "limit",
-     "page": 3,
-     "text": "excessive visual tokens incurs significant computational overhead, which"
-    }
-   ],
-   "judgment": "作者称无需训练，仍须检查是否依赖额外统计或预处理。优先查删掉的区域是否恰好包含答案。若错误集中在小目标或短事件，先按局部证据分配预算，再考虑继续缩短序列。",
-   "limit": "第 3 页提示需要核查视觉证据。按目标大小、镜头切换与字幕密度分桶，逐题核对原输入与压缩后的答案。",
-   "method": "关注视觉信息的筛选或压缩。",
-   "modality": "vision",
    "pages": 17,
-   "prep": "direct",
-   "prep_page": 2,
    "protocol": "pdf-v1",
-   "reason": "verified",
+   "reason": "recheck",
    "sha256": "5935199b145b9eb12eeb9c267c2a66a455c68e2cf22675c5eda00e673084a36e",
-   "status": "complete",
-   "test": "第 14 页可核对任务表现的对照。等保留量下检查小字、细节定位与跨帧事件，同时计入筛选耗时。",
-   "topics": [
-    "activations-selection"
-   ],
+   "status": "pending",
    "version": "v1"
   },
   "2612.01353v1": {
@@ -214,6 +160,7 @@
    "prep_page": 0,
    "protocol": "pdf-v1",
    "reason": "unsupported_method",
+   "retry": true,
    "sha256": "badbec70a5d1eaf0a0623ed9944e8e061de6408b18921bf8512767fd6bf02a67",
    "status": "pending",
    "version": "v1"
@@ -310,24 +257,50 @@
    "prep": "unknown",
    "protocol": "pdf-v1",
    "reason": "scope_uncertain",
+   "retry": true,
    "sha256": "8c5445aac92d322f6e60d442ac5696ea5852b6299c681dc820d83eb970b2e16e",
    "status": "pending",
    "version": "v2"
   },
   "2612.02036v1": {
-   "attempts": 1,
-   "checked": "2026-12-29",
-   "checked_chunks": 97,
-   "chunks": 97,
-   "evidence": [],
-   "modality": "vision",
+   "attempts": 2,
+   "checked": "2026-12-30",
+   "checked_chunks": 29,
+   "chunks": 29,
+   "evidence": [
+    {
+     "kind": "method",
+     "page": 6,
+     "text": "only means and scales are estimated online"
+    },
+    {
+     "kind": "experiment",
+     "page": 19,
+     "text": "SealKV K2V2 2.65 3.10 3.44"
+    },
+    {
+     "kind": "limit",
+     "page": 29,
+     "text": "counts the sealed region alone"
+    }
+   ],
+   "judgment": "先验证块均值能否独立改善现有量化器。固定 CPTC、旋转、保护窗口与 BF16 均值，在 Qwen3-8B、WikiText-2、每标量 3.125 位时，把因果累积均值改为块内均值，作者报告相对 BF16 的 KL 散度从 0.03279 降至 0.01917（第 25 页表 21）。这组等存储量对照支持局部统计的价值。吞吐增益还依赖解码内核和可承载并发。",
+   "limit": "64K RULER 上，K2V2 五项均分相比 BF16 只低 0.9 分，但变量跟踪从 87.8 降至 83.8（第 8 页表 3）。另在单张 H200 上测试 K4V4，单条 64K 输入的首词等待从 3.56 秒增至 4.53 秒。计入预填充后，生成 1K 和 16K 词元的峰值吞吐分别为 BF16 的 1.11 和 2.22 倍（第 21 页表 17–18）。此处卡型、位宽和计时范围均不同。",
+   "method": "Lijie Yang 等提出 SealKV。保留 BF16 前缀与近期词元，其余键值按 16 个词元一组，在旋转后减去各通道块均值，逐词元缩放残差并用短窗口网格编码（CPTC）压缩。注意力内核在寄存器中查表还原，按块补回均值。旋转和码本与模型无关，推理时只估计均值和尺度，无需训练或离线校准（第 4–6、26–28 页）。",
+   "modality": "text",
+   "observed": "作者用单张 H100 80GB、vLLM 0.16、Qwen3-8B 和 64K 上下文，以生成 616 和 104 个词元的耗时之差隔离 512 步解码。K2V2 在批量 1、4 下吞吐分别为同批 BF16 的 0.93、1.51 倍。各自取最优批量，峰值比达 3.44 倍（第 19 页表 14）。计入 BF16 前后缀与元数据后，64K 下整个 KV 缓存每个标量占 2.49 位，容量压缩 6.44 倍（第 29 页表 23）。",
    "pages": 29,
-   "prep": "unknown",
-   "prep_page": 0,
-   "protocol": "pdf-v1",
-   "reason": "unsupported_method",
+   "prep": "direct",
+   "prep_page": 26,
+   "protocol": "page-review-v1",
+   "reason": "verified",
    "sha256": "8ee0e966d56da95e23f05ad9b7abb7030a70ba75eca0e1a001cfbae673bce8e0",
-   "status": "pending",
+   "status": "complete",
+   "takeaway": "Qwen3-8B 单张 H100、64K 上下文，K2V2 相对 BF16 的解码吞吐在批量 1 降低 7%，批量 4 提升 51%。",
+   "test": "在目标硬件固定模型、引擎与请求，分别测单请求、相同并发和各自最大并发，记录首词时延、逐词时延、整题完成时间、实际 KV 字节与变量跟踪正确率。交叉比较块均值和累积均值、融合和独立解码。若低并发持续变慢，按上下文长度与并发选择启用条件。",
+   "topics": [
+    "kv_cache-precision"
+   ],
    "version": "v1"
   },
   "2612.03186v1": {
@@ -335,38 +308,11 @@
    "checked": "2026-12-29",
    "checked_chunks": 31,
    "chunks": 31,
-   "evidence": [
-    {
-     "kind": "method",
-     "page": 2,
-     "text": "Split VLA inference with language-guided vision-token selection."
-    },
-    {
-     "kind": "experiment",
-     "page": 5,
-     "text": "As ablations of the proposed score, Sec."
-    },
-    {
-     "kind": "limit",
-     "page": 5,
-     "text": "of them may degrade task success more than"
-    }
-   ],
-   "judgment": "作者称无需训练，仍须检查是否依赖额外统计或预处理。优先查删掉的区域是否恰好包含答案。若错误集中在小目标或短事件，先按局部证据分配预算，再考虑继续缩短序列。",
-   "limit": "第 5 页提示需要核查质量退化。将平均分拆成逐例变化，定位压缩后首次失败的输入类型与最低可接受预算。",
-   "method": "关注视觉信息的筛选或压缩。",
-   "modality": "vision",
    "pages": 6,
-   "prep": "direct",
-   "prep_page": 1,
    "protocol": "pdf-v1",
-   "reason": "verified",
+   "reason": "recheck",
    "sha256": "337c9e97524c17492098812ed6b803f4755e18a5e06f09aaabf53ba3c70ec121",
-   "status": "complete",
-   "test": "第 5 页可核对任务表现的对照。等保留量下检查小字、细节定位与跨帧事件，同时计入筛选耗时。",
-   "topics": [
-    "activations-selection"
-   ],
+   "status": "pending",
    "version": "v1"
   },
   "2612.03269v1": {
@@ -374,38 +320,11 @@
    "checked": "2026-12-29",
    "checked_chunks": 56,
    "chunks": 56,
-   "evidence": [
-    {
-     "kind": "method",
-     "page": 1,
-     "text": "First, we dynamically allocate token budgets across frames according"
-    },
-    {
-     "kind": "experiment",
-     "page": 2,
-     "text": "TimeTD achieves strong performance retention across multiple benchmarks."
-    },
-    {
-     "kind": "limit",
-     "page": 6,
-     "text": "or temporal novelty degrades performance across all Video-MME"
-    }
-   ],
-   "judgment": "训练依赖尚不明确，暂不归入免训练基线。优先查删掉的区域是否恰好包含答案。若错误集中在小目标或短事件，先按局部证据分配预算，再考虑继续缩短序列。",
-   "limit": "第 6 页提示需要核查视觉证据。按目标大小、镜头切换与字幕密度分桶，逐题核对原输入与压缩后的答案。",
-   "method": "把有限词元预算分配到不同位置或视频帧。",
-   "modality": "vision",
    "pages": 12,
-   "prep": "unknown",
-   "prep_page": 0,
    "protocol": "pdf-v1",
-   "reason": "verified",
+   "reason": "recheck",
    "sha256": "78e038a67df55d246a6f1291f2bfbf0c0405d0d729dffb2efa53fa21cd91134b",
-   "status": "complete",
-   "test": "第 2 页可核对任务表现的对照。固定总词元和抽帧设置，分别核对短事件、小目标和静态片段，计入预算分配开销。",
-   "topics": [
-    "activations-selection"
-   ],
+   "status": "pending",
    "version": "v1"
   },
   "2612.03576v1": {
@@ -420,6 +339,7 @@
    "prep_page": 1,
    "protocol": "pdf-v1",
    "reason": "inconsistent_evidence",
+   "retry": true,
    "sha256": "d0a0fc915f751b568f5b81b35375b928ad798e8408812c7507f05950e687e750",
    "status": "pending",
    "version": "v1"
@@ -429,38 +349,11 @@
    "checked": "2026-12-29",
    "checked_chunks": 108,
    "chunks": 108,
-   "evidence": [
-    {
-     "kind": "method",
-     "page": 2,
-     "text": "supervision for semantics-preserving visual token compression in long-video understanding."
-    },
-    {
-     "kind": "experiment",
-     "page": 2,
-     "text": "retention, Re2Re preserves accuracy and even outperforms uncompressed"
-    },
-    {
-     "kind": "limit",
-     "page": 7,
-     "text": "and frame masking underperforms our mixed masking strategy,"
-    }
-   ],
-   "judgment": "涉及参数训练，作为有训练成本的对照。优先查删掉的区域是否恰好包含答案。若错误集中在小目标或短事件，先按局部证据分配预算，再考虑继续缩短序列。",
-   "limit": "第 7 页提示需要核查视觉证据。按目标大小、镜头切换与字幕密度分桶，逐题核对原输入与压缩后的答案。",
-   "method": "关注视觉信息的筛选或压缩。",
-   "modality": "vision",
    "pages": 25,
-   "prep": "trained",
-   "prep_page": 2,
    "protocol": "pdf-v1",
-   "reason": "verified",
+   "reason": "recheck",
    "sha256": "1bae674309aac01e9eaac9424af3b76dfa2940e9d54f885caa0069168ea02e6d",
-   "status": "complete",
-   "test": "第 2 页可核对任务表现的对照。等保留量下检查小字、细节定位与跨帧事件，同时计入筛选耗时。",
-   "topics": [
-    "activations-selection"
-   ],
+   "status": "pending",
    "version": "v1"
   },
   "2612.04275v1": {
@@ -515,6 +408,7 @@
    "prep": "unknown",
    "protocol": "pdf-v1",
    "reason": "scope_uncertain",
+   "retry": true,
    "sha256": "37cd8928b5a59f6214846e0276a39d908fd611f6152c57ec7c12f0443562777c",
    "status": "pending",
    "version": "v1"
@@ -524,38 +418,11 @@
    "checked": "2026-12-29",
    "checked_chunks": 56,
    "chunks": 56,
-   "evidence": [
-    {
-     "kind": "method",
-     "page": 2,
-     "text": "training-free joint patch-token pruning framework for VLA models, performing"
-    },
-    {
-     "kind": "experiment",
-     "page": 6,
-     "text": "Performance and Efficiency Comparison with baselines."
-    },
-    {
-     "kind": "limit",
-     "page": 2,
-     "text": "This limitation would have a particularly negative impact"
-    }
-   ],
-   "judgment": "作者称无需训练，仍须检查是否依赖额外统计或预处理。优先查删掉的区域是否恰好包含答案。若错误集中在小目标或短事件，先按局部证据分配预算，再考虑继续缩短序列。",
-   "limit": "第 2 页提示需要核查视觉证据。按目标大小、镜头切换与字幕密度分桶，逐题核对原输入与压缩后的答案。",
-   "method": "关注稀疏表示能否减少实际计算。",
-   "modality": "vision",
    "pages": 12,
-   "prep": "direct",
-   "prep_page": 2,
    "protocol": "pdf-v1",
-   "reason": "verified",
+   "reason": "recheck",
    "sha256": "7979d2ff366ae67f42c10b22bd87a6e67ec3d608c9599270664b7cf3be928e0e",
-   "status": "complete",
-   "test": "第 6 页可核对任务表现的对照。相同质量下，检查实现是否跳过零值和空块，记录端到端耗时。",
-   "topics": [
-    "activations-selection"
-   ],
+   "status": "pending",
    "version": "v1"
   },
   "2612.05248v3": {
@@ -563,38 +430,11 @@
    "checked": "2026-12-29",
    "checked_chunks": 73,
    "chunks": 73,
-   "evidence": [
-    {
-     "kind": "method",
-     "page": 5,
-     "text": "effectively guide the allocation of a limited visual-token budget"
-    },
-    {
-     "kind": "experiment",
-     "page": 6,
-     "text": "first token (TTFT), and time per output token"
-    },
-    {
-     "kind": "limit",
-     "page": 3,
-     "text": "tq , and cannot rely on future frames"
-    }
-   ],
-   "judgment": "作者称无需训练，仍须检查是否依赖额外统计或预处理。优先查删掉的区域是否恰好包含答案。若错误集中在小目标或短事件，先按局部证据分配预算，再考虑继续缩短序列。",
-   "limit": "第 3 页提示需要核查视觉证据。按目标大小、镜头切换与字幕密度分桶，逐题核对原输入与压缩后的答案。",
-   "method": "把有限词元预算分配到不同位置或视频帧。",
-   "modality": "vision",
    "pages": 17,
-   "prep": "direct",
-   "prep_page": 2,
    "protocol": "pdf-v1",
-   "reason": "verified",
+   "reason": "recheck",
    "sha256": "baa96186d03e036e7d41f6193ef445b5668eb6fb65a9329e29f19644efdd0ead",
-   "status": "complete",
-   "test": "第 6 页可核对时延或吞吐的对照。固定总词元和抽帧设置，分别核对短事件、小目标和静态片段，计入预算分配开销。",
-   "topics": [
-    "activations-selection"
-   ],
+   "status": "pending",
    "version": "v3"
   },
   "2612.05432v1": {
@@ -609,6 +449,7 @@
    "prep_page": 16,
    "protocol": "pdf-v1",
    "reason": "unsupported_method",
+   "retry": true,
    "sha256": "a715b32af235e02fa95b037699588709d44f3fc26b962ec0271d2db4004b9e9b",
    "status": "pending",
    "version": "v1"
@@ -680,20 +521,86 @@
    "version": "v1"
   },
   "2612.05672v1": {
-   "attempts": 1,
-   "checked": "2026-12-29",
-   "checked_chunks": 49,
-   "chunks": 49,
-   "evidence": [],
-   "modality": "vision",
+   "attempts": 2,
+   "checked": "2026-12-30",
+   "checked_chunks": 10,
+   "chunks": 10,
+   "evidence": [
+    {
+     "kind": "method",
+     "page": 3,
+     "text": "no gradient update, no task labels"
+    },
+    {
+     "kind": "experiment",
+     "page": 6,
+     "text": "1.34× 93.80% 1.47× 94.90% 1.41× 94.30%"
+    },
+    {
+     "kind": "limit",
+     "page": 7,
+     "text": "Pruning with compensation stays inside the ±0.02"
+    }
+   ],
+   "judgment": "研究草稿子网时，应优先比较每秒最终接受的词元数。第 7 页图 4 在 CNN/DM 上逐项关闭组件，只有批量验证呈现明确正收益。裁剪加补偿的边际影响落在 ±0.02 倍的波动范围内，关闭动态路由最多改变 0.05 倍。表 II 的整体加速不能单独算给通道剪枝。",
+   "limit": "只验证了单卡、小批量、贪心解码。表 II 中 SWIFT、KnapSpec 等数值引自其他论文，缺少同机比较。第 7 页样本数仍用占位符，图 3 的部分点估计与表 II 略有出入，这里采用表 II。第 8 页将多卡并行与视觉语言模型列为后续研究。",
+   "method": "Bi-SSD 在目标模型内部寻找草稿子网，同时决定跳过哪些层、各保留层的 MLP 留多少通道、一次起草多少词元以及是否补偿。先用无标注提示采集激活统计，再将投影矩阵实际裁窄，按独立验证集的接受率和实测时延筛选。在线按已接受前缀长度、接受率和验证模型的分数差切换三档草稿，完整模型一次验证多个位置并写入缓存。全程没有梯度更新，离线校准和搜索仍有成本（第 2–6 页）。",
+   "modality": "text",
+   "observed": "作者报告，单张 A6000 48 GB、FP16、批量 1、贪心生成 512 个词元时，Qwen1.5-14B 相对同机自回归解码在 CNN/DM、GSM8K、XSum 上分别加速 1.34、1.47、1.41 倍。表 II 列出的草稿接受率分别为 93.80%、94.90%、94.30%。测试中提交的序列与自回归输出逐词元一致（第 6–7 页）。",
    "pages": 10,
    "prep": "calibration",
    "prep_page": 3,
-   "protocol": "pdf-v1",
-   "reason": "unsupported_experiment",
+   "protocol": "page-review-v1",
+   "reason": "verified",
    "sha256": "88b5a1a851671767bcd90305f0cdb205699804d1268c6782dcf111e1db5b92a2",
-   "status": "pending",
+   "status": "complete",
+   "takeaway": "Bi-SSD 用完整模型审核裁剪后的草稿。在 CNN/DM 上，最清晰的增益来自一次验证多个位置。单独裁剪加补偿的贡献落在测量噪声内。",
+   "test": "在同一模型和提示集上固定验证内核，依次比较仅跳层、跳层加真实通道裁剪、再加补偿和动态路由。逐请求记录有效接受长度、草稿耗时、批量验证耗时、完整生成耗时和输出一致率。提高并发后重新比较，并把离线搜索成本折算到每次请求。",
+   "topics": [
+    "parameters-selection"
+   ],
    "version": "v1"
+  },
+  "2612.06109v2": {
+   "attempts": 1,
+   "checked": "2026-12-30",
+   "checked_chunks": 17,
+   "chunks": 17,
+   "evidence": [
+    {
+     "kind": "method",
+     "page": 4,
+     "text": "RSPrune is a training-free visual token pruning method"
+    },
+    {
+     "kind": "experiment",
+     "page": 8,
+     "text": "reducing latency by 84.5% and FLOPs by 55.8%"
+    },
+    {
+     "kind": "limit",
+     "page": 8,
+     "text": "InternVL3-8B [35] drops from 45.6% to 43.5%"
+    }
+   ],
+   "judgment": "值得先复现“移除后，问题相关位置的注意力输出变化多大”这一评分。在相同 80% 剪枝率下，单用图文相似度、注意力、移除敏感度及完整方案的 XLRS-Bench 准确率分别为 48.5%、50.0%、50.6%、50.8%（第 7 页表 3）。移除评分与简单注意力之间相差 0.6 个百分点，完整方案再多 0.2 个百分点。论文未给出这些差值的置信区间，仍需逐题配对核验。",
+   "limit": "三套遥感任务的 47.1% 总均分混用了 80% 和 70% 两种剪枝率（第 12 页）。统一剪去 80% 时，MME-RS 计数正确率为 28.1%，仍低于三成。剪去 90% 时，InternVL3-8B 的 XLRS-Bench 准确率从 45.6% 降至 43.5%，LRS-VQA 上 Qwen3-VL-8B 也从 32.5% 降至 30.5%（第 7–8 页表 2、4）。",
+   "method": "Sihang Zhao 等提出 RSPrune。在冻结的 Qwen3-VL 视觉编码器中，用第 17 层的图文相似度选出与问题相关的查询，复用第 18 层的注意力投影，估计移除某组图块对这些查询输出的影响。按语义相关性和邻域覆盖收益，贪心保留成组的图块。第 18 层仍完整计算，第 19 层起缩短序列。默认参数无需训练或梯度打分（第 4–5、9、12 页）。",
+   "modality": "vision",
+   "observed": "作者在 NVIDIA H200 NVL、BF16、Qwen3-VL-8B-Instruct 上测试。图像等比缩放到最多 2048² 像素，单视图，贪心解码至多 32 个词元。XLRS-Bench 上剪去 80% 视觉词元，准确率从 50.38% 到 50.79%，作者报告平均推理时延降低 84.5%，从视觉编码计至回答解码，包含选择开销，未含图像预处理。计算量从 102.3 降至 45.2 TFLOPs，按算子形状估算（第 7–8、12–13 页）。",
+   "pages": 17,
+   "prep": "direct",
+   "prep_page": 4,
+   "protocol": "page-review-v1",
+   "reason": "verified",
+   "sha256": "45cce39be24066a466f5efe744d72f71f2991c6ebe6887d645da193740c0356a",
+   "status": "complete",
+   "takeaway": "在 XLRS-Bench 上，Qwen3-VL-8B 剪掉 80% 视觉词元，准确率从 50.38% 到 50.79%，作者报告平均推理时延降低 84.5%。",
+   "test": "固定图像缩放、批量与输出长度，在同一剪枝层比较相似度、注意力、移除评分及完整方案。记录视觉编码、分组打分、选择和解码时延，将结果按物体密度、计数、跨区域关联分组。若相邻小目标经常漏数，先缩小覆盖半径或保留更多词元，再判断时延收益能否保留。",
+   "topics": [
+    "activations-selection"
+   ],
+   "version": "v2"
   },
   "2612.08134v1": {
    "attempts": 1,
@@ -749,6 +656,7 @@
    "prep_page": 32,
    "protocol": "pdf-v1",
    "reason": "unsupported_method",
+   "retry": true,
    "sha256": "26daec701e393e39f7dbe7bb7bc014690748fc3d503354a2e645710b341be479",
    "status": "pending",
    "version": "v1"
@@ -765,6 +673,7 @@
    "prep_page": 19,
    "protocol": "pdf-v1",
    "reason": "unsupported_method",
+   "retry": true,
    "sha256": "0584918c0a4a45a515db2406027a8413085463755db61f254921c8d3332e3ead",
    "status": "pending",
    "version": "v1"
@@ -789,6 +698,7 @@
    "prep_page": 2,
    "protocol": "pdf-v1",
    "reason": "unsupported_experiment",
+   "retry": true,
    "sha256": "b9cd0752f3100ef1b744b4c5f8927ee151f26b03be0b0befb85553f14810b58e",
    "status": "pending",
    "version": "v1"
@@ -804,6 +714,7 @@
    "prep": "unknown",
    "protocol": "pdf-v1",
    "reason": "scope_uncertain",
+   "retry": true,
    "sha256": "69067eb1ca37a6a64b4b31ffbf7700a8a30b7e370a1f160eeab5dc5c55bedce8",
    "status": "pending",
    "version": "v1"
@@ -819,6 +730,7 @@
    "prep": "unknown",
    "protocol": "pdf-v1",
    "reason": "scope_uncertain",
+   "retry": true,
    "sha256": "fcad7f1b82cfb71fd3a2912504fb18bccd842ec6ddd824599786604bbc253ede",
    "status": "pending",
    "version": "v1"
@@ -910,38 +822,11 @@
    "checked": "2026-12-29",
    "checked_chunks": 50,
    "chunks": 50,
-   "evidence": [
-    {
-     "kind": "method",
-     "page": 2,
-     "text": "a training-free activation sparsity method for looped language models."
-    },
-    {
-     "kind": "experiment",
-     "page": 9,
-     "text": "LoopDAS achieves lower perplexity than existing baselines on"
-    },
-    {
-     "kind": "limit",
-     "page": 2,
-     "text": "less computation and incurs less memory traffic when"
-    }
-   ],
-   "judgment": "先核算校准成本和样本依赖。先检查物理张量是否变小、内核是否跳过被删计算。稀疏掩码或名义秩只能描述结构。",
-   "limit": "第 2 页提示需要核查额外开销。计入预处理、筛选、重排及搬运，查看哪一档批量下端到端收益消失。",
-   "method": "关注稀疏表示能否减少实际计算。",
-   "modality": "vision",
    "pages": 12,
-   "prep": "calibration",
-   "prep_page": 5,
    "protocol": "pdf-v1",
-   "reason": "verified",
+   "reason": "recheck",
    "sha256": "3ffdf0aee7bbda8c4f3912bb1fec709dd97682192c9a2e88adba99aa12343b41",
-   "status": "complete",
-   "test": "第 9 页可核对任务表现的对照。相同质量下，检查实现是否跳过零值和空块，记录端到端耗时。",
-   "topics": [
-    "activations-selection"
-   ],
+   "status": "pending",
    "version": "v1"
   },
   "2612.18227v1": {
@@ -956,6 +841,7 @@
    "prep_page": 1,
    "protocol": "pdf-v1",
    "reason": "inconsistent_evidence",
+   "retry": true,
    "sha256": "becb714ffd78a47fb50b62fb5889d73865754183d28bf73ebead2865f608f099",
    "status": "pending",
    "version": "v1"
@@ -965,39 +851,11 @@
    "checked": "2026-12-29",
    "checked_chunks": 70,
    "chunks": 70,
-   "evidence": [
-    {
-     "kind": "method",
-     "page": 4,
-     "text": "ReBasis, a training-free recurrent state compression method that adapts"
-    },
-    {
-     "kind": "experiment",
-     "page": 8,
-     "text": "Qwen maintains Dense-level accuracy at rank 15, but"
-    },
-    {
-     "kind": "limit",
-     "page": 8,
-     "text": "aggressive compression can degrade both accuracy and generation"
-    }
-   ],
-   "judgment": "作者称无需训练，仍须检查是否依赖额外统计或预处理。优先测状态更新占整步解码的比例。若主要耗时仍在权重读取或完整注意力层，缩小状态更可能改善容量。",
-   "limit": "第 8 页提示需要核查质量退化。将平均分拆成逐例变化，定位压缩后首次失败的输入类型与最低可接受预算。",
-   "method": "关注序列状态如何影响长上下文推理。",
-   "modality": "text",
    "pages": 17,
-   "prep": "direct",
-   "prep_page": 4,
    "protocol": "pdf-v1",
-   "reason": "verified",
+   "reason": "recheck",
    "sha256": "2dcdec365932f02917ec3613348409361d39fe8fcff3a91f8b5ad37f1cf91c95",
-   "status": "complete",
-   "test": "第 8 页可核对任务表现的对照。把状态更新和整步解码分开计时，长序列还要检查误差累积。",
-   "topics": [
-    "kv_cache-compact_architecture",
-    "kv_cache-factorization"
-   ],
+   "status": "pending",
    "version": "v1"
   },
   "2612.33367v1": {
@@ -1053,44 +911,47 @@
    "prep_page": 2,
    "protocol": "pdf-v1",
    "reason": "unsupported_limit",
+   "retry": true,
    "sha256": "67fdc43005c4e6962cf88b21646ca3b7ae728bbaec29aeb4ba667742714d5a72",
    "status": "pending",
    "version": "v1"
   },
   "2612.33969v1": {
-   "attempts": 1,
-   "checked": "2026-12-29",
-   "checked_chunks": 47,
-   "chunks": 47,
+   "attempts": 2,
+   "checked": "2026-12-30",
+   "checked_chunks": 10,
+   "chunks": 10,
    "evidence": [
     {
      "kind": "method",
-     "page": 8,
-     "text": "We introduced Event-Structured Visual Memory Compression, a training-free method"
+     "page": 3,
+     "text": "The current observation is preserved in full"
     },
     {
      "kind": "experiment",
-     "page": 8,
-     "text": "ScanQA answer-quality comparison on 4,675 questions under the"
+     "page": 7,
+     "text": "666 13.81 296.62 271.52 14.55 4.10 11.77"
     },
     {
      "kind": "limit",
-     "page": 2,
-     "text": "demonstrate its performance-efficiency trade-off through navigation, question-answering, and"
+     "page": 8,
+     "text": "Ours 51.89 42.91 67.18 55.25 5.98"
     }
    ],
-   "judgment": "作者称无需训练，仍须检查是否依赖额外统计或预处理。优先查删掉的区域是否恰好包含答案。若错误集中在小目标或短事件，先按局部证据分配预算，再考虑继续缩短序列。",
-   "limit": "第 2 页提示需要核查质量退化。将平均分拆成逐例变化，定位压缩后首次失败的输入类型与最低可接受预算。",
-   "method": "关注视觉信息的筛选或压缩。",
+   "judgment": "优先验证保留完整当前帧的做法，再比较筛选算法。在 RTX PRO 6000 上，未启用体素剪枝的 StreamVLN v1.3 在 R2R-CE 未见环境验证集的 1,839 次导航中，视觉词元从 1,764 降到 666 后，EVMC 的成功率从基线的 56.61% 升到 59.33%，但按路径长度加权的成功率只从 50.35% 升到 50.42%（表 1）。同样保留 666 个词元，VisPruner 仅把裁剪范围改为历史帧，成功率就从 42.69% 升到 56.44%（表 4）。若只和连当前帧一起裁剪的方案比，容易高估新选择器的贡献。",
+   "limit": "保留当前帧也有压缩上限。R2R-CE 上继续减到 509 个词元，成功率降至 52.58%（表 1）。沿用 666 个词元换到 RxR-CE 的 3,669 次导航，EVMC 的成功率 51.89% 低于完整模型的 54.48%（表 5）。作者在同一 R2R-CE 验证集比较了 10 个新颖度比例，再选定表现最好的 40%（图 5）。默认值可直接使用，跨场景收益仍需独立验证。",
+   "method": "EVMC 用于视觉语言导航，冻结模型，复用已编码的视觉特征。默认完整保留当前帧的 196 个词元，再从最近 16 帧中选出 8 个锚点。每轮选帧时，先看当前视野与已选帧还缺哪些局部细节，再按每帧新颖度最高的 40% 词元的均值排序。锚点按时间分段，每段先留一个代表词元，余下的名额由锚点和中间帧的词元跨段竞争，一共保留 470 个历史词元。这个过程不需更新权重或额外运行视觉编码器。",
    "modality": "vision",
+   "observed": "表 2 中记忆刷新时延从 397.75 降至 296.62 毫秒，平均模型时延从 285.37 降至 271.52 毫秒，按完整导航用时计算的帧率从 3.94 升至 4.10。表 3 中允许中间帧参与筛选，成功率为 59.33%，只在锚点帧中选则为 53.02%。",
    "pages": 10,
    "prep": "direct",
-   "prep_page": 2,
-   "protocol": "pdf-v1",
+   "prep_page": 3,
+   "protocol": "page-review-v1",
    "reason": "verified",
    "sha256": "0f2f687e296e4f9e903716383c3b159a2457992521a4c6bab9aac28d4ca8ca2d",
    "status": "complete",
-   "test": "第 8 页可核对任务表现的对照。等保留量下检查小字、细节定位与跨帧事件，同时计入筛选耗时。",
+   "takeaway": "EVMC 保留当前视野、只压缩历史。StreamVLN 在 R2R-CE 上的刷新时延下降 25.4%，端到端帧率从 3.94 升至 4.10，换到 RxR-CE 后成功率比未压缩模型低 2.59 个百分点。",
+   "test": "固定模型、视觉编码器和 666 个词元预算，交叉比较是否完整保留当前帧、是否允许中间帧参与筛选。用独立场景锁定新颖度比例，按门牌短暂出现、重复走廊和连续转向分组。分别统计导航成功率、路径效率、刷新与非刷新步时延、完整任务耗时，并记录事件相似度矩阵的峰值内存。若只在刷新步变快，先评估刷新频率能否带来整段导航收益。",
    "topics": [
     "activations-selection"
    ],
@@ -1183,38 +1044,11 @@
    "checked": "2026-12-29",
    "checked_chunks": 65,
    "chunks": 65,
-   "evidence": [
-    {
-     "kind": "method",
-     "page": 3,
-     "text": "Speculative decoding accelerates autoregressive generation by proposing candidate token"
-    },
-    {
-     "kind": "experiment",
-     "page": 8,
-     "text": "We compare the benchmark’s native harness against LiveDraft"
-    },
-    {
-     "kind": "limit",
-     "page": 7,
-     "text": "and their form degrades steeply as coverage grows."
-    }
-   ],
-   "judgment": "作者称无需训练，仍须检查是否依赖额外统计或预处理。优先查删掉的区域是否恰好包含答案。若错误集中在小目标或短事件，先按局部证据分配预算，再考虑继续缩短序列。",
-   "limit": "第 7 页提示需要核查质量退化。将平均分拆成逐例变化，定位压缩后首次失败的输入类型与最低可接受预算。",
-   "method": "关注草稿生成与目标模型验证的分工。",
-   "modality": "vision",
    "pages": 15,
-   "prep": "direct",
-   "prep_page": 2,
    "protocol": "pdf-v1",
-   "reason": "verified",
+   "reason": "recheck",
    "sha256": "1d2dd8e358b0ed92216104c5d0a2a3969a493f31d6f52975d839643458c79f00",
-   "status": "complete",
-   "test": "第 8 页可核对任务表现的对照。核对草稿是否另训，计入验证和被拒绝词元的耗时。",
-   "topics": [
-    "kv_cache-sharing"
-   ],
+   "status": "pending",
    "version": "v1"
   },
   "2612.40712v2": {
@@ -1229,6 +1063,7 @@
    "prep_page": 0,
    "protocol": "pdf-v1",
    "reason": "unsupported_method",
+   "retry": true,
    "sha256": "ca91f5a6128d1bd9883fae353aaadf0f733a86021cf209d555de7e045147e5fd",
    "status": "pending",
    "version": "v2"
@@ -1245,6 +1080,7 @@
    "prep_page": 16,
    "protocol": "pdf-v1",
    "reason": "inconsistent_evidence",
+   "retry": true,
    "sha256": "73b4d7b34d6926d17f20bdd473d0f661139214aa04b1b4eef1c632a5c4245534",
    "status": "pending",
    "version": "v1"
@@ -1254,39 +1090,11 @@
    "checked": "2026-12-29",
    "checked_chunks": 68,
    "chunks": 68,
-   "evidence": [
-    {
-     "kind": "method",
-     "page": 4,
-     "text": "two core operations, KV-NMS pruning and salient KV promotion,"
-    },
-    {
-     "kind": "experiment",
-     "page": 2,
-     "text": "Comparison of KV memory designs for streaming video"
-    },
-    {
-     "kind": "limit",
-     "page": 8,
-     "text": "Maintenance incurs no cost at 64 frames because"
-    }
-   ],
-   "judgment": "训练依赖尚不明确，暂不归入免训练基线。优先查删掉的区域是否恰好包含答案。若错误集中在小目标或短事件，先按局部证据分配预算，再考虑继续缩短序列。",
-   "limit": "第 8 页提示需要核查视觉证据。按目标大小、镜头切换与字幕密度分桶，逐题核对原输入与压缩后的答案。",
-   "method": "关注如何选择和保留历史缓存。",
-   "modality": "vision",
    "pages": 20,
-   "prep": "unknown",
-   "prep_page": 0,
    "protocol": "pdf-v1",
-   "reason": "verified",
+   "reason": "recheck",
    "sha256": "54ff5a55a2adf89648b1d8275fb04efd8f6917d25707593d57a62c16051497c5",
-   "status": "complete",
-   "test": "第 2 页可核对空间占用的对照。检查长文末段的早期证据取回率，计入检索、重排与外存代价。",
-   "topics": [
-    "kv_cache-selection",
-    "kv_cache-kv_eviction"
-   ],
+   "status": "pending",
    "version": "v1"
   },
   "2612.44438v1": {
@@ -1301,6 +1109,7 @@
    "prep_page": 3,
    "protocol": "pdf-v1",
    "reason": "unsupported_method",
+   "retry": true,
    "sha256": "b805bbd246dcfd3367f8b9aab9b54b211c0a90892d96cfcb58f4572e1460b461",
    "status": "pending",
    "version": "v1"

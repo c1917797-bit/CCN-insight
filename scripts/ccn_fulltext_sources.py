@@ -50,12 +50,21 @@ def _identity(row):
     return key, version
 
 
+def slot_delay(now, lane, width):
+    """Space PDF starts across CI workers, including retries, on an absolute UTC grid."""
+    if not 0 <= lane < width <= 8:
+        raise ValueError('Invalid reader slot')
+    return (5 * lane - now) % (5 * width)
+
+
 def _request(url):
     global _READY
     with _LOCK:
         delay = _READY - time.monotonic()
         if delay > 0:
             time.sleep(delay)
+        if os.getenv('CCN_READERS'):
+            time.sleep(slot_delay(time.time(), int(os.environ['CCN_LANE']), int(os.environ['CCN_READERS'])))
         started = time.monotonic()
         _READY = started + GAP
         req = Request(url, headers={'User-Agent': 'CCN-Insight/1.0 (+https://github.com/c1917797-bit/CCN-insight)',
@@ -201,13 +210,19 @@ def _fetch(row, directory):
             except SourceError as exc:
                 if exc.code == 'missing_poppler':
                     raise
-    url = 'https://arxiv.org/pdf/' + key + version
+    host = 'export.arxiv.org' if os.getenv('CCN_READERS') else 'arxiv.org'
+    url = 'https://' + host + '/pdf/' + key + version
     for attempt in range(2):
         try:
             data = _request(url)
             result = _parse(data, key, version)
             break
         except SourceError as exc:
+            # The export archive sometimes redirects a version to its canonical PDF.
+            # The destination is derived locally, never from a Location header.
+            if not attempt and host == 'export.arxiv.org' and exc.code in ('redirect','http_404','http_502','http_504','network','timeout'):
+                url = 'https://arxiv.org/pdf/' + key + version
+                continue
             if attempt or exc.code not in ('network', 'timeout', 'rate_limited', 'truncated',
                                             'http_500', 'http_502', 'http_504', 'missing_pages',
                                             'needs_ocr', 'parse_failed', 'unverified_version'):

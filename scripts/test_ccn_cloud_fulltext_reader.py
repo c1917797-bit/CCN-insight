@@ -141,6 +141,66 @@ class ReaderTests(unittest.TestCase):
         result=read_paper(dict(study,known=True),dict(META,pages=BODY[:2]),OfflineEngine(scope='O'))
         self.assertEqual(result['reason'],'missing_limit')
 
+    def test_caption_or_section_pointer_is_not_an_experiment(self):
+        for line in ('Performance and Efficiency Comparison with baselines.',
+                     'As ablations of the proposed score, Sec. 3 describes the training.',
+                     'Comparison of KV memory designs for streaming video understanding.'):
+            with self.subTest(line=line):
+                result = review([BODY[0], '3 Experiments\n'+line, *BODY[2:]], OfflineEngine())
+                self.assertEqual(result['reason'], 'missing_experiment')
+
+    def test_savings_and_background_do_not_count_as_limitations(self):
+        for line in ('Our approach uses less computation and incurs less memory traffic when decoding.',
+                     'Maintenance incurs no cost at 64 frames because all tokens are retained.',
+                     'Excessive visual tokens incur significant computational overhead.',
+                     'Our results demonstrate the performance-efficiency trade-off through navigation.',
+                     'The computation overhead remains negligible for our method on H100.'):
+            with self.subTest(line=line):
+                result = review([*BODY[:3], 'Appendix A\n'+line], OfflineEngine())
+                self.assertEqual(result['reason'], 'missing_limit')
+        cost = 'Our selector incurs additional memory overhead when the context is very long.'
+        self.assertEqual(review([*BODY[:3], 'Appendix A\n'+cost], OfflineEngine())['status'],'complete')
+
+    def test_background_explanation_does_not_establish_novel_method(self):
+        line = 'Speculative decoding accelerates autoregressive generation by proposing candidate tokens.'
+        result = review([BODY[0].replace(METHOD,line), *BODY[1:]], OfflineEngine())
+        self.assertEqual(result['reason'], 'missing_method')
+
+    def test_modality_requires_more_than_a_classifier_vote(self):
+        row = dict(ROW, title='Looped language models for text generation')
+        replace = lambda x:x.replace('visual','text').replace('video','text').replace('vision','large')
+        pages = [replace(p) for p in BODY]
+        result = read_paper(row, {**META,'pages':pages}, OfflineEngine(scope='V'))
+        self.assertEqual(result['modality'], 'text')
+
+    def test_retry_uses_other_sentences_and_same_page_context(self):
+        # A first review tests two passages. Only the third offers clear attribution.
+        lines = [
+            'We compare task accuracy against the dense model on identical inputs for every trial.',
+            'We compare task accuracy against the dense model for our second trial.',
+            'We compare task accuracy against the dense model for an independent replication.',
+        ]
+        pages = [BODY[0], '3 Experiments\n'+' '.join(lines)+' This is our paired setting.', *BODY[2:]]
+        class Attributed(OfflineEngine):
+            def __call__(self,prompt,grammar):
+                answer = super().__call__(prompt, grammar)
+                if 'an actual comparison' in prompt and 'Passage:' in prompt:
+                    return 'Y' if 'After: This is our paired setting.' in prompt else 'N'
+                return answer
+        self.assertEqual(review(pages, Attributed())['reason'], 'unsupported_experiment')
+        engine=Attributed()
+        result=read_paper(dict(ROW, retry=True),dict(META,pages=pages),engine)
+        self.assertEqual(result['status'], 'complete', result)
+        self.assertEqual(len(engine.blocks),result['chunks'])
+        self.assertEqual(result['evidence'][1]['page'],2)
+        self.assertTrue(all(len(p.encode())<2048 for p in engine.calls))
+        checks=[p for p in engine.calls if 'Passage:' in p and 'an actual comparison' in p]
+        self.assertEqual(len(checks),3)
+        self.assertTrue(all('Earlier work' not in p and 'Abstract' not in p for p in checks))
+        denied=read_paper(dict(ROW,retry=True),dict(META,pages=pages),
+                          OfflineEngine(refuse='an actual comparison'))
+        self.assertEqual(denied['reason'],'unsupported_experiment')
+
     def test_exclude_non_inference(self):
         for title in ['Protein structure prediction', 'Distributed training for large language models']:
             row = {**ROW,'title':title}

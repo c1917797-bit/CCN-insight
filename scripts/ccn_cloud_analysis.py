@@ -158,7 +158,8 @@ def _engine(folder):
             else:
                 raise TimeoutError('Model did not start')
             def infer(prompt, grammar):
-                body=json.dumps(dict(prompt=prompt,grammar=grammar,temperature=0,n_predict=2,stream=False)).encode()
+                body=json.dumps(dict(prompt=prompt,grammar=grammar,temperature=0,n_predict=2,
+                                     cache_prompt=True,stream=False)).encode()
                 req=Request(host+'/completion',data=body,headers={'Content-Type':'application/json'})
                 with opener.open(req,timeout=60) as response:
                     return json.loads(response.read(65536))['content'].strip()

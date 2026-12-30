@@ -15,9 +15,9 @@ from ccn_cloud_month import ROOT,DATA,TOPICS,FORBIDDEN,validate
 from ccn_inference_review import categories,match,TRAINING
 
 ENGINE='Qwen2.5-1.5B · PDF 全文分块研读'
-PROTOCOL='pdf-v1'
+PROTOCOL='pdf-v2'
 PAGE_PROTOCOL='page-review-v1'
-PROTOCOLS={PROTOCOL:ENGINE,PAGE_PROTOCOL:'Codex · PDF 逐页研读'}
+PROTOCOLS={PROTOCOL:ENGINE,'pdf-v1':ENGINE,PAGE_PROTOCOL:'Codex · PDF 逐页研读'}
 DIRECTORY='data/compression/fulltext'
 LABELS={'direct':'未发现新增训练要求','calibration':'需要校准','gradient':'需要反向计算','trained':'需要额外训练','unknown':'训练依赖待核'}
 STATUS=('complete','queued','pending','unavailable','out_of_scope')
@@ -160,6 +160,9 @@ def validate_record(key,r):
         raise ValueError('Bad checkpoint')
     if not isinstance(r['attempts'],int) or r['attempts']<1 or date.fromisoformat(r['checked'])>datetime.now(timezone.utc).date():
         raise ValueError('Bad attempt')
+    if 'roles' in r and (not re.fullmatch('[MELTX]{0,30000}',r['roles']) or
+                         not re.fullmatch('[a-f0-9]{64}',r['parser'])):
+        raise ValueError('Bad reading cache')
     if not re.fullmatch(r'[a-z0-9_-]{1,60}',r['reason']) or not set(r.get('topics',[]))<=set(TOPICS):
         raise ValueError('Bad classification')
     if 'partial' in r and (len(r['partial'])>10000 or any(not re.fullmatch('[a-f0-9]{64}',k) or
@@ -200,16 +203,20 @@ def due(row,state,today):
     if rec.get('consecutive',1)>=2 and rec['reason'].startswith(('missing_method','missing_limit','missing_experiment',
             'unsupported_','inconsistent_evidence','needs_ocr','scope_uncertain','insufficient_body','unverified_version')):
         return False
-    if rec.get('reason')=='partial':return True
+    if rec.get('reason') in ('partial','recheck'):return True
+    if rec.get('body_attempts',0)>=3:return False
+    if rec.get('body_attempts') and rec['status']=='pending':
+        return today>=date.fromisoformat(rec['checked'])
     return (today-date.fromisoformat(rec['checked'])).days>=min(28,2**min(5,rec['attempts']-1))
 
 def order(batch,state,today):
     """Alternate modalities, resume interrupted reads and rotate retries behind unseen work."""
     ready=[r for r in batch if due(r,state,today)]
-    partial,untouched,retry=[],defaultdict(list),[]
+    partial,recheck,untouched,retry=[],[],defaultdict(list),[]
     for r in ready:
         rec=existing(r,state)
         if rec.get('reason')=='partial':partial.append(r)
+        elif rec.get('reason')=='recheck':recheck.append(r)
         elif rec:retry.append(r)
         else:untouched[r['tier'],r['priority']].append(r)
     work=[]
@@ -221,12 +228,14 @@ def order(batch,state,today):
         work.extend(g[i] for i in range(max(map(len,slots))) for g in slots if i<len(g))
     retry.sort(key=lambda r:(existing(r,state)['checked'],existing(r,state)['attempts']))
     mixed=list(partial)
-    while work or retry:
-        mixed.extend(work[:8]);del work[:8]
+    while work or retry or recheck:
+        if recheck:
+            mixed.extend(recheck[:3]);del recheck[:3]
+        mixed.extend(work[:6]);del work[:6]
         if retry:mixed.append(retry.pop(0))
     return mixed
 
-REASON.update(verified='已逐块检查正文，核对方法、实验对照和局限。',other_domain='全文核对后判定不属于模型推理压缩。',
+REASON.update(recheck='原证据待重新核对，暂不计入通过。',verified='已逐块检查正文，核对方法、实验对照和局限。',other_domain='全文核对后判定不属于模型推理压缩。',
               insufficient_body='正文过短，需核对是否有缺页。',scope_uncertain='与推理压缩的关联需要再核对。',
               rate_limited='全文来源暂时限流。',missing_pages='页数校验未通过。',needs_ocr='存在图片页，需文字识别或人工核对。',
               invalid_reply='模型回复格式异常。',inference_failed='模型本轮未能完成处理。',
@@ -268,7 +277,7 @@ def project(root,d,catalog,review,notes):
             elif not due(row,state,date.max):stage='manual'
             else:stage='retry'
         if status=='complete':visible['priority']=rec['modality']
-        visible.update(stage=stage, saved_calls=len(rec.get('partial',{})))
+        visible.update(stage=stage, saved_calls=max(len(rec.get('partial',{})),len(rec.get('roles',''))))
         visible.update(version=version,url='https://arxiv.org/abs/'+key,status=status,topics=rec.get('topics',row['topics']),
                        reason=REASON.get(rec.get('reason',status),REASON.get(status,'待复核')),checked=rec.get('checked',''),
                        pages=rec.get('pages',0),chunks=rec.get('chunks',0),checked_chunks=rec.get('checked_chunks',0),
@@ -281,7 +290,8 @@ def project(root,d,catalog,review,notes):
             old.pop(row['id'],None)
         if status!='complete':
             continue
-        item=dict(visible,level='fulltext',paper=key,engine=PROTOCOLS[rec['protocol']],name=row['title'].split(': ')[0],training=LABELS[rec['prep']])
+        item=dict(visible,level='fulltext',paper=key,engine=PROTOCOLS[rec['protocol']],protocol=rec['protocol'],
+                  name=row['title'].split(': ')[0],training=LABELS[rec['prep']])
         item.update({k:rec[k] for k in ('method','judgment','limit','test','evidence','sha256','modality')})
         if rec.get('observed'):item['observed']=rec['observed']
         previous=old.pop(row['id'],{})
@@ -318,19 +328,44 @@ def process(row,previous,doc,infer,deadline,today):
     v=doc['version']
     common=dict(checked=today.isoformat(),attempts=previous.get('attempts',0)+1,sha256=doc['sha256'],
                 protocol=PROTOCOL,version=v)
-    saved=dict(previous.get('partial',{})) if previous.get('sha256')==doc['sha256'] and previous.get('protocol')==PROTOCOL else {}
+    same=previous.get('sha256')==doc['sha256'] and previous.get('protocol')==PROTOCOL
+    saved=dict(previous.get('partial',{})) if same else {}
+    legacy=(previous.get('partial',{}) if previous.get('protocol')=='pdf-v1'
+            and previous.get('sha256')==doc['sha256'] else {})
+    # Bind the short role vector to the exact inputs and reader implementation.
+    # Partial papers additionally keep checked prompt hashes, never PDF content.
+    reader=Path(__file__).with_name('ccn_fulltext_reader.py')
+    signature=hashlib.sha256(reader.read_bytes()+json.dumps([row['title'],doc['pages']],ensure_ascii=False).encode()).hexdigest()
+    cached=previous.get('roles','') if same and previous.get('parser')==signature else ''
+    roles=[]
+    attempt=previous.get('body_attempts',0) if same else 0
+    common.update(body_attempts=attempt)
+    retry=attempt>0 or previous.get('reason')=='recheck' or previous.get('retry',False)
     def resume(prompt,grammar):
+        classify=grammar=='root ::= "M" | "E" | "L" | "T" | "X"'
+        if classify and len(roles)<len(cached):
+            roles.append(cached[len(roles)])
+            return roles[-1]
         h=hashlib.sha256((PROTOCOL+'\0'+grammar+'\0'+prompt).encode()).hexdigest()
-        if h in saved:return saved[h]
-        if time.monotonic()>=deadline:raise CarryForward
-        answer=infer(prompt,grammar)
+        old_key=hashlib.sha256(('pdf-v1\0'+grammar+'\0'+prompt).encode()).hexdigest() if legacy and classify else ''
+        if h in saved:answer=saved[h]
+        elif old_key in legacy:answer=legacy[old_key]
+        else:
+            if time.monotonic()>=deadline:raise CarryForward
+            answer=infer(prompt,grammar)
         if re.fullmatch('[A-Za-z0-9]{1,4}',answer):
             saved[h]=answer
+        if classify and answer in list('MELTX'):roles.append(answer)
         return answer
     try:
-        result=read_paper(dict(row,version=v),doc,resume)
+        result=read_paper(dict(row,version=v,retry=retry),doc,resume)
     except CarryForward:
-        return dict(common,status='pending',reason='partial',partial=saved,pages=len(doc['pages']),calls=len(saved))
+        return dict(common,status='pending',reason='partial',partial=saved,pages=len(doc['pages']),
+                    parser=signature,roles=''.join(roles),calls=max(len(roles),len(saved)),retry=retry)
+    if result['checked_chunks']==result['chunks'] and result['chunks']>0:
+        common['body_attempts']+=1
+        if result['status']=='pending' and common['body_attempts']<3:
+            result.update(parser=signature,roles=''.join(roles))
     if result['status']=='complete':
         inferred=result.pop('method_topics',[])
         topics=row['topics'] if row.get('known') else inferred or row['topics']
@@ -341,9 +376,9 @@ def process(row,previous,doc,infer,deadline,today):
             result['topics']=topics
     return dict(common,**result)
 
-def execute(d,state,batch,today,infer,fetch,seconds):
+def execute(d,state,batch,today,infer,fetch,seconds,*,assigned=None,save=None):
     deadline=time.monotonic()+seconds
-    ready=order(batch,state,today)
+    ready=order(batch,state,today) if assigned is None else assigned
     print(f"::notice::{d['period']} candidates {len(batch)}, due {len(ready)}",flush=True)
     counts=Counter()
     for r in ready:
@@ -358,8 +393,8 @@ def execute(d,state,batch,today,infer,fetch,seconds):
         except SourceError as e:
             result=dict(status='unavailable',reason=e.code,checked=today.isoformat(),protocol=PROTOCOL,
                         attempts=previous.get('attempts',0)+1,version=r['version'])
-            if previous.get('partial'):
-                result.update(sha256=previous['sha256'],partial=previous['partial'])
+            if previous.get('partial') or previous.get('roles'):
+                result.update({k:previous[k] for k in ('sha256','partial','roles','parser','body_attempts','retry') if k in previous})
         except (ValueError,TypeError,KeyError,OSError) as exc:
             print('::warning::Review failed validation',key,type(exc).__name__)
             result=dict(status='pending',reason='invalid_evidence',checked=today.isoformat(),protocol=PROTOCOL,
@@ -368,9 +403,10 @@ def execute(d,state,batch,today,infer,fetch,seconds):
         if result['reason']==previous.get('reason') and result['status']!='complete':
             result['consecutive']=previous.get('consecutive',1)+1
         state['records'][key]=result
+        if save:save(key,result)
         counts[result['reason']]+=1
         print(key,result['status'],result['reason'],result.get('pages',0),result.get('checked_chunks',0),flush=True)
-        if result['reason'] in ('rate_limited','missing_poppler','partial'):break
+        if result['reason'] in ('rate_limited','http_403','missing_poppler','partial'):break
         if sum(counts.get(c,0) for c in ('inference_failed','invalid_reply'))>=3:break
     print('::notice::Full text outcomes '+json.dumps(counts,sort_keys=True),flush=True)
 
@@ -402,7 +438,7 @@ def main():
     args=p.parse_args()
     now=datetime.now(timezone.utc)
     if args.plan:
-        print(todo(ROOT,now.date(),now.date().toordinal()*4+now.hour//6))
+        print(todo(ROOT,now.date(),now.date().toordinal()*12+now.hour//2))
         return
     state=load_state(ROOT,args.month)
     d=read_month(ROOT,args.month)
