@@ -279,8 +279,9 @@ const watchdog = setTimeout(() => { throw new Error('Review render stalled'); },
     condition:'模型规模不同',test:'同一模型配对',revise:'延迟无变化则改判',
     sources:[{paper:one.id+'v1',page:8,note:'第一篇的对照'},{paper:two.id+'v1',page:7,note:'另一专题的反例'}]};
   const second={...claim,question:'另一个研究问题',kind:'automatic',topic:adjacent.topics[0]};
-  const issue={items:[one,two,trained],decisions:[brief],
-    deep:{...deep,total:38,complete:3,scanned:9,focused:2,queued:27,pending:4,
+  const openCase={...trained,study_status:{state:'retry',detail:'校准数据尚需补证',next:'2026-12-31'}};
+  const issue={items:[one,two,openCase],decisions:[brief],
+    deep:{...deep,total:38,complete:3,scanned:9,focused:2,queued:27,pending:4,references:0,awaiting_focus:1,
       by_topic:{[kv]:{total:13,complete:2,focused:1,scanned:7,pending:5,queued:6}}},
     synthesis:[claim,second,
       {...claim,sources:[claim.sources[0],{...claim.sources[1],page:99}]},
@@ -304,6 +305,11 @@ const watchdog = setTimeout(() => { throw new Error('Review render stalled'); },
   assert.equal(firstClaim.querySelectorAll('.ccn-judgment-links').length,2);
   assert.ok(firstClaim.querySelectorAll('a').some(a=>a.href==='https://arxiv.org/pdf/'+one.id+'v1#page=8'));
   const focusedButtons=view.querySelector('.ccn-review-scope').querySelectorAll('button');
+  assert.ok(view.textContent.includes('1 篇待复核或补证'));
+  focusedButtons.find(b=>b.textContent==='待复核与补证 · 1').dispatch('click');
+  assert.equal(view.querySelector('.ccn-ai-list').children.length,1);
+  assert.ok(view.querySelector('.ccn-ai-list').textContent.includes('校准数据尚需补证 2026-12-31'));
+  assert.equal(view.querySelector('.ccn-ai-list').querySelector('.ccn-algorithm'),null);
   assert.equal(focusedButtons[1].textContent,'重点精读 · 2');
   focusedButtons[1].dispatch('click');
   assert.equal(view.querySelector('.ccn-ai-list').children.length,2);

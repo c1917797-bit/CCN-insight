@@ -273,7 +273,10 @@ class FullTextQueueTests(unittest.TestCase):
         folder=self.root/queue.DIRECTORY
         folder.mkdir(parents=True)
         for reason in ('prep_conflict','prep_unconfirmed','no_measurement'):
-            assessment=dict(policy=queue.study_rules.POLICY,checked=TODAY.isoformat(),reason=reason,attempts=1)
+            assessment=dict(policy=queue.study_rules.POLICY,checked=TODAY.isoformat(),reason=reason,attempts=1,
+                            version=record['version'],sha256=record['sha256'])
+            if reason=='no_measurement':
+                assessment['preparation']={k:record[k] for k in ('prep','prep_page','modality')}
             st=dict(period=MONTH,records={self.key:dict(record,assessment=assessment)})
             (folder/(MONTH+'.json')).write_text(json.dumps(st),encoding='utf8')
             old=dict(id=paper()['id'],paper=self.key,editorial=True,judgment='旧判断')

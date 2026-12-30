@@ -47,6 +47,23 @@ HINTS=[
 def route(text):
     return [t for t,pattern in HINTS if re.search(pattern,text,re.I)][:1]
 
+def prep_rank(value,external=False):
+    if external:
+        value={'online':'direct','calib':'calibration','grad':'gradient','fit':'trained'}.get(value,'unknown')
+    return ('unknown','direct','calibration','gradient','trained').index(value)
+
+def rescued_topic(title,proof):
+    """Require agreement between a specific workload and its verified method, never a title alone."""
+    for topic,task,action in (
+        ('activations-selection',r'\b(?:video|vlm|mllm)\b',r'\bkey[- ]?frame selection\b'),
+        ('activations-selection',r'\bprompt compression\b',r'\b(?:segment|template|token) pruning\b'),
+        ('kv_cache-compact_architecture',r'\bkv[- ]?cach(?:e|ing)\b',r'\breuses? (?:\S+ ){0,3}(?:entries|keys|prefixes|blocks)\b'),
+        ('kv_cache-compact_architecture',r'\bkv[- ]?cache (?:reuse|construction)\b',r'\bconstructs? the kv cache\b'),
+        ('parameters-selection',r'\b2:4 (?:sparsity|pruning)\b',r'\b2:4 pruning\b')):
+        if re.search(task,title,re.I) and re.search(action,proof,re.I):
+            return [topic]
+    return []
+
 def method_topics(sentence,code):
     specific={
         'spectral-tail':'activations-selection','visual-budget':'activations-selection',
@@ -125,6 +142,13 @@ def inventory(root,d,catalog):
             pool[i]=dict(id=i,version=study['paper'][len(i):],date=study['date'],event='first',kind='paper',
                          title=study['name'],tag='other',lanes=[])
     rechecks=defaultdict(dict)
+    assignments=defaultdict(dict)
+    assignments_file=root/'data/compression/cloud-review-notes'/(d['period']+'.json')
+    if assignments_file.is_file():
+        for paper,note in json.loads(assignments_file.read_text('utf8')).items():
+            number,sep,suffix=paper.partition('v')
+            if note.get('topics') and set(note['topics'])<=set(TOPICS):
+                assignments[number][sep+suffix]=note['topics']
     for paper,note in study_rules.notes(root,d['period'],'rechecks',{}).items():
         number,sep,suffix=paper.partition('v')
         if (not PAPER.fullmatch(number) or not VER.fullmatch(sep+suffix)
@@ -154,6 +178,10 @@ def inventory(root,d,catalog):
         # A recheck is authoritative only for the exact edition and PDF bytes.
         if i in rechecks:
             batch[-1]['reviewed_versions']=rechecks[i]
+        if i in assignments:
+            batch[-1]['assigned_topics']=assignments[i]
+        if i in catalog:
+            batch[-1]['catalog_prep']={s['paper'][len(i):]:s['prep'] for _,_,s in catalog[i]}
     return sorted(batch,key=lambda r:(r['tier'],not bool(r['topics']),not r['known'],r['event']!='first',r['id']))
 
 def load_state(root,month):
@@ -230,7 +258,16 @@ def lookup(key,state):
     return {}
 
 def existing(row,state):
-    return lookup(row['id']+row['version'],state)
+    rec=lookup(row['id']+row['version'],state)
+    # A repaired topic must reach the reader as well as the website.
+    if rec.get('status')=='pending' and rec.get('reason')=='no_topic' and rec.get('evidence'):
+        topics=row.get('assigned_topics',{}).get(rec['version']) or row.get('topics')
+        if not topics:
+            topics=rescued_topic(row['title'],next(e['text'] for e in rec['evidence'] if e['kind']=='method'))
+        if topics:
+            rec=dict(rec,status='complete',reason='verified',topics=topics)
+            validate_record(row['id']+rec['version'],rec)
+    return rec
 
 
 def focus_due(row,state,day):
@@ -259,6 +296,8 @@ def due(row,state,today):
     rec=existing(row,state)
     if not rec or rec.get('protocol') not in PROTOCOLS:return True
     if rec['status'] in ('complete','out_of_scope'):return False
+    if rec['reason']=='invalid_title' and not rec.get('body_attempts') and rec.get('attempts',1)<4:
+        return True
     if rec['reason']=='ocr_evidence':return False
     if rec['reason']=='no_topic' and rec.get('evidence'):return False
     if rec.get('consecutive',1)>=2 and rec['reason'].startswith(('missing_method','missing_limit','missing_experiment',
@@ -307,11 +346,54 @@ for k,label in [('method','方法'),('experiment','实验对照'),('limit','局�
     REASON['missing_'+k]='尚未找到能定位的'+label+'证据。'
     REASON['unsupported_'+k]=label+'的证据未通过归因核对。'
 
+GAPS={
+    'prep_conflict':'正文对训练依赖的描述仍有冲突，需区分主方法与对照实验。',
+    'catalog_conflict':'本次判断与同版专题记录的训练要求不同。',
+    'prep_unconfirmed':'尚未确认是否需要校准、反向打分或额外训练。',
+    'scope_uncertain':'正文尚不能确认模型类型与推理任务。',
+    'interrupted':'本轮时限已到，已保存进度。',
+    'algorithm_unconfirmed':'实验数据已核，核心运算、公式或复杂度仍需补证。',
+    'no_measurement':'尚未提取到能与实验条件对应的定量结果。',
+    'measurement_unconfirmed':'实验条件、对照或指标数值仍需交叉核对。',
+    'weak_limit':'需定位作者方法的适用边界或失败案例。',
+    'limit_unconfirmed':'尚不能确认负面结果属于作者方法。',
+    'method_unconfirmed':'需区分作者的核心方法、基线与消融设置。',
+    'source_mismatch':'复读版本、文件或页数不一致。',
+    'evidence_mismatch':'原引文和正文位置无法一一对应。',
+    'incomplete_body':'原文分段发生变化，待重新核对。',
+    'weak_evidence':'尚未找到能同时支持方法和对照的原文。',
+}
+
+
+def study_status(item,record):
+    """Every verified edition has one disposition. Never count an open case as a rejection."""
+    audit=record.get('assessment',{})
+    if item.get('focus'):
+        return dict(state='detailed')
+    if item.get('recheck'):
+        return dict(state='reference')
+    if record['protocol']!=PROTOCOL:
+        return dict(state='legacy',detail='旧版研读记录需另行核对原文。')
+    if audit.get('policy')!=study_rules.POLICY:
+        return dict(state='waiting',detail='等待独立复核训练条件与实验。')
+    if audit['reason']=='training_required':
+        return dict(state='reference',detail='正文确认该方案依赖额外训练或参数优化，保留作对照。',
+                    page=audit['preparation']['prep_page'])
+    issue=audit['reason']
+    if issue=='verified':
+        raise ValueError('Detailed review disappeared during projection')
+    detail=GAPS.get(issue,REASON.get(issue,'本轮未能完成独立复核。'))
+    return dict(state='retry',detail=detail,reason=issue,attempts=audit['attempts'],
+                next=study_rules.retry_date(audit).isoformat())
+
+
 def stats(rows):
     c=Counter(x['status'] for x in rows)
     return dict(total=len(rows),complete=c['complete'],queued=c['queued'],pending=c['pending'],
                 scanned=sum(scan_complete(x) for x in rows),
                 focused=sum(x.get('focused') is True for x in rows),
+                references=sum(x.get('study_status',{}).get('state')=='reference' for x in rows),
+                awaiting_focus=sum(x.get('study_status',{}).get('state') in ('waiting','retry','legacy') for x in rows),
                 interrupted=sum(x.get('stage')=='resume' for x in rows),
                 needs_review=sum(x.get('stage')=='manual' for x in rows),
                 unavailable=c['unavailable'],excluded=c['out_of_scope'])
@@ -357,6 +439,12 @@ def project(root,d,catalog,review,notes):
             old.pop(row['id'],None)
         if status!='complete':
             continue
+        first=rec
+        rec=study_rules.assessed_record(first)
+        audit=rec.get('assessment',{})
+        current=audit.get('policy')==study_rules.POLICY
+        if current:
+            visible.update(prep=rec['prep'],priority=rec['modality'],checked=audit['checked'])
         item=dict(visible,level='fulltext',paper=key,engine=PROTOCOLS[rec['protocol']],protocol=rec['protocol'],
                   name=row['title'].split(': ')[0],training=LABELS[rec['prep']])
         if rec.get('challenge'):
@@ -377,7 +465,7 @@ def project(root,d,catalog,review,notes):
                 item.update(prep=requires,training=TRAINING[study['prep']])
             if study.get('mechanism'):item['mechanism']=study['mechanism']
         issue=rec.get('assessment',{}).get('reason')
-        if issue in ('prep_conflict','prep_unconfirmed'):
+        if issue in ('prep_conflict','prep_unconfirmed','catalog_conflict','scope_uncertain'):
             warning=('二次核对发现训练依赖的证据相互矛盾。' if issue=='prep_conflict' else
                      '二次核对未能确认原文中的训练条件。')
             item.update(prep='unknown',training=LABELS['unknown'],judgment=warning+'暂不纳入免训练比较。')
@@ -385,11 +473,32 @@ def project(root,d,catalog,review,notes):
         if item['prep']==rec['prep'] and rec.get('prep_page'):item['prep_page']=rec['prep_page']
         visible['prep']=item['prep']
         if rec.get('takeaway'):item['metric']=rec['takeaway']
-        if not study_rules.apply_recheck(item,visible,rec,rechecks.get(key),LABELS):
+        if not study_rules.apply_recheck(item,visible,first,rechecks.get(key),LABELS):
             study_rules.attach(item,rec,authored)
+            if current and audit.get('preparation'):
+                from ccn_inference_review import AREAS
+                label={'trained':'正文确认需要训练或参数优化。','direct':'复核未发现训练或校准要求。',
+                       'gradient':'需要反向计算打分，未更新参数。','calibration':'需要校准或调参，未见新增训练。'}
+                guidance,test=AREAS[item['topics'][0]]
+                item.update(judgment=label[rec['prep']]+guidance,test=test)
+                if item.get('focus'):
+                    detail=item['focus']
+                    item.update(method=detail['algorithm']['principle'],limit=detail['boundary'],
+                                test=detail['algorithm']['idea'],judgment=label[rec['prep']]+detail['boundary'])
+                if first['prep']!=rec['prep']:
+                    item.pop('observed',None)
+                    item.pop('metric',None)
+            elif current and not audit.get('preparation'):
+                # Do not advertise a first-pass estimate as an independently checked training claim.
+                visible['prep']=item['prep']='unknown'
+                item.update(training=LABELS['unknown'],judgment='训练条件还需结合正文与对照实验确认，暂不纳入免训练比较。')
+                item.pop('prep_page',None)
+        item['study_status']=visible['study_status']=study_status(item,first)
         if 'focus' in item:
             visible.update(focused=True,checked=item['checked'])
-        if not item.get('recheck') and previous.get('editorial') and previous.get('paper')==key and issue not in ('prep_conflict','prep_unconfirmed'):
+        compatible=not current or (audit.get('preparation') and rec['prep']==first['prep'])
+        if (not item.get('recheck') and compatible and previous.get('editorial')
+                and previous.get('paper')==key and issue not in ('prep_conflict','prep_unconfirmed')):
             item['judgment']=previous['judgment']+' '+item['judgment']
             item['editorial']=True
         entries.append(item)
@@ -440,7 +549,12 @@ def process(row,previous,doc,infer,deadline,today):
         if classify and answer in list('MELTX'):roles.append(answer)
         return answer
     try:
-        result=read_paper(dict(row,version=v,retry=retry),doc,resume)
+        # A title is only a hint. Omit instruction-like metadata, never feed it to the model.
+        from ccn_fulltext_reader import _INJECT, _CMD, _clean
+        read_row=dict(row,version=v,retry=retry)
+        if _INJECT.search(_clean(row['title'])) or _CMD.search(_clean(row['title'])):
+            read_row['title']='Paper '+row['id']
+        result=read_paper(read_row,doc,resume)
     except CarryForward:
         return retain_scan(previous,dict(common,status='pending',reason='partial',partial=saved,pages=len(doc['pages']),
                     parser=signature,roles=''.join(roles),calls=max(len(roles),len(saved)),retry=retry))
@@ -456,7 +570,8 @@ def process(row,previous,doc,infer,deadline,today):
     if result['status']=='complete':
         inferred=result.pop('method_topics',[])
         topics=row['topics'] if row.get('known') else inferred or row['topics']
-        topics=topics or route(row['title']+' '+result['evidence'][0]['text'])
+        proof=next(e['text'] for e in result['evidence'] if e['kind']=='method')
+        topics=topics or route(read_row['title']+' '+proof) or rescued_topic(read_row['title'],proof)
         if not topics:
             result.update(status='pending',reason='no_topic',topics=[])
         else:

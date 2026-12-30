@@ -64,6 +64,37 @@ def challenge(rec):
                  'inconsistent_evidence','scope_uncertain') or rec.get('challenge') is True))
 
 
+def focus_order(batch,state,day):
+    """Include *every* verified PDF. First-pass predictions only affect the order.
+
+    Alternate modalities within each queue, reserve space for uncertain and
+    ostensibly trained papers, and advance old unresolved cases on each retry.
+    """
+    groups={k:{m:[] for m in ('vision','text','other')} for k in ('resume','free','audit','retry')}
+    for row in batch:
+        if not queue.focus_due(row,state,day):
+            continue
+        rec=queue.existing(row,state)
+        last=rec.get('assessment',{})
+        mode=rec.get('modality','other')
+        if mode=='other':
+            mode=row.get('priority','other')
+        kind='free' if rec['prep'] in ('direct','calibration') else 'audit'
+        if last.get('policy')==study.POLICY:
+            kind='resume' if last['reason']=='interrupted' else 'retry'
+        stamp=last.get('checked') or rec.get('checked','')
+        groups[kind][mode].append((stamp,rec['prep']!='direct',dict(row,_focus=True)))
+    def alternate(group):
+        sides=[sorted(rows,key=lambda x:x[:2]) for rows in groups[group].values()]
+        return [s[i][-1] for i in range(max(map(len,sides))) for s in sides if i<len(s)]
+    pending=alternate('resume')
+    free,audit,retry=map(alternate,('free','audit','retry'))
+    # 4:2:1, with empty slots immediately reused. No top-N or score cutoff.
+    for n in range(max((len(free)+3)//4,(len(audit)+1)//2,len(retry))):
+        pending.extend(free[4*n:4*n+4]+audit[2*n:2*n+2]+retry[n:n+1])
+    return pending
+
+
 def plan(batch, state, day):
     ready,disputed=[],[]
     for row in queue.order(batch,state,day):
@@ -73,21 +104,36 @@ def plan(batch, state, day):
             ready.append(row)
     # A paper needs a verified first pass before the independent review.
     # Prioritize no-training/no-gradient work, rotating text and vision within each group.
-    candidates=[dict(r,_focus=True) for r in batch if queue.focus_due(r,state,day)]
-    deep=[]
-    for prep in ('direct','calibration','gradient'):
-        pair=[[r for r in candidates if queue.existing(r,state)['prep']==prep
-               and queue.existing(r,state)['modality']==m] for m in ('vision','text')]
-        for pos in range(max(map(len,pair))):
-            deep.extend(rows[pos] for rows in pair if pos<len(rows))
+    deep=focus_order(batch,state,day)
     # Keep one disputed paper in every three slots when there is a backlog of both.
     deep=[row for i in range(max((len(deep)+1)//2,len(disputed)))
           for row in deep[2*i:2*i+2]+disputed[i:i+1]]
     if len(set(map(key,ready+deep)))!=len(ready)+len(deep):
         raise ValueError('Duplicate paper version')
     # Only provision the large model if there is measured work in its queue.
-    count=min(MAX_FOCUS,(len(deep)+5)//6)
-    return balance(ready,MAX_READERS,state)+balance(deep,count,state)
+    count=min(MAX_FOCUS,len(deep))
+    parts=balance(ready,MAX_READERS,state)+balance(deep,count,state)
+    verify_coverage(batch,state,day,parts)
+    return parts
+
+
+def verify_coverage(batch,state,day,parts):
+    """Audit the final assignments without relying on selection/priority filters."""
+    assigned=Counter(key(row) for part in parts for row in part if row.get('_focus') and not row.get('_challenge'))
+    for row in batch:
+        rec=queue.existing(row,state)
+        if rec.get('status')!='complete' or rec.get('protocol')!=queue.PROTOCOL:
+            continue
+        if rec.get('sha256') and row.get('reviewed_versions',{}).get(rec['version'])==rec['sha256']:
+            continue
+        review=rec.get('assessment',{})
+        if review.get('policy') in (study.POLICY,'study-v2') and review.get('study'):
+            continue
+        if review.get('policy')==study.POLICY and (review['reason']=='training_required' or
+                                                 study.retry_date(review)>day):
+            continue
+        if assigned[key(row)]!=1:
+            raise ValueError('Missing or duplicated independent review: '+key(row))
 
 
 def mode(part):
@@ -95,7 +141,7 @@ def mode(part):
 
 
 def binding(month, day, parts):
-    body = [month, day.isoformat(), [[mode(lane),*[(key(r),bool(r.get('_challenge'))) for r in lane]] for lane in parts]]
+    body = [study.POLICY,month, day.isoformat(), [[mode(lane),*[(key(r),bool(r.get('_challenge'))) for r in lane]] for lane in parts]]
     return hashlib.sha256(json.dumps(body).encode()).hexdigest()
 
 
@@ -122,14 +168,68 @@ class EndOfWave(RuntimeError):
     pass
 
 
-def run_focus(rows,state,day,infer,fetch,deadline,save):
-    from ccn_focus_reader import assess
+def examine(row,doc,old,infer):
+    """Return only source-validated, edition-specific facts. No drafts or full-text storage."""
+    from ccn_focus_reader import assess, recover, clean_title
+    from ccn_prep_audit import audit
     from ccn_algorithm import checked_algorithm
+    if (doc['version']!=old['version'] or doc['sha256']!=old['sha256']
+            or len(doc['pages'])!=old['pages'] or not queue.scan_complete(old)
+            or (row['version'] and row['version']!=doc['version'])):
+        return 'source_mismatch',{}
+    prep,reason=audit(row,doc,old,infer)
+    if prep is None:
+        return reason,{}
+    if (set(prep)!={'prep','prep_page','modality'} or type(prep['prep_page']) is not int
+            or not 1<=prep['prep_page']<=old['pages']
+            or prep['prep_page'] in set(doc.get('ocr_pages',()))|set(old.get('ocr_pages',()))
+            or prep['modality'] not in ('vision','text')):
+        return 'prep_unconfirmed',{}
+    if reason=='training_required' and prep['prep']=='trained':
+        return reason,dict(preparation=prep)
+    if reason!='eligible' or prep['prep'] not in study.AUTOMATED:
+        return 'prep_unconfirmed',{}
+    # A same-edition editorial record documenting extra training must be reconciled.
+    known=row.get('catalog_prep',{}).get(old['version'])
+    if queue.prep_rank(known,external=True)>queue.prep_rank(prep['prep']):
+        return 'catalog_conflict',{}
+    current=dict(old,**prep)
+    extra=dict(preparation=prep)
+    title=clean_title(row['title'])
+    clean=dict(row,title=title) if title else dict(row,title='Paper '+key(row))
+    result,reason=assess(clean,doc,current,infer,audited=True)
+    evidence={}
+    if not result and reason in ('weak_limit','limit_unconfirmed','no_measurement','weak_evidence',
+                                  'method_unconfirmed','measurement_unconfirmed','invalid_title',
+                                  'experiment_unconfirmed','ocr_evidence'):
+        result,reason=recover(clean,doc,current,infer,reason,evidence_out=evidence)
+    if not result:
+        return reason,extra
+    if set(doc.get('ocr_pages',[])).intersection(result[k] for k in study.LOCATORS):
+        return 'ocr_evidence',extra
+    study.validate_measurement(result,current)
+    if evidence.get('method'):
+        current=dict(current,evidence=[evidence['method'] if e['kind']=='method' else e for e in old['evidence']])
+    algorithm=checked_algorithm(clean,doc,current,infer)
+    if algorithm is None:
+        return 'algorithm_unconfirmed',dict(extra,measurement=result)
+    detailed=dict(result,algorithm=algorithm)
+    study.validate_study(detailed,current)
+    return 'verified',dict(extra,study=detailed)
+
+
+def run_focus(rows,state,day,infer,fetch,deadline,save):
     from ccn_fulltext_sources import SourceError
     def bounded(prompt,grammar):
+        digest=hashlib.sha256(json.dumps([study.POLICY,old['sha256'],old['version'],grammar,prompt]).encode()).hexdigest()
+        if digest in progress:
+            return progress[digest]
         if time.monotonic()>=deadline:
             raise EndOfWave
-        return infer(prompt,grammar)
+        answer=infer(prompt,grammar)
+        if isinstance(answer,str) and len(answer)==1 and answer in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ':
+            progress[digest]=answer
+        return answer
     for row in rows:
         if deadline-time.monotonic()<=10:
             break
@@ -144,42 +244,27 @@ def run_focus(rows,state,day,infer,fetch,deadline,save):
             if queue.existing(row,state).get('reason') in ('rate_limited','http_403','missing_poppler'):
                 break
             continue
-        if not study.needs_focus(old,day):
+        if not queue.focus_due(row,state,day):
             raise ValueError('Unexpected independent review')
-        # Never demote the verified first pass if the additional fetch or review fails.
-        result=measurement=None
+        prior=old.get('assessment',{})
+        progress=dict(prior.get('progress',{}))
+        changes={}
         try:
-            doc=fetch(row)
-            result,reason=assess(row,doc,old,bounded)
-            if result:
-                if set(doc.get('ocr_pages',[])).intersection(result[k] for k in study.LOCATORS):
-                    result,reason=None,'ocr_evidence'
-                else:
-                    study.validate_measurement(result,old)
-                    algorithm=checked_algorithm(row,doc,old,bounded)
-                    if algorithm is None:
-                        measurement,result,reason=result,None,'algorithm_unconfirmed'
-                    else:
-                        result=dict(result,algorithm=algorithm)
-                        study.validate_study(result,old)
+            reason,changes=examine(row,fetch(row),old,bounded)
         except EndOfWave:
-            # There is no new decision here. Leave the existing record eligible.
-            break
+            reason,changes='interrupted',dict(progress=progress)
         except SourceError as exc:
-            result,reason=None,exc.code
-        except (ValueError,TypeError,KeyError,OSError) as exc:
+            reason=exc.code
+        except (ValueError,TypeError,KeyError,AttributeError,OSError) as exc:
             print('::warning::Independent review validation',key(row),type(exc).__name__)
-            result,reason=None,'focus_unavailable'
+            reason='focus_unavailable'
         assessment=dict(policy=study.POLICY,checked=day.isoformat(),reason=reason,
-                        attempts=old.get('assessment',{}).get('attempts',0)+1)
-        if result:
-            assessment['study']=result
-        elif measurement:
-            assessment['measurement']=measurement
+                        version=old['version'],sha256=old['sha256'],
+                        attempts=prior.get('attempts',0)+1,**changes)
         study.check_assessment(assessment,old)
         print(key(row),'focus',reason,flush=True)
         save(key(row),dict(old,assessment=assessment))
-        if reason in ('rate_limited','http_403','missing_poppler'):
+        if reason in ('rate_limited','http_403','missing_poppler','interrupted'):
             break
 
 
@@ -235,12 +320,12 @@ def combine(state, day, parts, deltas):
         if not part['records'].keys() <= assigned.keys():
             raise ValueError('Worker wrote outside its slice')
         for paper, rec in part['records'].items():
-            old = queue.lookup(paper,state)
+            old = queue.existing(assigned[paper],state)
             queue.validate_record(paper,rec)
             dispute=bool(assigned[paper].get('_challenge'))
             if mode(parts[lane])=='focus' and not dispute:
                 audit=rec.get('assessment',{})
-                if (not study.needs_focus(old,day) or audit.get('checked')!=day.isoformat() or audit.get('policy')!=study.POLICY
+                if (not queue.focus_due(assigned[paper],state,day) or audit.get('checked')!=day.isoformat() or audit.get('policy')!=study.POLICY
                         or audit.get('attempts')!=old.get('assessment',{}).get('attempts',0)+1
                         or dict(old,assessment=audit)!=rec or paper in changes):
                     raise ValueError('Independent review changed the source record')
@@ -265,6 +350,8 @@ def merge(d, state, day, parts, folder, catalog):
     write(queue.ROOT/queue.DIRECTORY/(month+'.json'), state)
     review = review_data(queue.ROOT,d,catalog)
     deep = review.get('deep',queue.stats([]))
+    if deep['complete']!=deep['focused']+deep['references']+deep['awaiting_focus']:
+        raise ValueError('Unaccounted completed papers')
     fresh = {published_key(k,r) for k,r in changes.items() if r['status']=='complete'}
     projected = {r['paper'] for r in review['items'] if r['level']=='fulltext' and r['topics']}
     if fresh - projected:
@@ -281,6 +368,7 @@ def merge(d, state, day, parts, folder, catalog):
     lines = [f"### {month} 全文研读",
              f"本轮 {len(parts)-len(missing)}/{len(parts)} 路返回，共处理 {len(changes)} 篇，首次尝试 {first} 篇，全文扫描完成（含复核）{scanned} 篇，新通过 {new} 篇，新增重点精读 {len(measured)} 篇。",
              f"复查争议证据 {disputes} 篇。累计扫描 {deep.get('scanned',0)} 篇，精读 {deep.get('focused',0)} 篇，跨论文判断 {len(review.get('synthesis',[]))} 项。",
+             f"已通过的论文中，{deep['focused']} 篇精读，{deep['references']} 篇作对照，{deep['awaiting_focus']} 篇等待复核或补证。",
              f"累计通过 {deep['complete']} / {deep['total']}，未开始 {deep['queued']}，"
              f"待核 {deep['pending']}，原文不可用 {deep['unavailable']}，范围外 {deep['excluded']}。",
              " / ".join(f"{k} {v}" for k,v in sorted(counts.items()))]

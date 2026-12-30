@@ -33,6 +33,19 @@ def verify_review(expected, index, report, read):
         detailed={e['paper']:e for e in data['items'] if e.get('focus')}
         if set(detailed)!={e['id']+e['version'] for e in ledger['rows'] if e.get('focused')}:
             raise ValueError('Detailed review not aligned with the published PDF version')
+        if len(done)!=len(detailed)+data['deep']['references']+data['deep']['awaiting_focus']:
+            raise ValueError('Verified paper missing from detailed, reference or awaiting review')
+        checkpoints={e['id']+e['version']:e for e in ledger['rows'] if e['status']=='complete'}
+        for item in data['items']:
+            if item.get('level')!='fulltext':continue
+            status=item['study_status']
+            if (any(checkpoints[item['paper']].get(field)!=item.get(field) for field in ('study_status','prep','topics'))
+                    or (status['state']=='detailed')!=bool(item.get('focus'))):
+                raise ValueError('Review status mismatch')
+            if status.get('detail') and not item.get('recheck'):
+                entry=unescape(report).partition('data-study-status="'+item['paper']+'"')[2].partition('</article>')[0]
+                if status['detail'] not in entry or status.get('next','') not in entry:
+                    raise ValueError('Review reason not found in monthly report')
         for topic,counts in data['deep'].get('by_topic',{}).items():
             if counts!=stats([e for e in ledger['rows'] if topic in e['topics']]):
                 raise ValueError('Topic progress differs from the ledger')
@@ -61,6 +74,8 @@ def verify_review(expected, index, report, read):
             fields.extend(row['focus'][k] for k in ('setup','finding','boundary'))
             fields.extend(note['pseudocode'])
             fields.extend('https://arxiv.org/pdf/'+key+'#page='+str(p) for p in note['pages'])
+            fields.extend(review_topic(month,row,t).replace('#topic-monthly-review','&algorithm=1#topic-monthly-review')
+                          for t in row['topics'])
             if not all(value in article for value in fields):
                 raise ValueError('Algorithm data differs from live report for '+key)
     for case in data.get('synthesis',[]):
@@ -113,5 +128,28 @@ def check(month, sha):
         time.sleep(20)
     raise RuntimeError('Monthly publication not confirmed. Inspect build.yml and the active revision.')
 
+def check_local(target=None):
+    """Run the same evidence and deep-link checks before any deployment."""
+    root=Path(__file__).resolve().parents[1]
+    output=root/'dist'
+    base=output/BASE.strip('/')
+    def read(path):
+        return (base/path).read_text('utf8')
+    index=json.loads(read('local-content/monthly-digests/cloud-index.json'))
+    catalog=reviewed_index(root)
+    if target and target not in index['months']:
+        raise ValueError('Missing issue in monthly index')
+    for path in sorted((root/'data/compression/cloud-monthly').glob('????-??.json')):
+        if target and path.stem!=target:
+            continue
+        view=review_data(root,json.loads(path.read_text('utf8')),catalog)
+        report=(output/'monthly'/(path.stem+'.html')).read_text('utf8')
+        verify_review(view,index,report,read)
+        print('Checked monthly and topic studies',path.stem,view.get('deep',{}).get('focused',0))
+
+
 if __name__=='__main__':
-    check(sys.argv[1],sys.argv[2])
+    if sys.argv[1:2]==['--local']:
+        check_local(sys.argv[2] if len(sys.argv)>2 else None)
+    else:
+        check(sys.argv[1],sys.argv[2])

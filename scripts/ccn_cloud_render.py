@@ -168,7 +168,31 @@ def recheck_index(month,items):
     return ''.join(out)+'</section>'
 
 
-def algorithm_index(month,items):
+def review_queue(month,items):
+    """Keep waiting or declined editions visible, independently of curated notes."""
+    backlog=[r for r in items if r.get('study_status',{}).get('detail') and not r.get('recheck')]
+    if not backlog:
+        return ''
+    out=['<section id="review-queue" class="algorithm-index"><h2>精读进度与对照论文</h2>']
+    for label,states in [('等待独立复核',('waiting',)),('待补证',('retry','legacy')),('有训练成本的对照',('reference',))]:
+        group=[r for r in backlog if r['study_status']['state'] in states]
+        if not group:continue
+        out.append(f'<details><summary>{label} · {len(group)} 篇</summary>')
+        for r in group:
+            status=r['study_status']
+            target=review_topic(month,r,r['topics'][0])
+            out.append(f'<article data-study-status="{esc(r["paper"])}"><a href="{esc(target)}">{esc(r["title"])}</a>'
+                       f'<p>{esc(status["detail"])}</p>')
+            if status.get('next'):
+                out.append(f'<small>{status["next"]} 起可重试（UTC）</small>')
+            if status.get('page'):
+                out.append(f'<a href="https://arxiv.org/pdf/{esc(r["paper"])}#page={status["page"]}">训练依据 · 第 {status["page"]} 页</a>')
+            out.append('</article>')
+        out.append('</details>')
+    return ''.join(out)+'</section>'
+
+
+def algorithm_index(month,items,names=None):
     """Same version-pinned data as the interactive monthly and topic readers."""
     focused=[r for r in items if r.get('focus')]
     if not focused:
@@ -179,7 +203,8 @@ def algorithm_index(month,items):
         note=row['focus']['algorithm']
         origin='据原文等价改写' if note['basis']=='source' else '本站推导 · 核心步骤'
         version=esc(row['paper'])
-        detail=review_topic(month,row,row['topics'][0]).replace('#topic-monthly-review','&algorithm=1#topic-monthly-review')
+        targets=[review_topic(month,row,t).replace('#topic-monthly-review','&algorithm=1#topic-monthly-review')
+                 for t in row['topics']]
         label=' · 量化评测' if row.get('recheck',{}).get('kind')=='evaluation' else ''
         out.extend([f'<details data-algorithm="{version}"><summary>{esc(row["name"])}{label} · {version}</summary>',
                     f'<p class="meta">{esc(row["focus"]["setup"])}</p><p><b>{esc(row["focus"]["finding"])}</b></p>',
@@ -193,7 +218,8 @@ def algorithm_index(month,items):
         out.extend([f'<h3>伪代码</h3><pre>{esc(code)}</pre>',
                     f'<h3>复杂度分析 · 本站推导</h3><p>{esc(note["complexity"])}</p>',
                     f'<h3>可借鉴的创新点</h3><p>{esc(note["idea"])}</p>',
-                    f'<a href="{esc(detail)}">查看专题中的实验与原文证据 →</a></details>'])
+                    '　'.join(f'<a href="{esc(link)}">{esc((names or {}).get(t,t))} · 实验与原文</a>'
+                             for t,link in zip(row['topics'],targets))+'</details>'])
     return ''.join(out)+'</section>'
 
 
@@ -221,8 +247,10 @@ def render(d,months,catalog=None,review_data=None):
          '<aside aria-label="历史月份">'+''.join(f'<a href="{m}.html" class="{"active" if m==month else ""}">{m}</a>' for m in months)+'</aside>']
     if reviews.get('deep'):
         deep=reviews['deep']
+        progress=(f'对照阅读 {deep.get("references",0)} 篇，等待精读或补证 {deep.get("awaiting_focus",0)} 篇。'
+                  if 'awaiting_focus' in deep else '')
         out.append(f'<section class="ai-focus"><h2>推理压缩 · 逐篇全文研读</h2>'
-                   f'<p>全文筛读 {deep["scanned"]} / {deep["total"]} 篇，证据通过 {deep["complete"]} 篇，其中重点精读 {deep["focused"]} 篇。</p>'
+                   f'<p>全文筛读 {deep["scanned"]} / {deep["total"]} 篇，证据通过 {deep["complete"]} 篇，其中重点精读 {deep["focused"]} 篇。{progress}</p>'
                    f'<p>未开始 {deep["queued"]}，待复核或续读 {deep["pending"]}，全文不可用 {deep["unavailable"]}，范围外 {deep["excluded"]}。已完成筛读的论文可能仍在等待证据核对。</p>'
                    f'<a href="{BASE}index.html?reviewMonth={month}#view-updates">查看本期判断与验证方案 →</a></section>')
     if reviews.get('synthesis'):
@@ -243,7 +271,8 @@ def render(d,months,catalog=None,review_data=None):
             out.append(f'<p><b>建议验证</b>　{esc(case["test"])}</p><p><b>何时改判</b>　{esc(case["revise"])}</p></details>')
         out.append('</section>')
     out.append(recheck_index(month,reviews['items']))
-    out.append(algorithm_index(month,reviews['items']))
+    out.append(algorithm_index(month,reviews['items'],reviews.get('topic_names')))
+    out.append(review_queue(month,reviews['items']))
     if by_id:
         topics={}
         for item in by_id.values():

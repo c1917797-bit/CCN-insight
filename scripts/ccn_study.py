@@ -1,13 +1,13 @@
 """One source for measured studies and falsifiable, version-bound comparisons."""
 from collections import defaultdict
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timezone, timedelta
 import json
 import re
 
 from ccn_cloud_month import FORBIDDEN, TOPICS
 import ccn_algorithm
 
-POLICY='study-v2'
+POLICY='study-v3'
 FOCUS_ENGINE='Qwen2.5-7B · 独立原文复核'
 AXES={'latency':'时延','throughput':'吞吐','memory':'容量','quality':'任务表现','other':'效率'}
 LOCATORS=('method_page','prep_page','experiment_page','limit_page')
@@ -45,15 +45,47 @@ def validate_study(study,record):
     ccn_algorithm.validate(study['algorithm'],record)
 
 
+def assessed_record(record):
+    """Keep first-pass labels intact. Use the checked preparation only on the matching PDF."""
+    data=record.get('assessment',{})
+    patch=data.get('preparation')
+    if patch is None:
+        return record
+    if (data.get('policy')!=POLICY or not isinstance(patch,dict)
+            or set(patch)!={'modality','prep','prep_page'}
+            or patch['prep'] not in AUTOMATED|{'trained'} or patch['modality'] not in ('vision','text')
+            or type(patch['prep_page']) is not int or not 1<=patch['prep_page']<=record['pages']
+            or patch['prep_page'] in record.get('ocr_pages',())
+            or (patch['prep']=='trained')!=(data['reason']=='training_required')
+            or data.get('sha256')!=record['sha256'] or data.get('version')!=record['version']):
+        raise ValueError('Unverified second-pass preparation')
+    return dict(record,**patch)
+
+
 def check_assessment(data,record):
     if (not isinstance(data,dict) or not {'policy','reason','checked','attempts'} <= set(data)
-            or set(data)-{'policy','reason','checked','attempts','study','measurement'}
-            or data['policy'] not in (POLICY,'study-v1') or type(data['attempts']) is not int or data['attempts']<1
+            or set(data)-{'policy','reason','checked','attempts','study','measurement','preparation','sha256','version','progress'}
+            or data['policy'] not in (POLICY,'study-v2','study-v1') or type(data['attempts']) is not int or data['attempts']<1
             or not re.fullmatch('[a-z0-9_]{1,48}',data['reason'])
             or (data['reason']=='verified')!=('study' in data)
             or (data['reason']=='algorithm_unconfirmed')!=('measurement' in data)
             or not date.fromisoformat(record['checked'])<=date.fromisoformat(data['checked'])<=datetime.now(timezone.utc).date()):
         raise ValueError('Invalid second-pass record')
+    if data['policy']==POLICY:
+        if (data.get('sha256')!=record['sha256'] or data.get('version')!=record['version']
+                or ('preparation' in data and not isinstance(data['preparation'],dict))
+                or (data['reason'] in ('verified','training_required','algorithm_unconfirmed') and not data.get('preparation'))
+                or ('progress' in data)!=(data['reason']=='interrupted')):
+            raise ValueError('Missing PDF identity or training decision')
+        if 'progress' in data:
+            parts=data['progress']
+            if (not isinstance(parts,dict) or len(parts)>10000 or any(
+                    not re.fullmatch('[a-f0-9]{64}',k) or not re.fullmatch('[A-Z]',v)
+                    for k,v in parts.items())):
+                raise ValueError('Invalid confirmation cache')
+        record=assessed_record(dict(record,assessment=data))
+    elif set(data)&{'preparation','sha256','version','progress'}:
+        raise ValueError('Unexpected legacy fields')
     if 'measurement' in data:
         validate_measurement(data['measurement'],record)
     if 'study' in data:
@@ -64,19 +96,22 @@ def check_assessment(data,record):
             ccn_algorithm.validate_automatic(data['study']['algorithm'])
 
 
+def retry_date(check):
+    # Every unresolved paper stays visible and eligible, including uncertain training labels.
+    # Avoid consuming the whole review pool on identical evidence in successive waves.
+    delay=0 if check['reason']=='interrupted' else min(28,2**min(5,check['attempts']-1))
+    return date.fromisoformat(check['checked'])+timedelta(days=delay)
+
+
 def needs_focus(record,day):
-    if (record.get('status')!='complete' or record.get('protocol')!='pdf-v2'
-            or record.get('modality') not in ('vision','text') or record.get('prep') not in AUTOMATED
-            or not record.get('prep_page')):
+    if record.get('status')!='complete' or record.get('protocol')!='pdf-v2':
         return False
     check=record.get('assessment')
+    if check and check.get('study') and check['policy'] in ('study-v2',POLICY):
+        return False
     if not check or check['policy']!=POLICY:
         return True
-    if check['reason']=='timeout':
-        return check['attempts']<3
-    return (check['reason'] in ('focus_unavailable','network','rate_limited','source_error','http_503','parse_timeout',
-            'http_403','http_500','http_502','http_504','truncated') and
-            (day-date.fromisoformat(check['checked'])).days>=min(28,2**min(5,check['attempts']-1)))
+    return check['reason']!='training_required' and day>=retry_date(check)
 
 
 def notes(root,period,name,default):
@@ -140,7 +175,7 @@ def attach(item,record,authored):
     elif record.get('assessment',{}).get('study'):
         check=record['assessment']
         check_assessment(check,record)
-        if check['policy']!=POLICY:
+        if check['policy'] not in (POLICY,'study-v2'):
             return
         item.update(focus=check['study'],focus_engine=FOCUS_ENGINE,focus_checked=check['checked'])
         item['checked']=check['checked']

@@ -187,7 +187,9 @@ jobs:
       - name: Validate report in a clean build
         run: |
           python3 -m unittest discover -s scripts -p 'test_ccn_cloud_rechecks.py'
+          python3 -m unittest discover -s scripts -p 'test_ccn_cloud_recall.py'
           python3 scripts/build.py
+          python3 scripts/ccn_cloud_check.py --local "$MONTH"
           python3 scripts/verify.py
           python3 scripts/verify_original_reader.py
           python3 scripts/verify_agent_report.py
@@ -195,7 +197,7 @@ jobs:
           node scripts/test_paper_effects.cjs
           test -s "dist/monthly/$MONTH.html"
           test -s "dist/business_insight/cloud_core/local-content/monthly-digests/ai-review-$MONTH.json"
-          jq -e '.deep.total>0 and (.deep.complete == ([.items[]|select(.level=="fulltext")]|length)) and (.deep.focused == ([.items[]|select(.focus.algorithm)]|length))' "dist/business_insight/cloud_core/local-content/monthly-digests/ai-review-$MONTH.json"
+          jq -e '.deep.total>0 and (.deep.complete == ([.items[]|select(.level=="fulltext")]|length)) and (.deep.focused == ([.items[]|select(.focus.algorithm)]|length)) and (.deep.complete == (.deep.focused + .deep.references + .deep.awaiting_focus))' "dist/business_insight/cloud_core/local-content/monthly-digests/ai-review-$MONTH.json"
           test -s "dist/business_insight/cloud_core/local-content/monthly-digests/fulltext-$MONTH.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
@@ -237,7 +239,7 @@ jobs:
           checkpoint="data/compression/fulltext/$MONTH.json"
           # Keep unrelated main updates made during a long review; never overwrite newer evidence.
           git fetch --no-tags --depth=1 origin refs/heads/main
-          if ! git diff --quiet HEAD FETCH_HEAD -- "$file" "$checkpoint" scripts/ccn_fulltext*.py scripts/ccn_cloud*.py scripts/ccn_inference_review.py scripts/ccn_review_pool.py scripts/ccn_study.py scripts/ccn_algorithm.py scripts/ccn_focus_reader.py scripts/ccn_table_evidence.py scripts/ccn_cloud_setup.sh "data/compression/cloud-review-notes/$MONTH*.json" .github/workflows/monthly.yml; then
+          if ! git diff --quiet HEAD FETCH_HEAD -- "$file" "$checkpoint" scripts/ccn_fulltext*.py scripts/ccn_cloud*.py scripts/ccn_inference_review.py scripts/ccn_review_pool.py scripts/ccn_study.py scripts/ccn_prep_audit.py scripts/ccn_algorithm.py scripts/ccn_focus_reader.py scripts/ccn_table_evidence.py scripts/ccn_cloud_setup.sh "data/compression/cloud-review-notes/$MONTH*.json" .github/workflows/monthly.yml; then
               echo "::error::Newer inputs or review logic on main. Keeping the review artifact. Resume against main."
               exit 1
           fi

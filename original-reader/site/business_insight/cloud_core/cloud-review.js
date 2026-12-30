@@ -248,6 +248,9 @@
   if(item.recheck)meta.append(node('span',item.recheck.kind==='evaluation'?word('量化评测','Evaluation'):
    focus?word('复核后精读','Detailed recheck'):word('对照阅读','Reference'),'ccn-ai-origin'));
   else if(full&&cloudRead(item))meta.append(node('span',word('云端自动研读','Automated review'),'ccn-ai-origin'));
+  const status=item.study_status;
+  if(status?.detail&&!focus)meta.append(node('span',status.state==='reference'?word('对照阅读','Reference'):
+    status.state==='waiting'?word('待独立复核','Awaiting review'):word('待补证','Evidence pending')));
   summary.append(meta,node('strong',item.question?label+' · '+item.question:label));
   const headline=item.metric||focus?.finding;
   if(headline)summary.append(node('span',headline,'ccn-ai-metric'));
@@ -260,6 +263,11 @@
    const p=node('p','',cls);p.append(node('b',title),document.createTextNode(text));host.append(p);
   }
   if(label!==item.title)body.append(node('p',item.title,'ccn-ai-title'));
+  if(status?.detail){
+   const retry=status.next?word(' '+status.next+' 起可重试（UTC）。',' Retry from '+status.next+' UTC.'):'';
+   row(status.state==='reference'?word('未入选原因','Why reference only'):word('精读进度','Review status'),status.detail+retry);
+   if(onPage(item,status.page))body.append(pdf(item.paper,status.page));
+  }
   row(item.recheck&&!focus?word('未入选原因','Why reference only'):
    full||item.editorial?word('研究判断','Assessment'):word('专题判断','Topic assessment'),item.judgment,'ccn-ai-point');
   if(item.recheck){
@@ -440,6 +448,10 @@
    if(Number.isInteger(value))counts.append(node('span',labels.status[id]+' '+value));
   }
   section.append(counts);box.append(section);
+  if(Number.isInteger(stats.awaiting_focus)&&Number.isInteger(stats.references)){
+   section.append(node('span',word('通过核对的论文中，'+stats.focused+' 篇已精读，'+stats.references+' 篇作对照，'+stats.awaiting_focus+' 篇待复核或补证。',
+    stats.focused+' detailed · '+stats.references+' reference only · '+stats.awaiting_focus+' awaiting review or evidence.'),'ccn-ai-statnote'));
+  }
   if(stats.interrupted||stats.needs_review){
    section.append(node('span',word('未通过或尚未读完的论文中，'+(stats.interrupted||0)+' 篇已保存进度，'+(stats.needs_review||0)+' 篇需另行核查',
     (stats.interrupted||0)+' paused · '+(stats.needs_review||0)+' need review'),'ccn-ai-statnote'));
@@ -469,7 +481,7 @@
     paged(body,rows,{word,size:12,placeholder:word('搜索论文、编号或处理原因','Search title, ID or reason'),
      filters:[['status',word('全部状态','All statuses'),labels.status],['priority',word('全部方向','All domains'),labels.modality],
        ['stage',word('全部处理阶段','All stages'),{resume:word('等待续读','Resume'),retry:word('等待重试','Retry'),manual:word('需另行核查','Needs review')}]],
-     searchText:e=>[e.id+e.version,e.title,e.reason,...e.topics.map(t=>names[t]||t)].join(' '),
+     searchText:e=>[e.id+e.version,e.title,e.reason,e.study_status?.detail,...e.topics.map(t=>names[t]||t)].join(' '),
      render:e=>{
       const row=node('div','','ccn-ai-record'),meta=node('div','','ccn-ai-meta');
       meta.append(node('b',labels.status[e.status]||labels.status.pending),node('span',labels.modality[e.priority]||labels.modality.other));
@@ -478,6 +490,7 @@
       const safe=verified||(/^\d{4}\.\d{4,5}$/.test(e.id)&&e.url==='https://arxiv.org/abs/'+e.id);
       row.append(meta,safe?link(e.title+' · '+e.id+(verified?e.version:'')+' ↗',e.url,true):node('strong',e.title));
       if(e.reason)row.append(node('span',e.reason));
+      if(e.study_status?.detail)row.append(node('span',e.study_status.detail));
       if(e.stage==='resume')row.append(node('span',word('已保存 '+e.saved_calls+' 次模型判断，下一轮接续处理。',e.saved_calls+' decisions saved for the next run.')));
       if(e.stage==='manual')row.append(node('span',word('需另行核查，等待补证或新版本。','Needs evidence or a new revision.')));
       if(verified&&e.status==='complete'){
@@ -508,7 +521,9 @@
   add(word('全部已通过','All verified'),()=>true);
   add(word('重点精读','Detailed reviews'),e=>e.focus);
   add(word('复核后精读','Detailed rechecks'),e=>e.recheck&&e.focus);
-  add(word('未入选原因','Reference only'),e=>e.recheck&&!e.focus);
+  add(word('待复核与补证','Awaiting review'),e=>['waiting','retry','legacy'].includes(e.study_status?.state),
+    (a,b)=>Number(b.study_status.state==='retry')-Number(a.study_status.state==='retry'));
+  add(word('未入选原因','Reference only'),e=>e.study_status?.state==='reference'||(e.recheck&&!e.focus));
   add(word('云端自动研读','Automated reviews'),e=>!e.recheck&&cloudRead(e),
     (a,b)=>String(b.checked||'').localeCompare(String(a.checked||'')));
   if(latest)add(word('最近核对 ','Last checked ')+latest,e=>e.checked===latest,
@@ -517,7 +532,7 @@
    filters:[['modality',word('全部方向','All domains'),labels.modality],['prep',word('全部训练条件','All preparation'),{free:word('免训练 · 含校准，不含梯度','Training-free incl. calibration, no gradients'),...labels.prep}]],
    searchText:e=>[e.id+e.version,e.title,e.name,e.method,e.judgment,e.limit,e.result,e.metric,e.observed,e.setup,e.test,
     e.focus?.setup,e.focus?.finding,e.focus?.boundary,e.measurement?.setup,e.measurement?.finding,
-    ...Object.values(e.focus?.algorithm||{}),...e.topics.map(t=>names[t]||t)].join(' '),
+    e.study_status?.detail,...Object.values(e.focus?.algorithm||{}),...e.topics.map(t=>names[t]||t)].join(' '),
    render:(e,i)=>{
     const detail=card(e,month,topic,names,word);
     detail.open=i===0&&(!hasBrief||paper===e.id);return detail;

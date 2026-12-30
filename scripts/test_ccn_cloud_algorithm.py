@@ -144,7 +144,11 @@ END"""
             self.assertIn('data-algorithm="'+r['paper']+'"',html)
         for title in ('核心算法原理','数学公式','伪代码','复杂度分析','可借鉴的创新点'):
             self.assertEqual(html.count('<h3>'+title),len(items))
-        self.assertEqual(html.count('algorithm=1#topic-monthly-review'),len(items))
+        self.assertEqual(html.count('algorithm=1#topic-monthly-review'),sum(len(r['topics']) for r in items))
+        for r in items:
+            for topic in r['topics']:
+                self.assertIn('topic='+topic+'&amp;reviewMonth='+MONTH+'&amp;reviewPaper='+r['id']+
+                              '&amp;algorithm=1#topic-monthly-review',html)
 
 
 if __name__=='__main__':

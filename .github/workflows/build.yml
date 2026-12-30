@@ -13,6 +13,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python scripts/build.py
+      - run: python scripts/ccn_cloud_check.py --local
       - run: python -m unittest discover -s scripts -p 'test_ccn_cloud_*.py'
       - run: node scripts/test_cloud_review.cjs
       - run: python scripts/verify.py
