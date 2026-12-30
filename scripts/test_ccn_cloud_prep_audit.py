@@ -118,7 +118,7 @@ class PrepAuditTests(unittest.TestCase):
             engine=OfflineEngine(refuse='even after checking')
             def infer(prompt,grammar):
                 if '"X"' in grammar:
-                    self.assertIn('Disputed: '+baseline,prompt)
+                    self.assertIn('Disputed: p4 '+baseline,prompt)
                     self.assertIn('Recipe: '+METHOD,prompt)
                     return result
                 return engine(prompt,grammar)
@@ -136,6 +136,44 @@ class PrepAuditTests(unittest.TestCase):
         engine=OfflineEngine()
         self.assertEqual(prep.audit(ROW,doc,rec,engine)[0]['prep'],'direct')
         self.assertEqual(len(engine.calls),2)
+
+    def test_video_diffusion_prompt_does_not_make_it_text_inference(self):
+        setup='We use 50 prompts for text-to-video and evaluate image-to-video with VBench metrics.'
+        doc,rec=sample(setup,method='Our training-free approach compresses diffusion transformers for video generation.',
+                       modality='text',first='direct',source=1)
+        self.assertEqual(prep.audit(ROW,doc,rec,OfflineEngine()),(None,'scope_uncertain'))
+        doc,rec=sample('We evaluate text generation with a masked diffusion language model.',
+                       method='We introduce training-free KV caching for diffusion language models.',
+                       modality='text',first='direct',source=1)
+        self.assertEqual(prep.audit(ROW,doc,rec,OfflineEngine())[0]['modality'],'text')
+        doc,rec=sample(setup,'We evaluate video understanding with a vision-language model on Video-MME.',
+                       method='Our training-free approach compresses diffusion transformers for video generation.',
+                       modality='text',first='direct',source=1)
+        self.assertEqual(prep.audit(ROW,doc,rec,OfflineEngine(scope='V'))[0]['modality'],'vision')
+
+    def test_recovery_stage_is_distinct_and_cannot_override_a_cost_conflict(self):
+        doc,rec=sample('We test quality before and after fine-tuning. We use 128 calibration samples. '
+                       '5.2 Training-Free Perplexity Table 1 compares our method without any fine-tuning. '
+                       '5.3 Recovery Fine-Tuning We test a separate variant. We fine-tune every pruned model.',
+                       first='trained',source=4)
+        engine=RejectControl()
+        patch,reason=prep.audit(ROW,doc,rec,engine)
+        self.assertEqual((patch['prep'],reason),('calibration','eligible'))
+        check=next(c for c in engine.calls if 'Can the prior cost' in c)
+        self.assertIn('no-fine-tuning configuration',check)
+        self.assertIn('Prior source: p4 after "5.3 Recovery Fine-Tuning"',check)
+        self.assertIsNone(prep.audit(ROW,doc,rec,RejectControl(refuse='Can the prior cost'))[0])
+
+    def test_fixed_prefix_and_diagnostic_calibration_are_compared(self):
+        doc,rec=sample('We use a fixed, task-independent passage as the prefix.',
+                       'We measure the theory quantities on a disjoint calibration set.',
+                       'We recommend the 512 token prefix following the length ablation.',
+                       first='calibration',source=5)
+        engine=OfflineEngine()
+        prep.audit(ROW,doc,rec,engine)
+        self.assertIn('Setup: p4',engine.calls[0])
+        self.assertIn('Diagnostic: p5',engine.calls[0])
+        self.assertIn('Parameter choice: p6',engine.calls[0])
 
     def test_failed_attribution_does_not_hide_another_candidate_in_the_same_batch(self):
         doc,rec=sample('We use calibration samples in the alternative baseline.',

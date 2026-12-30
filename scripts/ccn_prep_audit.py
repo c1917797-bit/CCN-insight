@@ -32,6 +32,7 @@ _CUES = {
         r'calibrat\w*|(?:validation|held.out|development|probe|tuning) (?:split|sets?|subsets?|samples?|data\w*|sequences?|corpus|observations?|examples?)|'
         r'(?:offline|data.driven) (?:profiling|statistics|search|tuning|selection)|'
         r'grid search|hyperparameters? (?:search|selection|tuning|are (?:chosen|selected|tuned))|'
+        r'(?:we |our ).{0,95}(?:recommend|set|adopt) .{0,85}(?:based on|following) .{0,30}ablation|'
         r'(?:performs?|works?) best .{0,85}(?:default|used throughout)|'
         r'(?:choose|select|set|tune|tuned|adopt|determine|selecting) .{0,80}(?:on the validation|on a subset|'
         r'based on|using \d+|as (?:the|our) default|empirically)|empirically (?:set|select|determine|choose)|'
@@ -59,6 +60,17 @@ _FIT = reader._rx(r'\b(?:main.text experiments? use|(?:all|our) students? (?:are
                   r'we (?:train|fine.tune) (?:our|each|the) (?:student|auxiliary|estimator))\b')
 _PREPARATION = reader._rx(r'\b(?:we (?:use|calibrate|select|set)|calibration statistics require|'
                            r'pass a calibration|fixed passage|calibration dataset)\b')
+_VIDEO_DIFFUSION = reader._rx(r'\b(?:diffusion transformers?|video diffusion|diffusion (?:video )?models?|DiTs?)\b')
+_VIDEO_TASK = reader._rx(r'\b(?:text.to.video|image.to.video|video (?:synthesis|generation)|[IT]2V)\b')
+_VIDEO_RESULT = reader._rx(r'\b(?:VBench|video (?:generation|synthesis) results|FVD)\b')
+_LANGUAGE_TASK = reader._rx(r'\b(?:language models?|[mv]?llms?|vlms?|vision.language|question answering|'
+                           r'text generation|video understanding|text decoding|video.mme|docvqa|textvqa|'
+                           r'gsm8k|mmlu|llava|qwen[\w.-]*-vl)\b')
+_NO_FIT = reader._rx(r'\b(?:training.free|without (?:any )?fine.tuning|no fine.tuning)\b')
+_RECOVERY = reader._rx(r'\b(?:\d+\.\d+ )?(?:recovery fine.tuning|fine.tuning (?:for )?recovery)\b')
+_FIXED_INPUT = reader._rx(r'\bwe (?:use|apply|reuse) (?:one|a) fixed,? (?:task|request).independent\b')
+_DIAGNOSTIC = reader._rx(r'\b(?:we (?:measure|evaluate) (?:the )?(?:theory|theoretical|diagnostic)|'
+                         r'calibration.set diagnostics?|diagnostics? on (?:a |the )?calibration set)\b')
 _RECIPE = reader._rx(r'\b(?:we (?:introduce|present|propose|instantiate)|our (?:method|approach)|'
                       r'needs no training|without any fine.tuning)\b')
 _CONTROL = reader._rx(r'\b(?:baseline|ablat\w*|optional|variant|for comparison|prior work|previous|'
@@ -154,7 +166,7 @@ def _select(infer,context,key,candidates,by_page,retry):
         size=0
         while pos<len(candidates) and len(choices)<(2 if retry else 5):
             page,line=candidates[pos]
-            if choices and size+len(line.encode())>1950:
+            if choices and size+len(line.encode())>min(1950,3000-len(context.encode())-(800 if retry else 0)):
                 break
             choices[chr(65+len(choices))]=(page,line)
             size+=len(line.encode())
@@ -196,12 +208,28 @@ def _select(infer,context,key,candidates,by_page,retry):
     return None,unresolved
 
 
-def _resolve(infer,context,disputes,line,alternate):
+def _anchor(page,s,by_page):
+    """Provide the nearest explicit section marker, never guess across pages."""
+    whole=by_page.get(page,'')
+    if whole.count(s)==1 and not re.match(r'\d+\.\d+ ',s):
+        before=whole.partition(s)[0]
+        headings=list(re.finditer(r'\b(?:\d+\.\d+ (?:recovery fine.tuning|training.free (?:perplexity|evaluation|results)|'
+                                  r'fine.tuning|setup|baselines|experiments|results)|'
+                                  r'table (?:[A-Z]\.)?\d+[.:] (?:fine.tuning|training|calibration) recipe)\b',before,re.I))
+        if headings:
+            tail=before[headings[-1].end():]
+            if len(tail)<1850 and not re.search(r'\b(?:\d+\.\d+ [A-Z][a-zA-Z]{3,}|Table (?:[A-Z]\.)?\d+[.:])',tail):
+                return f'p{page} after "{headings[-1].group()}"'
+    return f'p{page}'
+
+
+def _resolve(infer,context,disputes,line,alternate,by_page):
     """Only independent, explicit dismissal can clear a more expensive dependency."""
     for key,passages in disputes:
         # All conflicting passages must be resolved. Keep each sentence intact.
         groups=[]
-        for _,s in passages:
+        for page,s in passages:
+            s=_anchor(page,s,by_page)+' '+s
             if not groups or len((groups[-1]+'\n'+s).encode())>1450:
                 groups.append(s)
             else:
@@ -219,12 +247,60 @@ def _resolve(infer,context,disputes,line,alternate):
     return True
 
 
+def _configuration(lines,context,infer):
+    """Disambiguate experiments before asking what the target recipe requires.
+
+    These body anchors only scope the question. They cannot establish a cost,
+    invalidate a competing passage or substitute for the experiment checks.
+    """
+    def find(pattern,condition):
+        for page,s in lines:
+            clean=re.sub(r'(?<=[a-z])-\s+(?=[a-z])','',s)
+            if len(s.encode())<=330 and pattern.search(clean) and condition(clean):
+                return f'p{page} {s}'
+        return ''
+    recovery=find(_RECOVERY,lambda s: bool(re.match(r'^(?:\d+\.\d+ )?recovery fine.tuning',s,re.I)))
+    if recovery:
+        free=find(_NO_FIT,lambda s: reader._AUTHOR.search(s) and
+                  re.search(r'\b(?:table|compare[sd]?|report[sd]?|perplexity|accuracy)\b',s,re.I))
+        pair=find(reader._rx(r'\b(?:before and after|with and without) fine.tuning\b'),
+                  lambda s: reader._AUTHOR.search(s))
+        if free and pair:
+            proof='\n'.join((pair,free,recovery))
+            confirmed=reader._ask(infer,
+                'Do the authors report their own no-fine-tuning evaluation separately from later recovery '
+                'fine-tuning? Y=both experiments explicitly distinguished. N=uncertain, baselines only, or '
+                'all proposed results need fine-tuning.',context+'\n'+proof,'YN')
+            if confirmed=='Y':
+                return ('\nTarget ONLY the independently evaluated no-fine-tuning configuration. Check '
+                        'calibration and any auxiliary training separately. A recovery experiment also exists.'
+                        '\nTarget: '+free+'\nSeparate section: '+recovery)
+    diagnostic=find(_DIAGNOSTIC,lambda s:'calibrat' in s.lower())
+    if diagnostic:
+        fixed=find(_FIXED_INPUT,lambda s:bool(re.search(r'\b(?:context|passage|prefix|prompt|surrogate)\b',s,re.I)))
+        if fixed:
+            settings=find(reader._rx(r'\bfollowing .{0,30}ablation\b'),lambda s:reader._AUTHOR.search(s))
+            return ('\nTest whether samples actually set the configuration. Distinguish a fixed input from '
+                    'fitting or tuning on data. Count empirical tuning if it chose the default, not measurements '
+                    'of a theoretical quantity alone.\nSetup: '+fixed+'\nDiagnostic: '+diagnostic+
+                    ('\nParameter choice: '+settings if settings else ''))
+    return ''
+
+
 def _scope(record,lines,context,infer):
-    if record.get('modality') in ('text','vision'):
+    # A text prompt to a video generator does not establish language inference.
+    # Require evaluated generation evidence, not a generic "diffusion" match.
+    video=any(_VIDEO_DIFFUSION.search(s) for _,s in lines) and any(
+        _VIDEO_TASK.search(s) and reader._AUTHOR.search(s) for _,s in lines) and any(
+        _VIDEO_RESULT.search(s) and not reader._PRIOR.search(s) for _,s in lines)
+    if not video and record.get('modality') in ('text','vision'):
         return record['modality']
     # Recover an unclassified language model only on positive body evidence.
     refs=[s for _,s in lines if (reader._LLM.search(s) or reader._MULTIMODAL_MODEL.search(s))
           and (reader._TARGET.search(s) or reader._AUTHOR.search(s))]
+    if video:
+        refs=[s for _,s in lines if _LANGUAGE_TASK.search(s) and reader._AUTHOR.search(s)
+              and reader._EXPERIMENT_ACTION.search(s) and not reader._PRIOR.search(s)]
     if not refs:
         return None
     refs.sort(key=lambda s:(bool(reader._AUTHOR.search(s)),bool(reader._TARGET.search(s))),reverse=True)
@@ -278,6 +354,7 @@ def _audit(row,doc,record,infer):
     modality=_scope(record,lines,context,infer)
     if not modality:
         return None,'scope_uncertain'
+    context+=_configuration(lines,context,infer)
     pools=_ranked(lines,record)
     joined={n:' '.join(parts) for n,parts in by_page.items()}
     retry=record.get('assessment',{}).get('reason') in ('prep_unconfirmed','prep_conflict')
@@ -316,7 +393,7 @@ def _audit(row,doc,record,infer):
         if disputes:
             related=next((s for _,s in pools['direct'] if s!=line and _RECIPE.search(s)
                           and len(s.encode())<=220),'')
-            if not _resolve(infer,context,disputes,line,related):
+            if not _resolve(infer,context,disputes,line,related,joined):
                 return None,'prep_conflict'
         if old in _PRIORITY and _PRIORITY.index(old)<_PRIORITY.index(key):
             # A previous higher-cost decision may have come from a baseline.
@@ -328,7 +405,8 @@ def _audit(row,doc,record,infer):
                 answer=reader._ask(infer,'Can the prior cost evidence be dismissed for this exact recipe? '
                                    'Y=prior text clearly concerns another setting, an optional comparator, '
                                    'negation, or a different operation. N=required cost or unresolved conflict.',
-                                   context+'\nPrior: '+prior+'\nCurrent: '+line,'YN')
+                                   context+'\nPrior: '+prior+'\nCurrent: '+line+
+                                   '\nPrior source: '+_anchor(record['prep_page'],prior,joined),'YN')
                 if answer!='Y':
                     return None,'prep_conflict'
         return dict(prep=key,prep_page=page,modality=modality),(

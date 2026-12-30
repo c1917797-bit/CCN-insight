@@ -58,6 +58,8 @@ def balance(rows,width,state):
 
 def challenge(rec):
     """Recheck disputed evidence with the larger model using the saved page roles."""
+    if queue.alternate_due(rec) or rec.get('retry_gap'):
+        return True
     return (rec.get('protocol')==queue.PROTOCOL and rec.get('status') in ('pending','unavailable')
             and queue.scan_complete(rec) and len(rec.get('roles',''))==rec['chunks']
             and (rec.get('reason') in ('unsupported_method','unsupported_experiment','unsupported_limit',
@@ -97,12 +99,16 @@ def focus_order(batch,state,day):
 
 
 def plan(batch, state, day):
-    ready,disputed=[],[]
+    ready,disputed,stalled=[],[],[]
     for row in queue.order(batch,state,day):
-        if challenge(queue.existing(row,state)):
-            disputed.append(dict(row,_challenge=True,_focus=True))
+        record=queue.existing(row,state)
+        if challenge(record):
+            target=stalled if queue.alternate_due(record) else disputed
+            target.append(dict(row,_challenge=True,_focus=True))
         else:
             ready.append(row)
+    disputed=[row for i in range(max(len(disputed),len(stalled)))
+              for row in disputed[i:i+1]+stalled[i:i+1]]
     # A paper needs a verified first pass before the independent review.
     # Prioritize no-training/no-gradient work, rotating text and vision within each group.
     deep=focus_order(batch,state,day)
@@ -122,8 +128,11 @@ def plan(batch, state, day):
 def verify_coverage(batch,state,day,parts):
     """Audit the final assignments without relying on selection/priority filters."""
     assigned=Counter(key(row) for part in parts for row in part if row.get('_focus') and not row.get('_challenge'))
+    challenged=Counter(key(row) for part in parts for row in part if row.get('_focus') and row.get('_challenge'))
     for row in batch:
         rec=queue.existing(row,state)
+        if queue.alternate_due(rec) and challenged[key(row)]!=1:
+            raise ValueError('Missing or duplicated evidence follow-up: '+key(row))
         if rec.get('status')!='complete' or rec.get('protocol')!=queue.PROTOCOL:
             continue
         if rec.get('sha256') and row.get('reviewed_versions',{}).get(rec['version'])==rec['sha256']:
@@ -143,7 +152,7 @@ def mode(part):
 
 
 def binding(month, day, parts):
-    body = [study.POLICY,study.READER,month,day.isoformat(),[[mode(lane),*[(key(r),bool(r.get('_challenge'))) for r in lane]] for lane in parts]]
+    body = [study.POLICY,study.READER,queue.followup.EDITION,month,day.isoformat(),[[mode(lane),*[(key(r),bool(r.get('_challenge'))) for r in lane]] for lane in parts]]
     return hashlib.sha256(json.dumps(body).encode()).hexdigest()
 
 

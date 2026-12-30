@@ -265,5 +265,72 @@ class LiteralRecovery(unittest.TestCase):
         self.assertEqual(engine.extractions,0)
 
 
+class EvidencePairing(unittest.TestCase):
+    def test_pair_experiment_only_with_its_own_table_and_independent_votes(self):
+        comparison='As no prior method targets this variant, we compare Trim against Unpruned decoding.'
+        measurement='We report prefill latency for all tested methods.'
+        grid='\n'+PAIR_GRID
+        class VerifyPair(OfflineEngine):
+            def __call__(self,prompt,grammar):
+                if 'comparison or ablation' in prompt:
+                    return 'Y' if all(v in prompt for v in ('Unpruned (ms)','Trim (ms)',
+                                          'we compare Trim','We report prefill latency')) else 'N'
+                return super().__call__(prompt,grammar)
+        doc,r=case(comparison,measurement,grid)
+        out,reason=restore(doc,r,'experiment_unconfirmed',VerifyPair(),NAMED)
+        self.assertEqual(reason,'verified')
+        self.assertEqual(out['experiment_page'],2)
+        for denial in ('measured outcome','same proposed system'):
+            self.assertIsNone(restore(doc,r,'experiment_unconfirmed',VerifyPair(refuse=denial),NAMED)[0])
+        for no_match in (comparison.replace('Trim','Alternative'),comparison.replace('Unpruned','Other'),
+                         'Previous work reports Trim against Unpruned decoding.'):
+            self.assertIsNone(restore(*case(no_match,measurement,grid),'experiment_unconfirmed',
+                                      VerifyPair(),NAMED)[0])
+        self.assertIsNone(restore(*case(comparison,measurement.replace('latency','memory'),grid),
+                                  'experiment_unconfirmed',VerifyPair(),NAMED)[0])
+
+    def test_reject_post_tuning_and_only_accept_explicit_before_section(self):
+        for marker in ('Fine-tuned', 'After recovery training','After fine-tuning','Fine-tuning results'):
+            changed='No fine-tuning\nFirst result.\n'+marker+'\n'+PAIR
+            doc,r=case(changed)
+            self.assertIsNone(focus.assess(ROW,doc,r,OfflineEngine())[0])
+            self.assertIsNone(restore(doc,r,'no_measurement')[0])
+        before='No fine-tuning\n'+PAIR+'\nFine-tuned\nOther results.'
+        self.assertTrue(focus._compatible_stage(before,PAIR))
+        self.assertFalse(focus._compatible_stage('Fine-tuned\n'+PAIR,PAIR))
+        self.assertFalse(focus._compatible_stage('After fine-tuning, we test zero-shot generalization.',PAIR))
+
+    def test_stacked_headers_keep_only_matched_untuned_cells(self):
+        table="""Table 1. WikiText-2 perplexity (PPL) at 50% sparsity and mean zero-shot accuracy (%).
+Llama-2-7B
+Llama-3.1-8B
+No fine-tuning
+Fine-tuned
+No fine-tuning
+Fine-tuned
+Method
+Permutation
+PPL Zero-shot PPL Zero-shot PPL Zero-shot PPL Zero-shot
+Dense
+– 5.47 52.07 – – 6.24 56.51 – –
+BP24, H = 64
+per 64 rows
+7.90 45.72 6.56 48.15 12.92 43.79 8.29 51.53"""
+        def extract(t,declared=('BP24',)):
+            return list(focus._untuned_results('',5,t,set(declared)))
+        results=extract(table)
+        self.assertEqual(len(results),2)
+        self.assertIn('Llama-2-7B',results[0][2])
+        self.assertIn('7.90',results[0][3])
+        self.assertIn('12.92',results[1][3])
+        self.assertTrue(all(focus._compatible_stage(table,item[-1]) for item in results))
+        self.assertFalse(any(value in str(results) for value in ('6.56','48.15','8.29','51.53')))
+        self.assertFalse(extract(table,()))
+        for malformed in (table.replace('Fine-tuned','No fine-tuning'),table.replace('per 64','per 12'),
+                          table.replace('5.47','5.47 6.12'),table.replace('6.56 ',''),
+                          table.replace('PPL Zero-shot','Zero-shot PPL')):
+            self.assertFalse(extract(malformed))
+
+
 if __name__=='__main__':
     unittest.main()

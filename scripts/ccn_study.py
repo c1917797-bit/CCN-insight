@@ -10,7 +10,7 @@ import ccn_algorithm
 POLICY='study-v3'
 # Bump when retrieval changes. Reopen unresolved evidence only, without retrying
 # network failures early or invalidating already-published five-part reviews.
-READER=2
+READER=3
 RETRIEVABLE={'prep_conflict','prep_unconfirmed','no_measurement','weak_limit','algorithm_unconfirmed',
              'method_unconfirmed','experiment_unconfirmed','measurement_unconfirmed','limit_unconfirmed',
              'weak_evidence','evidence_mismatch','invalid_title','scope_uncertain'}

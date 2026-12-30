@@ -14,6 +14,7 @@ import time
 from ccn_cloud_month import ROOT,DATA,TOPICS,FORBIDDEN,validate
 from ccn_inference_review import categories,match,TRAINING
 import ccn_study as study_rules
+import ccn_fulltext_followup as followup
 
 ENGINE='Qwen2.5-1.5B · PDF 全文分块研读'
 PROTOCOL='pdf-v2'
@@ -205,6 +206,12 @@ def validate_record(key,r):
         raise ValueError('Invalid earlier scan')
     if 'challenge' in r and (r['protocol']!=PROTOCOL or r['challenge'] is not True):
         raise ValueError('Unexpected second reader')
+    if 'followup' in r and (type(r['followup']) is not int or not 1<=r['followup']<=followup.EDITION
+                            or r.get('protocol')!=PROTOCOL or not scan_complete(r)):
+        raise ValueError('Invalid alternate evidence pass')
+    if 'retry_gap' in r and (type(r['retry_gap']) is not bool or r.get('protocol')!=PROTOCOL
+                             or r['status'] not in ('pending','unavailable')):
+        raise ValueError('Invalid alternate pass checkpoint')
     if 'assessment' in r:
         if r['status']!='complete' or r['protocol']!=PROTOCOL:
             raise ValueError('Unconfirmed paper assessment')
@@ -292,13 +299,23 @@ def relied_on_ocr(record):
     support={r['page'] for r in record.get('evidence',[])}|{record.get('prep_page')}
     return bool(support.intersection(record.get('ocr_pages',[])))
 
+def alternate_due(rec):
+    return (rec.get('protocol')==PROTOCOL and rec.get('status')=='pending' and
+            rec['reason'] in followup.GAPS and scan_complete(rec) and
+            rec.get('followup',0)<followup.EDITION and
+            (rec.get('consecutive',1)>=2 or rec.get('body_attempts',0)>=2 or 'followup' in rec))
+
 def due(row,state,today):
     rec=existing(row,state)
     if not rec or rec.get('protocol') not in PROTOCOLS:return True
     if rec['status'] in ('complete','out_of_scope'):return False
+    if alternate_due(rec):return True
+    if rec.get('followup') and rec['reason'] in followup.GAPS:return False
     if rec['reason']=='invalid_title' and not rec.get('body_attempts') and rec.get('attempts',1)<4:
         return True
     if rec['reason']=='ocr_evidence':return False
+    if rec.get('retry_gap') and rec['status']=='unavailable':
+        return (today-date.fromisoformat(rec['checked'])).days>=min(28,2**min(5,rec['attempts']-1))
     if rec['reason']=='no_topic' and rec.get('evidence'):return False
     if rec.get('consecutive',1)>=2 and rec['reason'].startswith(('missing_method','missing_limit','missing_experiment',
             'unsupported_','inconsistent_evidence','needs_ocr','scope_uncertain','insufficient_body','unverified_version')):
@@ -468,6 +485,10 @@ def project(root,d,catalog,review,notes):
         if issue in ('prep_conflict','prep_unconfirmed','catalog_conflict','scope_uncertain'):
             warning=('二次核对发现训练依赖的证据相互矛盾。' if issue=='prep_conflict' else
                      '二次核对未能确认原文中的训练条件。')
+            if issue=='scope_uncertain':
+                warning='尚未确认论文是否评测了文本或多模态语言模型推理。'
+                item.update(priority='other',modality='other')
+                visible['priority']='other'
             item.update(prep='unknown',training=LABELS['unknown'],judgment=warning+'暂不纳入免训练比较。')
             visible['reason']=item['reason']=warning
         if item['prep']==rec['prep'] and rec.get('prep_page'):item['prep_page']=rec['prep_page']
@@ -555,9 +576,14 @@ def process(row,previous,doc,infer,deadline,today):
         if _INJECT.search(_clean(row['title'])) or _CMD.search(_clean(row['title'])):
             read_row['title']='Paper '+row['id']
         result=read_paper(read_row,doc,resume)
+        if (row.get('_challenge') and same and result.get('reason') in followup.GAPS
+                and scan_complete(result) and (alternate_due(previous) or attempt>=2 or previous.get('retry_gap'))):
+            result=followup.revisit(read_row,doc,result,roles,resume)
+            common['followup']=followup.EDITION
     except CarryForward:
         return retain_scan(previous,dict(common,status='pending',reason='partial',partial=saved,pages=len(doc['pages']),
-                    parser=signature,roles=''.join(roles),calls=max(len(roles),len(saved)),retry=retry))
+                    parser=signature,roles=''.join(roles),calls=max(len(roles),len(saved)),retry=retry,
+                    retry_gap=bool(same and (alternate_due(previous) or previous.get('retry_gap')))))
     if doc.get('ocr_pages'):
         result['ocr_pages']=doc['ocr_pages']
         if result['status']=='complete' and relied_on_ocr(result):
@@ -565,7 +591,7 @@ def process(row,previous,doc,infer,deadline,today):
                         ocr_pages=doc['ocr_pages'],chunks=result['chunks'],checked_chunks=result['checked_chunks'])
     if result['checked_chunks']==result['chunks'] and result['chunks']>0:
         common['body_attempts']+=1
-        if result['status']=='pending' and common['body_attempts']<3:
+        if result['status']=='pending' and (common['body_attempts']<3 or common.get('followup')):
             result.update(parser=signature,roles=''.join(roles))
     if result['status']=='complete':
         inferred=result.pop('method_topics',[])
@@ -600,6 +626,8 @@ def execute(d,state,batch,today,infer,fetch,seconds,*,assigned=None,save=None):
                         attempts=previous.get('attempts',0)+1,version=r['version'])
             if previous.get('partial') or previous.get('roles') or scan_complete(previous):
                 result.update({k:previous[k] for k in ('version','sha256','partial','roles','parser','body_attempts','retry') if k in previous})
+                if alternate_due(previous) or previous.get('retry_gap'):
+                    result['retry_gap']=True
                 retain_scan(previous,result)
         except (ValueError,TypeError,KeyError,OSError) as exc:
             print('::warning::Review failed validation',key,type(exc).__name__)

@@ -8,10 +8,10 @@ import re
 
 if __package__:
     from . import ccn_fulltext_reader as reader
-    from .ccn_table_evidence import table_candidates
+    from .ccn_table_evidence import table_candidates, _caption_below
 else:
     import ccn_fulltext_reader as reader
-    from ccn_table_evidence import table_candidates
+    from ccn_table_evidence import table_candidates, _caption_below
 
 _rx = reader._rx
 _PREP = dict(reader._PREP)
@@ -369,7 +369,36 @@ def _assess(row,doc,record,infer,audited=False):
     return _verify_results(infer,doc,record,title,evidence,method,experiment,limit,risk,measurements)
 
 
+_BEFORE_TUNING=_rx(r'\b(?:no|before|without|prior to|pre)[- ]+(?:any |additional |recovery )?'
+                   r'(?:fine[- ]?tun(?:ing|e)|re[- ]?training)\b|\btraining[- ]free\b')
+_AFTER_TUNING=_rx(r'\b(?:fine[- ]?tun(?:ing|e[ds]?)|re[- ]?train(?:ing|ed)|'
+                  r'after (?:weight |parameter )?recovery|recovery training)\b')
+_BOTH_STAGES=_rx(r'\b(?:with and without|before and after|with or without)\s+(?:recovery )?fine[- ]?tuning\b')
+
+
+def _compatible_stage(page,line):
+    """A zero-shot benchmark says nothing about a method's own tuning costs."""
+    def trained(text):
+        return _BOTH_STAGES.search(text) or _AFTER_TUNING.search(_BEFORE_TUNING.sub('',text))
+    excerpt=reader._clean(line)
+    if trained(excerpt):
+        return False
+    if not trained(reader._clean(page)) or _BEFORE_TUNING.search(excerpt):
+        return True
+    # Statements inside an explicitly untuned subsection may still qualify.
+    # A numerical row under stacked mixed table headers is not such a statement.
+    body=reader._clean(page)
+    if body.count(excerpt)!=1 or not reader._AUTHOR.search(excerpt):
+        return False
+    prefix=body.partition(excerpt)[0]
+    anchors=list(_BEFORE_TUNING.finditer(prefix))
+    return bool(anchors and len(prefix)-anchors[-1].end()<=240
+                and not trained(prefix[anchors[-1].end():]) and not _BOTH_STAGES.search(prefix[-300:]))
+
+
+
 def _verify_results(infer,doc,record,title,evidence,method,experiment,limit,risk,measurements,*,recovery=False):
+    measurements=[m for m in measurements if _compatible_stage(doc['pages'][m[4]-1],m[-1])]
     if not measurements:
         return None,'no_measurement'
     # Prefer the end-to-end result to an isolated step, and keep the task-quality
@@ -386,7 +415,11 @@ def _verify_results(infer,doc,record,title,evidence,method,experiment,limit,risk
             outcomes=[other[3] for other in ordered if other[1]=='quality' and other[4:]==(page,line)]
             if outcomes:
                 finding+='，'+outcomes[0]
-        if not _check(infer,title,'Does this report a measured outcome of the proposed method? '
+        compute='FLOPs' in finding
+        question=('Does this report a quantitative FLOP count for the proposed method? '
+                  'Do not interpret FLOPs as elapsed time. ' if compute else
+                  'Does this report a measured outcome of the proposed method? ')
+        if not _check(infer,title,question+'Exclude results after fine-tuning. '
                       'Verify setting, baseline direction, value and unit: '+setup+' '+finding+'.',line):
             continue
         joint='\n'.join(dict.fromkeys([method,experiment,line,limit]))
@@ -394,7 +427,7 @@ def _verify_results(infer,doc,record,title,evidence,method,experiment,limit,risk
                       'to the same proposed system and compatible experiment?',joint,
                       max_bytes=2450 if recovery else 1270):
             continue
-        return dict(setup=setup,finding='作者实测，'+finding+'。',boundary='原文指出'+risk+'，需在相同条件下核查。',
+        return dict(setup=setup,finding=('作者报告，' if compute else '作者实测，')+finding+'。',boundary='原文指出'+risk+'，需在相同条件下核查。',
                     method_page=evidence['method']['page'],prep_page=record['prep_page'],
                     experiment_page=page,limit_page=evidence['limit']['page'],axis=axis),'verified'
     return None,'measurement_unconfirmed'
@@ -424,6 +457,8 @@ _BACKGROUND=_rx(r'\b(?:prior|previous\w*|earlier|related work|existing methods?|
 _DEPENDENCE=_rx(r'\b(?:relies on|depends on|require[s]? access to|less adaptive to|'
                 r'need[s]? to be re[- ]?estimated|fails? to generalize)\b')
 _EXTRA_RISKS=[
+    (_rx(r'\b(?:evaluation metric|scoring function|reward signal)\b'),'需要能可靠反映任务效果的评分指标'),
+    (_rx(r'\bcomputed tokens per (?:query|question|request)\b'),'计入检索和验证后，每次请求实际计算的词元数可能增加'),
     (_rx(r'\b(?:visual|vision|video|image|frames?)\b'),'视觉信号或输入分布的限制'),
     (_rx(r'\b(?:cache|KV|state|retention|eviction)\b'),'状态保留或缓存预算的限制'),
     (_rx(r'\b(?:backbone|architecture|parameter|attention signals?)s?\b'),'对模型结构的依赖'),
@@ -457,12 +492,73 @@ def _passages(lines,title,passages,reason):
         if ((s==passages['limit'] and reason=='limit_unconfirmed') or _EXCLUSION.search(s)
                 or reader._POSITIVE_COST.search(s) or re.search(r'\b(?:baseline|unlike|competing)\b',s,re.I)):
             continue
+        dependency=own and re.search(r'\b(?:assumes? the availability of|requires?|relies on) '
+                          r'[^.]{0,70}\b(?:evaluation metric|scoring function|reward signal)\b',s,re.I)
+        extra_work=own and re.search(r'\buses? [0-9.]+k? computed tokens per (?:query|request|question), '
+                           r'(?:about )?(?:[2-9]\d*(?:\.\d+)?|1\.[1-9]\d*)[×x] (?:the average of|as many as)\b',s,re.I)
+        if dependency or extra_work:
+            yield 'limit',weight+10,p,s,_EXTRA_RISKS[0 if dependency else 1][1]
+            continue
         explicit=bool(re.search(r'\b(?:(?:main|key|primary|major) limitation|'
                                 r'(?:memory|bandwidth|compute|memory.bandwidth)[- ]bound)\b',s,re.I))
         if explicit or _DOWNSIDE.search(s) or _DEPENDENCE.search(s):
             risk=next((msg for pat,msg in _LIMITS+_EXTRA_RISKS if pat.search(s)),None)
             if risk:
                 yield 'limit',weight+9*explicit+2*bool(_DOWNSIDE.search(s))+int(s==passages['limit']),p,s,risk
+
+
+_COMPARE_OWN=_rx(r'\bwe (?:also )?(?:compare|benchmark|test|evaluate|contrast)\b')
+_MEASURE_OWN=_rx(r'\bwe (?:also )?(?:measure|report|assess|evaluate|test|benchmark)\b')
+_COLUMNS=_rx(r'\b(?:accuracy|ppl|perplexity|[tg]?flops|latency|timing|ttft|tpot|throughput|memory|recall|speedup)\b')
+
+
+def _column_names(text):
+    aliases={'timing':'latency','tflops':'flops','gflops':'flops','ppl':'perplexity'}
+    return {aliases.get(v,v) for v in _COLUMNS.findall(text.lower())}
+
+
+def _table_experiments(lines,results,title):
+    """Use a same-page author comparison plus the actual baseline and target cells.
+
+    A caption alone cannot establish that the authors tested the system. Conversely
+    the statement of the comparison need not repeat every metric in an adjacent table.
+    """
+    seen=set()
+    for entry in results:
+        score,axis,setup,finding,page,source=entry
+        if score!=4 or not source.lower().startswith('table') or '对照为 ' not in setup:
+            continue
+        parts=setup.split(' · ')
+        base=next((v[4:] for v in parts if v.startswith('对照为 ')),'')
+        actor=next((v[4:] for v in parts if v.startswith('方案为 ')),'')
+        if not base or not actor or not _occurs(base,source) or not _occurs(actor,source):
+            continue
+        key=(page,parts[0],base,actor)
+        if key in seen:
+            continue
+        named=actor.split(' ')[0]
+        if named.lower()=='ours':
+            named=title.partition(':')[0].strip()
+        metric=_column_names(source)
+        body=[]
+        for p,s in lines:
+            if p!=page or len(s.encode())>380 or not _safe(s):
+                continue
+            # Keep the actual first-person clause. The introductory phrase
+            # "As no prior ...," by itself describes no experimental result.
+            s=re.sub(r'(?i)^As no prior [^,]{1,125},\s*(?=we compare\b)','',s)
+            if _BACKGROUND.search(s) or not (_COMPARE_OWN.search(s) or _MEASURE_OWN.search(s)):
+                continue
+            body.append(s)
+        compared=next((s for s in body if _COMPARE_OWN.search(s) and _occurs(named,s)
+                       and _occurs(base.lower(),s.lower())),None)
+        measured=next((s for s in body if _MEASURE_OWN.search(s) and _column_names(s)&metric),None)
+        if not compared or not measured:
+            continue
+        material='\n'.join(dict.fromkeys([compared,measured,source]))
+        if len(material.encode())<=1000:
+            seen.add(key)
+            yield 'experiment',12,page,material,entry
 
 
 def _recover(row,doc,record,infer,reason,evidence_out):
@@ -476,8 +572,10 @@ def _recover(row,doc,record,infer,reason,evidence_out):
     lines=[(p,s) for p,s in lines if p not in omitted]
     results=_measurements(doc,title,blocks,())
     results.extend(_extra_results(title,doc,blocks))
-    results=[r for r in results if r[4] not in omitted and _safe(r[-1])]
+    results=[r for r in results if r[4] not in omitted and _safe(r[-1])
+             and _compatible_stage(doc['pages'][r[4]-1],r[-1])]
     candidates=sorted(_passages(lines,title,passages,reason),key=lambda c:-c[1])
+    candidates=list(_table_experiments(lines,results,title))+candidates
     verified={}
     for role,claim in (
             ('method','Is this the actual proposed mechanism for inference? Exclude baselines, '
@@ -491,7 +589,7 @@ def _recover(row,doc,record,infer,reason,evidence_out):
         options=[entry for entry in candidates if entry[0]==role]
         if len(options)>budget:
             # Retain the strongest explicit attribution and rotate the alternatives.
-            protected=int(role in ('method','limit') and options[0][1]>=8)
+            protected=int(options[0][1]>=8)
             offset=(budget-protected)*record.get('assessment',{}).get('attempts',0)%(len(options)-protected)
             start=offset+protected
             options=options[:protected]+options[start:]+options[protected:start]
@@ -509,15 +607,18 @@ def _recover(row,doc,record,infer,reason,evidence_out):
             return None,role+'_unconfirmed'
     method_page,method,quote=verified['method']
     limit_page,limit,risk=verified['limit']
-    _,experiment,_=verified['experiment']
+    _,experiment,paired=verified['experiment']
     repaired=dict(method=dict(kind='method',page=method_page,text=quote),
                   limit=dict(page=limit_page))
     results=[r for r in results if method not in r[-1] and limit not in r[-1]]
+    if paired:
+        # Never combine an experiment-specific vote with another configuration.
+        results=[r for r in results if r[4:]==paired[4:]]
     def verify(selection):
         return _verify_results(infer,doc,record,title,repaired,method,experiment,limit,risk,
                                selection,recovery=True)
     result,issue=verify(results)
-    if not result:
+    if not result and not paired:
         attempt=record.get('assessment',{}).get('attempts',0)
         for item in _selected_results(infer,title,blocks,omitted,evidence['experiment']['page'],method,attempt):
             if method in item[-1] or limit in item[-1]:
@@ -708,8 +809,63 @@ def _cost_results(title,page,before,after):
         yield 4,'other',setup,finding,page,source
 
 
+_TUNE_HEAD=re.compile(r'(?im)^((?:[\w.-]+[ \t]*\n){1,5})'
+                      r'((?:No fine-tuning\s+Fine-tuned\s+){1,5})'
+                      r'Method\s+Permutation\s+((?:PPL\s+Zero-shot\s+){2,10})')
+_TUNE_ROW=re.compile(r'(?m)^([A-Z][\w-]{2,22}),\s*H\s*=\s*(\d{1,5})\s+per\s+\2\s+rows\s+')
+_TUNE_CELL=re.compile(r'(?:\d+(?:\.\d+)?|[-–—])')
+
+
+def _untuned_results(title,page,text,declarations):
+    """Only compare the explicitly labelled *No fine-tuning* columns."""
+    caption=re.match(r'(Table\s+\d+)[.:]\s+([\w.-]+) perplexity \(PPL\) at (\d+% sparsity)'
+                     r' and mean zero-shot accuracy \(%\)',text,re.I)
+    header=_TUNE_HEAD.search(text)
+    if not caption or not header or not _BENCH.fullmatch(caption[2]) or not _safe(header[0]):
+        return
+    models=header[1].split()
+    if (len(set(models))!=len(models) or not all(_MODEL.fullmatch(m) for m in models)
+            or header[2].lower().count('no fine-tuning')!=len(models)
+            or header[3].lower().count('ppl')!=len(models)*2):
+        return
+    section=text[header.end():]
+    width=len(models)*4
+    def cells(start):
+        tokens=start.split(None,width)
+        if len(tokens)<width or any(not _TUNE_CELL.fullmatch(x) for x in tokens[:width]):
+            return []
+        if len(tokens)>width and _TUNE_CELL.fullmatch(tokens[-1].split()[0]):
+            return []
+        return tokens[:width]
+    dense=re.match(r'Dense\s+[-–—]\s+',section)
+    if not dense:
+        return
+    baseline=cells(section[dense.end():])
+    if not baseline or any(cell not in '-–—' for j,cell in enumerate(baseline) if j%4>=2):
+        return
+    for target in _TUNE_ROW.finditer(section):
+        actor,size=target.groups()
+        if actor not in declarations or section.count(target[0])!=1:
+            continue
+        selected=cells(section[target.end():])
+        if not selected:
+            continue
+        for i,model in enumerate(models):
+            offset=4*i
+            a,b=baseline[offset:offset+2]
+            c,d=selected[offset:offset+2]
+            if any(not re.fullmatch(_NUMBER,v) for v in (a,b,c,d)) or min(float(a),float(c))<=0 or max(float(b),float(d))>100:
+                continue
+            setup=f'{caption[1]} · {model} · {caption[2]} · {caption[3]} · H={size} · 无微调 · 对照为 Dense · 方案为 {actor}'
+            source=f'{caption[0]}\n{model} · H={size} · No fine-tuning · PPL · Zero-shot\nDense {a} {b}\n{actor} {c} {d}'
+            finding=f'困惑度从 {a} 变为 {c}，平均零样本准确率从 {b}% 变为 {d}%'
+            yield 4,'quality',setup,finding,page,source
+
+
+
 def _extra_results(title,doc,blocks):
     bodies={}
+    declarations=set()
     for p,section,sentences in blocks:
         if section!='body':
             continue
@@ -717,11 +873,16 @@ def _extra_results(title,doc,blocks):
         for s in sentences:
             if len(s)>400 or not _safe(s) or _UNCERTAIN.search(s) or _BACKGROUND.search(s):
                 continue
+            declaration=re.search(r'\b[Ww]e (?:propose|introduce|present) [^()]{1,85}\(([A-Z][\w-]{2,22})\)',s)
+            if declaration:
+                declarations.add(declaration[1])
             m=_SIZE_FACTOR.search(s)
             models=_names(_MODEL,s)+_names(_MORE_MODELS,s)
             if (m and len(models)==1 and min(map(float,m.groups()))>1 and len(_NUMERIC.findall(s))==2
                     and not re.search(r'\b(?:up to|ablation|baseline|versus|vs)\b',s,re.I)):
                 yield (2,'memory',models[0],f'KV 缓存缩减倍数为 {m[1]}×，预填充 FLOPs 缩减倍数为 {m[2]}×',p,s)
+    for p,body in bodies.items():
+        yield from _caption_below(p,' '.join(body),title.partition(':')[0].strip())
     # Respect reader._parts' section boundaries even when bibliographies
     # and supplementary material share a physical page.
     for p,text in enumerate(doc['pages'],1):
@@ -732,6 +893,7 @@ def _extra_results(title,doc,blocks):
             block=re.split(r'(?im)\n(?=Table[ \t]+\d+[.:]|References\b|Bibliography\b)',
                            text[m.start():],1)[0]
             yield from _grid_results(title,p,block)
+            yield from _untuned_results(title,p,block,declarations)
             before=text[max(0,m.start()-2500):m.start()]
             if not re.search(r'(?im)^(?:references|bibliography|abstract)\b',before):
                 yield from _cost_results(title,p,before,block)

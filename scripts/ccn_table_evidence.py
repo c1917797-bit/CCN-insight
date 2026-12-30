@@ -167,6 +167,60 @@ def _extract(page,tag,block):
     return results
 
 
+def _caption_below(page,text,name):
+    """Keep cost, quality, denominators and sampling notes together for caption-last tables."""
+    if not re.fullmatch(r'[A-Za-z][A-Za-z0-9.-]{2,30}',name):
+        return
+    clean=' '.join(re.sub(r'(?<=\w)-\s*\n\s*(?=[a-z])','',text).split())
+    header='Method Acc. Calls Comp. tok. PFLOPs Online (s) Index GPU s '
+    if clean.count(header)==1:
+        body=clean.split(header)[1]
+        caption=re.search(r'Table (\d+): End-to-end cost on ([\w-]+) with ([A-Za-z][\w.-]*?\d+B)\. '
+                          r'Accuracy is measured on all ([\d,]+) questions; costs are measured on a '
+                          r'stratified ([\d,]+)-question sample and weighted by the full benchmark.s duration distribution\. '
+                          r'Computed tokens subtract prefix-cache hits\. Online latency excludes reusable index construction;',body)
+        if caption:
+            row=re.compile(r'([A-Za-z][\w.-]*) (\d+\.\d+) (\d+\.\d+) (\d+\.\d+)k (\d+\.\d+) '
+                           r'(\d+\.\d+) ([-–—]|\d+\.\d+) ')
+            cells={}
+            pos=0
+            while pos<caption.start():
+                m=row.match(body,pos)
+                if (not m or m[1] in cells or not 0<float(m[2])<=100 or
+                        min(float(m[j]) for j in (3,4,5,6))<=0):
+                    break
+                cells[m[1]]=m
+                pos=m.end()
+            anchors=[k for k in cells if re.fullmatch(r'Uniform-\d+',k)]
+            if pos==caption.start() and len(anchors)==1 and name in cells and name!=anchors[0]:
+                a,b=cells[anchors[0]],cells[name]
+                if float(a[6])!=float(b[6]) and b[7] not in ('-','–','—'):
+                    setup=(f'{caption[2]} · {caption[3]} · 表 {caption[1]} · {a[1]} → {name}，'
+                           f'准确率覆盖 {caption[4]} 题，成本按 {caption[5]} 题分层抽样加权')
+                    finding=(f'准确率从 {a[2]} 变为 {b[2]}，在线时延从 {a[6]} s 变为 {b[6]} s，'
+                             f'不含可复用索引构建时间')
+                    yield 5,'latency',setup,finding,page,header+body[:caption.end()]
+    # Validate the average against every budget, separately for both rows.
+    cell=r'([01]\.\d{3}) '
+    table=re.search(r'Compression Ratio Method (\d+%) (\d+%) (\d+%) Average '
+                    r'((?:[A-Za-z][\w.-]* \(Baseline\) (?:[01]\.\d{3} ){4}){1,8})'+
+                    re.escape(name)+r' \(average across all variants\) '+cell*4+
+                    r'Table (\d+): Comparison of '+re.escape(name)+
+                    r' and token-level com(?:- )?pression methods on the ([\w-]+) dataset\.',clean)
+    if table and len(set(table.group(1,2,3)))==3:
+        def valid(values):
+            scores=list(map(float,values))
+            return max(scores)<=1 and abs(sum(scores[:3])/3-scores[3])<=0.001
+        rows=re.findall(r'([A-Za-z][\w.-]*) \(Baseline\) '+cell*4,table[4])
+        target=table.group(5,6,7,8)
+        if (not valid(target) or not all(valid(r[1:]) for r in rows) or
+                len({r[0] for r in rows})!=len(rows) or any(r[0]==name for r in rows)):
+            return
+        setup=f'{table[10]} · 表 {table[9]} · 压缩比列 '+ '、'.join(table.group(1,2,3))
+        finding='，'.join(r[0]+' 平均分 '+r[4] for r in rows)+f'，{name} 各变体平均分 {table[8]}'
+        yield 4,'quality',setup,finding,page,table[0]
+
+
 def table_candidates(pages,title):
     """Return possible comparisons. The caller must independently verify each claim."""
     if not title or re.search(r'(?i)\b(?:survey|systematic review|meta-analysis)\b',title):

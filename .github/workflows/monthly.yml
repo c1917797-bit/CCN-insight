@@ -68,7 +68,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           MONTH: ${{ steps.date.outputs.month }}
         run: python3 scripts/ccn_cloud_month.py --month "$MONTH"
-      - name: Freeze the queue and verify the reader
+      - name: Check first-pass disputes and independent review coverage before freezing the queue
         if: steps.date.outputs.month != ''
         id: queue
         env:
