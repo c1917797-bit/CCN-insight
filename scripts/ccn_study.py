@@ -8,6 +8,12 @@ from ccn_cloud_month import FORBIDDEN, TOPICS
 import ccn_algorithm
 
 POLICY='study-v3'
+# Bump when retrieval changes. Reopen unresolved evidence only, without retrying
+# network failures early or invalidating already-published five-part reviews.
+READER=2
+RETRIEVABLE={'prep_conflict','prep_unconfirmed','no_measurement','weak_limit','algorithm_unconfirmed',
+             'method_unconfirmed','experiment_unconfirmed','measurement_unconfirmed','limit_unconfirmed',
+             'weak_evidence','evidence_mismatch','invalid_title','scope_uncertain'}
 FOCUS_ENGINE='Qwen2.5-7B · 独立原文复核'
 AXES={'latency':'时延','throughput':'吞吐','memory':'容量','quality':'任务表现','other':'效率'}
 LOCATORS=('method_page','prep_page','experiment_page','limit_page')
@@ -64,7 +70,7 @@ def assessed_record(record):
 
 def check_assessment(data,record):
     if (not isinstance(data,dict) or not {'policy','reason','checked','attempts'} <= set(data)
-            or set(data)-{'policy','reason','checked','attempts','study','measurement','preparation','sha256','version','progress'}
+            or set(data)-{'policy','reason','checked','attempts','study','measurement','preparation','sha256','version','progress','reader'}
             or data['policy'] not in (POLICY,'study-v2','study-v1') or type(data['attempts']) is not int or data['attempts']<1
             or not re.fullmatch('[a-z0-9_]{1,48}',data['reason'])
             or (data['reason']=='verified')!=('study' in data)
@@ -72,7 +78,8 @@ def check_assessment(data,record):
             or not date.fromisoformat(record['checked'])<=date.fromisoformat(data['checked'])<=datetime.now(timezone.utc).date()):
         raise ValueError('Invalid second-pass record')
     if data['policy']==POLICY:
-        if (data.get('sha256')!=record['sha256'] or data.get('version')!=record['version']
+        if (type(data.get('reader',1)) is not int or not 1<=data.get('reader',1)<=READER
+                or data.get('sha256')!=record['sha256'] or data.get('version')!=record['version']
                 or ('preparation' in data and not isinstance(data['preparation'],dict))
                 or (data['reason'] in ('verified','training_required','algorithm_unconfirmed') and not data.get('preparation'))
                 or ('progress' in data)!=(data['reason']=='interrupted')):
@@ -84,7 +91,7 @@ def check_assessment(data,record):
                     for k,v in parts.items())):
                 raise ValueError('Invalid confirmation cache')
         record=assessed_record(dict(record,assessment=data))
-    elif set(data)&{'preparation','sha256','version','progress'}:
+    elif set(data)&{'preparation','sha256','version','progress','reader'}:
         raise ValueError('Unexpected legacy fields')
     if 'measurement' in data:
         validate_measurement(data['measurement'],record)
@@ -99,7 +106,8 @@ def check_assessment(data,record):
 def retry_date(check):
     # Every unresolved paper stays visible and eligible, including uncertain training labels.
     # Avoid consuming the whole review pool on identical evidence in successive waves.
-    delay=0 if check['reason']=='interrupted' else min(28,2**min(5,check['attempts']-1))
+    revised=check['reason'] in RETRIEVABLE and check.get('reader',1)<READER
+    delay=0 if revised or check['reason']=='interrupted' else min(28,2**min(5,check['attempts']-1))
     return date.fromisoformat(check['checked'])+timedelta(days=delay)
 
 

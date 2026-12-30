@@ -81,7 +81,8 @@ def focus_order(batch,state,day):
             mode=row.get('priority','other')
         kind='free' if rec['prep'] in ('direct','calibration') else 'audit'
         if last.get('policy')==study.POLICY:
-            kind='resume' if last['reason']=='interrupted' else 'retry'
+            upgraded=last.get('reader',1)<study.READER and last['reason'] in study.RETRIEVABLE
+            kind='resume' if last['reason']=='interrupted' or upgraded else 'retry'
         stamp=last.get('checked') or rec.get('checked','')
         groups[kind][mode].append((stamp,rec['prep']!='direct',dict(row,_focus=True)))
     def alternate(group):
@@ -105,8 +106,9 @@ def plan(batch, state, day):
     # A paper needs a verified first pass before the independent review.
     # Prioritize no-training/no-gradient work, rotating text and vision within each group.
     deep=focus_order(batch,state,day)
-    # Keep one disputed paper in every three slots when there is a backlog of both.
-    deep=[row for i in range(max((len(deep)+1)//2,len(disputed)))
+    # Give each lane a verified paper first. Then interleave first-pass disputes.
+    front,deep=deep[:MAX_FOCUS],deep[MAX_FOCUS:]
+    deep=front+[row for i in range(max((len(deep)+1)//2,len(disputed)))
           for row in deep[2*i:2*i+2]+disputed[i:i+1]]
     if len(set(map(key,ready+deep)))!=len(ready)+len(deep):
         raise ValueError('Duplicate paper version')
@@ -141,7 +143,7 @@ def mode(part):
 
 
 def binding(month, day, parts):
-    body = [study.POLICY,month, day.isoformat(), [[mode(lane),*[(key(r),bool(r.get('_challenge'))) for r in lane]] for lane in parts]]
+    body = [study.POLICY,study.READER,month,day.isoformat(),[[mode(lane),*[(key(r),bool(r.get('_challenge'))) for r in lane]] for lane in parts]]
     return hashlib.sha256(json.dumps(body).encode()).hexdigest()
 
 
@@ -221,7 +223,7 @@ def examine(row,doc,old,infer):
 def run_focus(rows,state,day,infer,fetch,deadline,save):
     from ccn_fulltext_sources import SourceError
     def bounded(prompt,grammar):
-        digest=hashlib.sha256(json.dumps([study.POLICY,old['sha256'],old['version'],grammar,prompt]).encode()).hexdigest()
+        digest=hashlib.sha256(json.dumps([study.POLICY,study.READER,old['sha256'],old['version'],grammar,prompt]).encode()).hexdigest()
         if digest in progress:
             return progress[digest]
         if time.monotonic()>=deadline:
@@ -258,7 +260,7 @@ def run_focus(rows,state,day,infer,fetch,deadline,save):
         except (ValueError,TypeError,KeyError,AttributeError,OSError) as exc:
             print('::warning::Independent review validation',key(row),type(exc).__name__)
             reason='focus_unavailable'
-        assessment=dict(policy=study.POLICY,checked=day.isoformat(),reason=reason,
+        assessment=dict(policy=study.POLICY,reader=study.READER,checked=day.isoformat(),reason=reason,
                         version=old['version'],sha256=old['sha256'],
                         attempts=prior.get('attempts',0)+1,**changes)
         study.check_assessment(assessment,old)
@@ -326,7 +328,7 @@ def combine(state, day, parts, deltas):
             if mode(parts[lane])=='focus' and not dispute:
                 audit=rec.get('assessment',{})
                 if (not queue.focus_due(assigned[paper],state,day) or audit.get('checked')!=day.isoformat() or audit.get('policy')!=study.POLICY
-                        or audit.get('attempts')!=old.get('assessment',{}).get('attempts',0)+1
+                        or audit.get('reader')!=study.READER or audit.get('attempts')!=old.get('assessment',{}).get('attempts',0)+1
                         or dict(old,assessment=audit)!=rec or paper in changes):
                     raise ValueError('Independent review changed the source record')
             elif (rec.get('challenge',False) is not dispute or (dispute and not challenge(old))

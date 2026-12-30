@@ -289,6 +289,66 @@ rule('用 Fisher 敏感度加权量化误差二次型',
      '固定校准集、格式与推理内核，比较仅用误差平方、单独加权和联合打分。单列梯度采集的显存峰值和离线耗时。')
 
 
+rule('按归因得分保留提示词片段',
+     [r'prun\w* (?:the )?prompt template',r'scor\w* (?:the )?segments',r'top\s*⌊\s*r\s*M\s*⌋',
+      r'compression ratio|retention ratio',r'preserve\w* (?:their )?original order'],
+     'prune a prompt template by retaining the highest scoring floor(r times M) segments in their original order, with r a retention fraction',
+     '把模板拆成语义片段并评分，按片段数预算选出高分项，再按原顺序拼接。片段长度不同，保留片段的比例和词元保留率可能相差很大。',
+     'k = ⌊rM⌋，I = sort(TopK(s,k))，P′ = Concat(Pᵢ ∣ i ∈ I)',
+     'M 是片段数，r 是保留比例，s 是给定的片段得分，Pᵢ 是原模板的第 i 段。sort 按原位置升序排列。',
+     ['输入模板片段、对应得分和保留比例','按得分取前 k 项并标记原始位置','依次扫描原模板，拼接标记片段','返回裁剪后的模板'],
+     '已有得分时，排序和拼接耗时 O(M log(M+1)+L)，L 为保留文本长度。索引和标记占 O(M) 空间，未计离线归因所需模型调用和分词。',
+     '固定实际词元上限，对照片段得分和单位词元收益两种选择方式，检查模板缩短后低频指令是否仍被遵守。')
+
+
+rule('关键帧候选独立核查与反馈',
+     [r'independent agents',r'(?:video|keyframe)',r'selection agent',r'propos\w* (?:\w+ )?candidates?',
+      r'reflector agent',r'feed(?:- )?back for another round',r'confirm\w* (?:the )?set'],
+     'separate video candidate exploration and verification between two independent agents, with feedback triggering another search round or confirmation of the proposed frame set',
+     '候选选择与证据核查由两个独立角色承担。核查者确认候选帧足以支持回答时停止，否则把缺失线索交还给选择者再搜索。',
+     'Cₜ = Select(V,q,fₜ₋₁)，(aₜ,fₜ) = Verify(V,q,Cₜ)',
+     'V 是视频及其索引，q 是问题，Cₜ 是本轮候选帧集合，aₜ 表示是否确认，fₜ 为反馈。首次检索没有上一轮反馈。',
+     ['输入视频索引与问题，初始化空反馈','结合问题与反馈提出候选帧集合','独立核查候选证据，未确认时按反馈继续搜索','返回候选集和核查状态，另记预算耗尽的请求'],
+     'T 轮的选择和核查开销为 O(∑ₜ(Sₜ+Vₜ))，Sₜ 与 Vₜ 分别是两阶段耗时。若只保留本轮至多 k 个帧编号及长度 b 的反馈，额外调度空间 O(k+b)，不含索引、图像和模型状态。',
+     '固定候选帧总数和模型调用预算，比较独立核查、自检与只搜索。单独统计稀有事件的召回、重搜次数和取帧时延。')
+
+
+rule('序列编辑后的旋转键位移校正',
+     [r'survivor map',r'surviving tokens?',r're-?rotat\w* (?:its |the )?cached key',
+      r'(?:net|position\w*) displacement',r'(?:RoPE|rotary)',r'(?:unchanged|content drift)'],
+     'map surviving tokens to their old positions and re-rotate their cached RoPE keys by net displacement, correcting position only, with unchanged content needed for exact recovery',
+     '插入和删除会改变幸存词元的位置。利用旋转可叠加的性质，按新旧位置之差修正已经旋转过的键。内容漂移产生的误差仍需另行处理。',
+     'δⱼ = j − σ(j)，k̂ⱼ = R(δⱼ) k缓存,σ(j)\nR(δⱼ) R(σ(j)) = R(j)',
+     'σ(j) 是幸存词元 j 在编辑前的位置，R 是频率固定的旋转位置编码。等式只校正位置项，要求新旧位置共用同一旋转规则。',
+     ['输入幸存位置映射和旧的旋转键','对每个幸存词元计算有符号位移','将旧键按位移再次旋转，新增词元另行计算','返回按新位置排列的已校正键'],
+     '已知映射时，n 个幸存键各有 d 个旋转维度，逐对旋转耗时 O(nd)。映射占 O(n) 空间，逐键临时空间 O(d)，未计新词元和内容漂移的重算。',
+     '固定编辑轨迹与重算预算，对照直接复用、位移校正和局部刷新，分开测编辑点附近与远端的键误差。')
+
+
+rule('固定替代上下文构造可复用缓存',
+     [r'offline (?:cache )?construction',r'prepend a fixed',r'request[- ]independent surrogate context',
+      r'retain only (?:the )?(?:resulting )?chunk KV cache',r'discard\w* (?:the )?surrogate KV'],
+     'prepend a fixed request-independent surrogate context during offline chunk encoding and retain only the chunk KV entries, discarding the surrogate KV',
+     '离线编码可复用的文本块时，先让它看到一段固定的替代上下文。只保存文本块的位置对应的键值，丢弃替代前缀的键值，避免把它带入真实请求。',
+     'Cₓ = Sliceₓ(KVPrefill(s ∥ x))',
+     's 是长度 m 的替代前缀，x 是长度 n 的文本块，∥ 表示顺序拼接。Sliceₓ 只取 x 位置的缓存，实际复用还需遵循模型的位置编码约定。',
+     ['选取独立于请求的固定前缀','拼接前缀与文本块并做预填充','切出原文本块对应的键值，丢弃前缀部分','返回用于离线保存的文本块缓存'],
+     '以单层单头稠密注意力为例，头维 d，独立预填充耗时 O((m+n)²d)，生成的键值占 O((m+n)d) 空间，保留部分为 O(nd)。不含在线位置调整和选择性重算。',
+     '固定在线重算比例，比较空前缀、固定替代前缀与真实上下文生成的缓存。分别测首词时延、跨文档问答质量和离线构造成本。')
+
+
+rule('按行块独立置换的二比四剪枝',
+     [r'weight matrix',r'row blocks?',r'own column permutation',r'prun\w*',
+      r'after pruning.{0,100}2:4|permuted blocks? (?:are|is) (?:exactly )?2:4'],
+     'apply a separate column permutation per row block of a weight matrix and prune the permuted blocks with two retained positions in each group of four',
+     '把权重矩阵按行分块，每块各自排列输入通道，再对重排后的连续四个权重保留两个位置。计算时要让输入分量与各块重排后的列一一对应。',
+     'Ŵᵦ = Prune₂:₄(WᵦΠᵦ)，yᵦ = Ŵᵦ(Πᵦᵀx)',
+     'Wᵦ 是第 b 个行块，Πᵦ 为该块的列置换矩阵，x 是输入。式中输入置换描述索引关系，可在内核中按索引读取。',
+     ['输入各块的列置换和剪枝结果','按当前块的列顺序读取输入分量','依照每四个位置中保留的两个位置做乘加','按原始行顺序返回各块输出'],
+     '对 M 行 K 列矩阵，单向量乘加次数约 MK/2，时间复杂度仍为 O(MK)。B 块各存 K 个置换索引需 O(BK) 空间，未计剪枝搜索、稀疏元数据及访存冲突。',
+     '固定稀疏率与设备，对照全层共享和逐块置换。改变块高，联合记录困惑度、置换索引开销及预填充与解码的实际速度。')
+
+
 # Unknown mechanisms use a bounded, typed draft and four separate model checks.
 # Never display or persist an unchecked outline or a rejected answer.
 OUTLINE_GRAMMAR = r'''root ::= "P|" line "\nF|" line "\nS|" line "\nA|" line "\nA|" line "\nA|" line extra* "\nC|" line "\nI|" line "\nEND"

@@ -411,8 +411,12 @@ def assess(row,doc,record,infer,audited=False):
 # Recovery never makes a failed vote pass by asking the same question repeatedly.
 # Search for distinct physical evidence in the checked PDF and vote on each role.
 _OPERATION=_rx(r'\b(?:quantiz|prun|merge|decompos|compress|evict|discard|rescal|rank|'
+               r'reus|recomput|re-?rotat|refresh|correct|cancel|retriev|offload|permut|'
+               r'restor|mask|factoriz|sparsif|interpolat|route|partition|reorder|split|'
                r'select|replac|retain|comput|updat|reconstruct|approximat|fold|allocat|skip)\w*')
 _DETAIL=_rx(r'\b(?:tokens?|weights?|states?|attention|channels?|ranks?|scales?|'
+            r'keys?|values?|entries|queries|kv|residuals?|windows?|positions?|frames?|'
+            r'features?|pixels?|blocks?|rotary|snapshots?|caching|representations?|'
             r'bits?|matri(?:x|ces)|activations?|cache|experts?|layers?|prefill|predictions?)\b')
 _BACKGROUND=_rx(r'\b(?:prior|previous\w*|earlier|related work|existing methods?|et al|'
                 r'future work|earlier work|other methods?|would|could|motivated by|'
@@ -434,27 +438,31 @@ def _passages(lines,title,passages,reason):
     for p,s in lines:
         if not 28<=len(s.encode())<=580 or _BACKGROUND.search(s):
             continue
-        own=reader._AUTHOR.search(s) or (name and re.search(r'\b'+re.escape(name)+r'\b',s,re.I))
+        named=bool(name and re.search(r'\b'+re.escape(name)+r'\b',s,re.I))
+        own=reader._AUTHOR.search(s) or named
         weight=3*bool(own)+int(65<=len(s)<=250)
-        action=reader._ACTION.search(s)
         op=_OPERATION.search(s)
+        action=reader._ACTION.search(s) or op
         if (action and not reader._PRIOR.search(s) and not reader._BACKGROUND_METHOD.search(s)
-                and not re.search(r'\b(?:focus on|goal is|aim to|motivated|we seek to)\b',s,re.I)
+                and not re.search(r'\b(?:focus on|goal is|aim to|motivated|we seek to|baselines?|'
+                                  r'competitors?|other methods?|our starting point|ablation)\b',s,re.I)
                 and (s==passages['method'] or (own and op and _DETAIL.search(s)))
                 and not (s==passages['method'] and reason=='method_unconfirmed')):
             quote=reader._snippet(s,op or action,9)
             if quote and _find(lines,p,quote)==s:
-                yield 'method',weight+3*bool(op)+2*(s==passages['method']),p,s,quote
+                yield 'method',weight+3*bool(op)+4*named+2*(s==passages['method']),p,s,quote
         if reader._EXPERIMENT_ACTION.search(s) and reader._COMPARE.search(s) and any(
                 pat.search(s) for pat,_,_ in reader._METRICS):
             yield 'experiment',weight+3*(s==passages['experiment']),p,s,''
         if ((s==passages['limit'] and reason=='limit_unconfirmed') or _EXCLUSION.search(s)
                 or reader._POSITIVE_COST.search(s) or re.search(r'\b(?:baseline|unlike|competing)\b',s,re.I)):
             continue
-        if _DOWNSIDE.search(s) or _DEPENDENCE.search(s):
+        explicit=bool(re.search(r'\b(?:(?:main|key|primary|major) limitation|'
+                                r'(?:memory|bandwidth|compute|memory.bandwidth)[- ]bound)\b',s,re.I))
+        if explicit or _DOWNSIDE.search(s) or _DEPENDENCE.search(s):
             risk=next((msg for pat,msg in _LIMITS+_EXTRA_RISKS if pat.search(s)),None)
             if risk:
-                yield 'limit',weight+2*bool(_DOWNSIDE.search(s))+int(s==passages['limit']),p,s,risk
+                yield 'limit',weight+9*explicit+2*bool(_DOWNSIDE.search(s))+int(s==passages['limit']),p,s,risk
 
 
 def _recover(row,doc,record,infer,reason,evidence_out):
@@ -482,8 +490,11 @@ def _recover(row,doc,record,infer,reason,evidence_out):
         budget=3
         options=[entry for entry in candidates if entry[0]==role]
         if len(options)>budget:
-            offset=(budget*record.get('assessment',{}).get('attempts',0))%len(options)
-            options=options[offset:]+options[:offset]
+            # Retain the strongest explicit attribution and rotate the alternatives.
+            protected=int(role in ('method','limit') and options[0][1]>=8)
+            offset=(budget-protected)*record.get('assessment',{}).get('attempts',0)%(len(options)-protected)
+            start=offset+protected
+            options=options[:protected]+options[start:]+options[protected:start]
         for kind,_,p,s,value in options:
             if kind!=role or s in tried:
                 continue
@@ -623,6 +634,80 @@ def _grid_results(title,p,text):
             yield (4,'quality',setup,f'平均准确率保留率为 {rel}%',p,source)
 
 
+_GROUPED_TASKS=re.compile(
+    r'(?im)^((?:[A-Za-z][A-Za-z0-9._-]{1,30}\s+){2,8})Method\s+'
+    r'((?:(?:Acc\.|Accuracy|Pass@1|EM)\s+TFLOPs†?\s+){2,8})'
+    r'(no-cache|Vanilla|Dense|Full|Baseline|Uncompressed)\s+')
+_TASK_COST=re.compile(r'('+_NUMBER+r')\s*\(([+\-−]?'+_NUMBER+r')\)\s+'
+                      r'('+_NUMBER+r')\s*\(('+_NUMBER+r')[×x]\)(?:\s+|$)')
+
+
+def _cost_results(title,page,before,after):
+    """Match complete quality/cost groups to their own benchmark and trailing caption."""
+    name=title.partition(':')[0].strip()
+    if not re.fullmatch(r'[A-Za-z0-9.-]{3,30}',name):
+        return
+    caption=re.match(r'(Table\s+\d+)[.:]\s+[\w -]{1,60} results with ([\w.-]+?)\.\s+'
+                     r'Accuracy and (edit-diffusion|generation|prefill|decoding) FLOPs per problem\b',after,re.I)
+    if not caption or not _safe(caption[0]):
+        return
+    tag,model,stage=caption.groups()
+    if _LITERAL_BLOCK.search(caption[0]):
+        return
+    stage_label={'edit-diffusion':'编辑扩散阶段','generation':'生成阶段','prefill':'预填充阶段',
+                 'decoding':'解码阶段'}[stage.lower()]
+    # Each benchmark must own exactly two columns. Every row must preserve the order.
+    headers=list(_GROUPED_TASKS.finditer(before))
+    if not headers:
+        return
+    h=headers[-1]
+    if not _safe(before[h.start():]):
+        return
+    tasks=h[1].split()
+    metrics=h[2].split()[::2]
+    if (len(metrics)!=len(tasks) or len(set(tasks))!=len(tasks) or
+            not all(_BENCH.fullmatch(task) or _LITERAL_SETTING.fullmatch(task) for task in tasks)):
+        return
+    tail=before[h.end():].split()
+    base=tail[:2*len(tasks)]
+    if not all(re.fullmatch(_NUMBER,v) for v in base) or len(base)!=len(tasks)*2:
+        return
+    rest=' '.join(tail[len(base):])
+    target=None
+    while rest:
+        actor=re.match(r'([\w.-]{2,40})\s+',rest)
+        if not actor:
+            return
+        rest=rest[actor.end():]
+        current=[]
+        for i in range(len(tasks)):
+            cell=_TASK_COST.match(rest)
+            if not cell:
+                return
+            rest=rest[cell.end():]
+            old,cost=map(float,base[2*i:2*i+2])
+            new,delta,flops,factor=map(float,[v.replace('−','-') for v in cell.groups()])
+            if (not 0<=old<=100 or not 0<=new<=100 or min(cost,flops,factor)<=0 or
+                    abs(new-old-delta)>0.105 or abs(cost/flops-factor)>0.06):
+                return
+            current.extend([cell[1],cell[3]])
+        if actor[1].lower()==name.lower():
+            if target:
+                return
+            target=current
+    if not target:
+        return
+    scope=re.search(r'\b'+re.escape(name)+r' uses (w=\d+ and K=\d+)\.',reader._clean(after[:450]))
+    budget=' · '+scope[1] if scope else ''
+    for i,task in enumerate(tasks):
+        j=2*i
+        source=f'{caption[0]}{budget}\n{task} {metrics[i]} TFLOPs\n{h[3]} {base[j]} {base[j+1]}\n{name} {target[j]} {target[j+1]}'
+        setup=f'{tag} · {model} · {task}{budget} · 对照为 {h[3]} · 方案为 {name}'
+        finding=(f'{stage_label}每题计算量从 {base[j+1]} TFLOPs 变为 {target[j+1]} TFLOPs，'
+                 f'{metrics[i]} 原表分数从 {base[j]} 变为 {target[j]}')
+        yield 4,'other',setup,finding,page,source
+
+
 def _extra_results(title,doc,blocks):
     bodies={}
     for p,section,sentences in blocks:
@@ -647,6 +732,9 @@ def _extra_results(title,doc,blocks):
             block=re.split(r'(?im)\n(?=Table[ \t]+\d+[.:]|References\b|Bibliography\b)',
                            text[m.start():],1)[0]
             yield from _grid_results(title,p,block)
+            before=text[max(0,m.start()-2500):m.start()]
+            if not re.search(r'(?im)^(?:references|bibliography|abstract)\b',before):
+                yield from _cost_results(title,p,before,block)
 
 
 # Rare formats: the model selects *literal* fields, never writes the result.

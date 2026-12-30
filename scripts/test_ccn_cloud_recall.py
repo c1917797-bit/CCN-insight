@@ -121,11 +121,13 @@ class RecallTests(unittest.TestCase):
 
     def test_no_permanent_content_failures_and_resume_with_no_raw_prompts(self):
         for reason in ('weak_limit','measurement_unconfirmed','no_measurement','source_mismatch','method_unconfirmed','timeout'):
-            rec=dict(self.first,assessment=dict(policy=study.POLICY,reason=reason,checked=TODAY.isoformat(),
+            rec=dict(self.first,assessment=dict(policy=study.POLICY,reader=study.READER,reason=reason,checked=TODAY.isoformat(),
                  attempts=9,sha256=self.doc['sha256'],version=self.doc['version']))
             q.validate_record(self.key,rec)
             self.assertFalse(study.needs_focus(rec,TODAY))
             self.assertTrue(study.needs_focus(rec,TODAY+timedelta(days=28)))
+            previous=dict(rec,assessment=dict(rec['assessment'],reader=1))
+            self.assertEqual(study.needs_focus(previous,TODAY),reason in study.RETRIEVABLE)
         engine=OfflineEngine()
         def stop(prompt,grammar):
             if engine.calls:

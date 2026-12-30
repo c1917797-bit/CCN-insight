@@ -8,6 +8,21 @@ import ccn_algorithm as alg
 
 
 CASES={
+    '按归因得分保留提示词片段':(
+        'After scoring the segments we prune the prompt template. '
+        'The top ⌊rM⌋ segments preserve their original order with a fixed retention ratio.', 'original order'),
+    '关键帧候选独立核查与反馈':(
+        'We use two independent agents. A selection agent searches a video and proposes candidates. '
+        'The reflector agent sends feedback for another round or confirms the set.', 'independent'),
+    '序列编辑后的旋转键位移校正':(
+        'We apply RoPE displacement correction to surviving tokens using a survivor map. '
+        'The system re-rotates the cached key by its net displacement. Content drift requires separate treatment.', 'survivor map'),
+    '固定替代上下文构造可复用缓存':(
+        'During offline construction we prepend a fixed request-independent surrogate context. '
+        'We retain only the chunk KV cache and discard the surrogate KV entries.', 'request-independent'),
+    '按行块独立置换的二比四剪枝':(
+        'We partition the weight matrix into row blocks. Each block has its own column permutation. '
+        'After pruning each permuted block is exactly 2:4.', 'own column permutation'),
     '按文本注意力汇聚帧级得分':(
         'We compute text-to-vision attention scores from the question. '
         'For each frame we aggregate these scores over the visual tokens. '

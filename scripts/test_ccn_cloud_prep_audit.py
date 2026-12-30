@@ -95,7 +95,7 @@ class PrepAuditTests(unittest.TestCase):
             # Two positive votes on training still need a separate comparison.
             deny=OfflineEngine(refuse='even after checking')
             self.assertEqual(prep.audit(ROW,doc,rec,deny),(None,'prep_conflict'))
-            check=deny.calls[-1]
+            check=next(c for c in deny.calls if 'even after checking' in c)
             self.assertIn('Training: '+baseline,check)
             self.assertIn('Other passage: '+(METHOD if method==METHOD else calibration),check)
             patch,reason=prep.audit(ROW,doc,rec,RejectControl())
@@ -105,10 +105,47 @@ class PrepAuditTests(unittest.TestCase):
         doc,rec=sample(*(f'Our method uses calibration samples in setup {n}.' for n in range(6)))
         def late(prompt,grammar):
             if 'Choose one sentence' in prompt:
-                return 'A' if 'setup 5.' in prompt else 'U'
+                match=re.search(r'([A-E])\. p9 Our method uses calibration samples in setup 5\.',prompt)
+                return match[1] if match else 'U'
             return 'Y'
         patch,reason=prep.audit(ROW,doc,rec,late)
         self.assertEqual((patch['prep'],patch['prep_page'],reason),('calibration',9,'eligible'))
+
+    def test_control_conflict_needs_verified_lower_cost_and_explicit_explanation(self):
+        baseline='Another method uses a trained policy with human supervision.'
+        doc,rec=sample(baseline,first='direct',source=1)
+        for result in ('U','R','X'):
+            engine=OfflineEngine(refuse='even after checking')
+            def infer(prompt,grammar):
+                if '"X"' in grammar:
+                    self.assertIn('Disputed: '+baseline,prompt)
+                    self.assertIn('Recipe: '+METHOD,prompt)
+                    return result
+                return engine(prompt,grammar)
+            patch,reason=prep.audit(ROW,doc,rec,infer)
+            if result=='X':
+                self.assertEqual((patch['prep'],reason),('direct','eligible'))
+            else:
+                self.assertEqual((patch,reason),(None,'prep_conflict'))
+
+    def test_background_gradient_and_validation_reporting_are_not_dependencies(self):
+        doc,rec=sample('Prior work includes gradient-based updates.',
+                       'Its gradient is the first derivative and its Hessian is zero.',
+                       'We report results on its validation set.',
+                       'A parameter-free proxy approximates the expected cost.')
+        engine=OfflineEngine()
+        self.assertEqual(prep.audit(ROW,doc,rec,engine)[0]['prep'],'direct')
+        self.assertEqual(len(engine.calls),2)
+
+    def test_failed_attribution_does_not_hide_another_candidate_in_the_same_batch(self):
+        doc,rec=sample('We use calibration samples in the alternative baseline.',
+                       'The default scheme uses calibration sequences to set a threshold.')
+        def infer(prompt,grammar):
+            if 'Choose one sentence' in prompt:
+                return 'A'
+            return 'N' if 'Passage: We use calibration samples' in prompt else 'Y'
+        patch,reason=prep.audit(ROW,doc,rec,infer)
+        self.assertEqual((patch['prep'],patch['prep_page'],reason),('calibration',5,'eligible'))
 
     def test_negative_calibration_claim_can_correct_a_previous_tag(self):
         doc,rec=sample('We apply this procedure without calibration data.',first='calibration',source=4)

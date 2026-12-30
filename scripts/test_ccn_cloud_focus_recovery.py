@@ -152,6 +152,52 @@ class FocusRecovery(unittest.TestCase):
                     RETENTION.replace('percentage of','difference from'),RETENTION.replace('58.5\n','')):
             self.assertIsNone(restore(*case(bad),'no_measurement',row=NAMED)[0])
 
+    def test_grouped_computation_and_quality_use_a_single_task_and_stage(self):
+        grid="""GSM8K
+MATH-500
+Method
+Acc.
+TFLOPs†
+Pass@1
+TFLOPs†
+no-cache
+75.6
+242.0
+46.0
+277.5
+Trim
+74.5 (-1.1)
+68.8 (3.5×)
+45.4 (-0.6)
+67.2 (4.1×)
+Table 2: Editing benchmark results with ME-DLM. Accuracy and edit-diffusion FLOPs per problem.
+Trim uses w=4 and K=16."""
+        result,reason=restore(*case(grid),'no_measurement',row=NAMED)
+        self.assertEqual(reason,'verified')
+        self.assertIn('ME-DLM · GSM8K · w=4 and K=16',result['setup'])
+        self.assertIn('编辑扩散阶段每题计算量从 242.0 TFLOPs 变为 68.8 TFLOPs',result['finding'])
+        self.assertIn('75.6 变为 74.5',result['finding'])
+        self.assertNotIn('加速',result['finding'])
+        self.assertNotIn('45.4',result['finding'])
+        for bad in (grid.replace('68.8','96.2'),grid.replace('(-1.1)','(+1.1)'),
+                    grid.replace('Trim','Other'),grid.replace('MATH-500','GSM8K'),
+                    grid.replace('TFLOPs†','ms'),grid.replace('46.0\n',''),
+                    grid.replace('Editing benchmark','Estimated benchmark')):
+            self.assertIsNone(restore(*case(bad),'no_measurement',row=NAMED)[0])
+
+    def test_recover_named_cache_operation_and_bandwidth_bound(self):
+        mechanism='Trim recomputes active keys in an edit-anchored window while reusing the unaffected entries.'
+        limitation='The main limitation is that decoding is memory-bandwidth-bound on short sequences.'
+        doc,record=case(PAIR,mechanism)
+        doc['pages'][3]='Appendix A\n'+limitation
+        record['evidence'][-1].update(text='main limitation is that decoding',page=4)
+        record['assessment']={'attempts':1}
+        evidence={}
+        result,why=focus.recover(NAMED,doc,record,OfflineEngine(),'method_unconfirmed',evidence_out=evidence)
+        self.assertEqual(why,'verified')
+        self.assertIn(evidence['method']['text'],mechanism)
+        self.assertIn('时间开销',result['boundary'])
+
     def test_reduction_ratios_have_no_latency_claim(self):
         line='On BAGEL-7B-MoT, our method reduces the KV cache by 1.90× and prefill FLOPs by 1.94×.'
         result,reason=restore(*case(line),'no_measurement',row=NAMED)
