@@ -84,6 +84,50 @@ def notes(root,period,name,default):
     return json.loads(path.read_text('utf8')) if path.is_file() else default
 
 
+def apply_recheck(item, visible, record, note, labels):
+    """Keep the original scan, overlay only the annotated edition of this PDF."""
+    if not note or note['sha256']!=record['sha256']:
+        return False
+    expected={'sha256','name','checked','prep','prep_page','pages','reason','topics','modality','study','kind'}
+    if (set(note)!=expected or note['prep'] not in labels
+            or note['modality'] not in ('vision','text','other')
+            or note['kind'] not in ('method','evaluation','reference')
+            or bool(note['study'])!=(note['kind']!='reference')
+            or not note['topics'] or not set(note['topics'])<=set(TOPICS)
+            or len(set(note['topics']))!=len(note['topics'])
+            or not date.fromisoformat(record['checked'])<=date.fromisoformat(note['checked'])<=datetime.now(timezone.utc).date()):
+        raise ValueError('Invalid recheck metadata')
+    pages=note['pages']
+    if (not pages or len(set(pages))!=len(pages)
+            or (not note['prep_page'] and note['prep']!='unknown')
+            or any(type(p) is not int or not 1<=p<=record['pages'] or p in record.get('ocr_pages',[])
+                   for p in pages+([note['prep_page']] if note['prep_page'] else []))):
+        raise ValueError('Unverified recheck page')
+    text(note['name'],220)
+    text(note['reason'])
+    focus=note['study']
+    if focus:
+        validate_study(focus,dict(record,prep=note['prep'],prep_page=note['prep_page'],
+                                  modality=note['modality'],topics=note['topics']))
+    # A previous model guess or excerpt must not contradict the newer reading.
+    for key in ('prep_page','observed','takeaway','metric','question','setup','result','boundary',
+                'focus','focus_checked','focus_engine','algorithm_pending','measurement'):
+        item.pop(key,None)
+    summary=dict(checked=note['checked'],prep=note['prep'],topics=note['topics'],priority=note['modality'],
+                 reason=note['reason'],recheck=dict(pages=pages,kind=note['kind']))
+    visible.update(summary)
+    item.update(summary,name=note['name'],modality=note['modality'],training=labels[note['prep']],
+                judgment=note['reason'],engine='Codex · 同版原文复核',
+                method=focus['algorithm']['principle'] if focus else note['reason'],
+                test=focus['algorithm']['idea'] if focus else '',
+                limit=focus['boundary'] if focus else note['reason'])
+    if note['prep_page']:
+        item['prep_page']=note['prep_page']
+    if focus:
+        item.update(focus=focus,focus_checked=note['checked'],focus_engine='Codex · 算法与实验核对')
+    return True
+
+
 def attach(item,record,authored):
     # A revision, a SHA mismatch or a changed preparation assessment invalidates the conclusion.
     if item['prep']!=record['prep']:
@@ -203,9 +247,11 @@ def synthesize(root,review):
     for topic,rows in groups.items():
         # One provisional comparison per topic. Anchor it to a new independently assessed result.
         for a in rows:
-            if a['protocol']!='pdf-v2':
+            if a['protocol']!='pdf-v2' or a.get('recheck'):
                 continue
             for b in rows:
+                if b.get('recheck',{}).get('kind')=='evaluation':
+                    continue
                 if frozenset([a['paper'],b['paper']]) in used:
                     continue
                 case=auto_case(topic,a,b)

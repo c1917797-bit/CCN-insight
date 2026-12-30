@@ -537,6 +537,9 @@ body[data-compression-view="updates"] #monthly{margin-top:12px;padding-top:0}
  .paper-effect-detail dl{grid-template-columns:minmax(0,1fr);gap:2px}
  .paper-effect-detail dt:not(:first-child){margin-top:6px}
 }
+.ccn-recheck-note{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 15px;margin:12px 0 15px;padding:13px 16px;line-height:1.75;color:#244a5e;background:#f0f9f8;border-left:3px solid #17817e;border-radius:4px 10px 10px 4px}
+.ccn-recheck-note b,.ccn-recheck-note a{color:#006967;font-weight:700}
+.ccn-recheck-note a{margin-inline-start:auto;white-space:nowrap}
 @media(max-width:600px){.paper-effect-section{padding:14px;border-radius:9px}.paper-effect-section h3{font-size:18px!important}}
 
 /* The month-to-date report and its evidence ledger share one maintained digest. */

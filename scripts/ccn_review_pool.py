@@ -73,7 +73,7 @@ def plan(batch, state, day):
             ready.append(row)
     # A paper needs a verified first pass before the independent review.
     # Prioritize no-training/no-gradient work, rotating text and vision within each group.
-    candidates=[dict(r,_focus=True) for r in batch if study.needs_focus(queue.existing(r,state),day)]
+    candidates=[dict(r,_focus=True) for r in batch if queue.focus_due(r,state,day)]
     deep=[]
     for prep in ('direct','calibration','gradient'):
         pair=[[r for r in candidates if queue.existing(r,state)['prep']==prep

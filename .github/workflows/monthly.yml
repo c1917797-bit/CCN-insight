@@ -186,6 +186,7 @@ jobs:
           python3 scripts/ccn_fulltext.py --month "$MONTH" --validate
       - name: Validate report in a clean build
         run: |
+          python3 -m unittest discover -s scripts -p 'test_ccn_cloud_rechecks.py'
           python3 scripts/build.py
           python3 scripts/verify.py
           python3 scripts/verify_original_reader.py

@@ -143,6 +143,31 @@ def review_topic(month,item,topic):
     query=urlencode({'topic':topic,'reviewMonth':month,'reviewPaper':item['id']})
     return BASE+'topic.html?'+query+'#topic-monthly-review'
 
+def recheck_index(month,items):
+    rows=[r for r in items if r.get('recheck')]
+    if not rows:return ''
+    labels={'direct':'直接使用','calibration':'校准或调参','gradient':'涉及梯度',
+            'trained':'需要训练','unknown':'训练依赖待核'}
+    chosen=[r for r in rows if r.get('focus')]
+    out=[f'<section id="rechecks" class="algorithm-index"><h2>逐篇复核 · {len(rows)} 篇</h2>',
+         '<p>逐篇核对训练环节和可复用的计算步骤。校准、梯度打分和辅助模块训练单独标明。展开可查原文和专题。</p>']
+    for title,subset in [('补齐算法详解',chosen),('未入选原因',[r for r in rows if not r.get('focus')])]:
+        if not subset:continue
+        out.append(f'<details><summary>{title} · {len(subset)} 篇</summary>')
+        for r in sorted(subset,key=lambda r:(list(labels).index(r['prep']),r['paper'])):
+            target=review_topic(month,r,r['topics'][0])
+            if r.get('focus'):target=target.replace('#topic-monthly-review','&algorithm=1#topic-monthly-review')
+            key=esc(r['paper'])
+            role=' · 量化评测' if r['recheck']['kind']=='evaluation' else ''
+            out.append(f'<article data-recheck="{key}"><a href="{esc(target)}"><b>{esc(r["name"])} ↗</b></a>'
+                       f' · {labels[r["prep"]]}{role}<p>{esc(r["judgment"])}</p><small>{key}　</small>')
+            for p in r['recheck']['pages']:
+                out.append(f'<a href="https://arxiv.org/pdf/{key}#page={p}">PDF p.{p} ↗</a> ')
+            out.append('</article>')
+        out.append('</details>')
+    return ''.join(out)+'</section>'
+
+
 def algorithm_index(month,items):
     """Same version-pinned data as the interactive monthly and topic readers."""
     focused=[r for r in items if r.get('focus')]
@@ -155,7 +180,10 @@ def algorithm_index(month,items):
         origin='据原文等价改写' if note['basis']=='source' else '本站推导 · 核心步骤'
         version=esc(row['paper'])
         detail=review_topic(month,row,row['topics'][0]).replace('#topic-monthly-review','&algorithm=1#topic-monthly-review')
-        out.extend([f'<details data-algorithm="{version}"><summary>{esc(row["name"])} · {version}</summary>',
+        label=' · 量化评测' if row.get('recheck',{}).get('kind')=='evaluation' else ''
+        out.extend([f'<details data-algorithm="{version}"><summary>{esc(row["name"])}{label} · {version}</summary>',
+                    f'<p class="meta">{esc(row["focus"]["setup"])}</p><p><b>{esc(row["focus"]["finding"])}</b></p>',
+                    f'<p>{esc(row["focus"]["boundary"])}</p>',
                     f'<h3>核心算法原理</h3><p>{esc(note["principle"])}</p>',
                     f'<h3>数学公式 · {origin}</h3><div class="formula">{esc(note["formula"])}</div>',
                     f'<p>{esc(note["symbols"])}</p><small>{esc(note["locator"])}</small> '])
@@ -214,6 +242,7 @@ def render(d,months,catalog=None,review_data=None):
                            f'<a href="https://arxiv.org/pdf/{esc(item["paper"])}#page={page}">方法第 {page} 页 ↗</a></p></details>')
             out.append(f'<p><b>建议验证</b>　{esc(case["test"])}</p><p><b>何时改判</b>　{esc(case["revise"])}</p></details>')
         out.append('</section>')
+    out.append(recheck_index(month,reviews['items']))
     out.append(algorithm_index(month,reviews['items']))
     if by_id:
         topics={}

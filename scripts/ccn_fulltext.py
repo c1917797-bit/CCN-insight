@@ -124,6 +124,13 @@ def inventory(root,d,catalog):
                 continue
             pool[i]=dict(id=i,version=study['paper'][len(i):],date=study['date'],event='first',kind='paper',
                          title=study['name'],tag='other',lanes=[])
+    rechecks=defaultdict(dict)
+    for paper,note in study_rules.notes(root,d['period'],'rechecks',{}).items():
+        number,sep,suffix=paper.partition('v')
+        if (not PAPER.fullmatch(number) or not VER.fullmatch(sep+suffix)
+                or not re.fullmatch('[a-f0-9]{64}',note['sha256'])):
+            raise ValueError('Invalid recheck edition')
+        rechecks[number][sep+suffix]=note['sha256']
     batch=[]
     for i,r in pool.items():
         if r.get('date','')>d['cutoff'] and r.get('legacy'):
@@ -144,6 +151,9 @@ def inventory(root,d,catalog):
         batch.append(dict(id=i,title=title,version=r['version'],date=r.get('date') or d['cutoff'],event=r['event'],
                           url='https://arxiv.org/abs/'+i+r['version'],topics=topics,priority=priority,
                           tier=tier,prior=i in old,tag=tag,known=bool(ref)))
+        # A recheck is authoritative only for the exact edition and PDF bytes.
+        if i in rechecks:
+            batch[-1]['reviewed_versions']=rechecks[i]
     return sorted(batch,key=lambda r:(r['tier'],not bool(r['topics']),not r['known'],r['event']!='first',r['id']))
 
 def load_state(root,month):
@@ -221,6 +231,13 @@ def lookup(key,state):
 
 def existing(row,state):
     return lookup(row['id']+row['version'],state)
+
+
+def focus_due(row,state,day):
+    record=existing(row,state)
+    if record.get('sha256') and row.get('reviewed_versions',{}).get(record.get('version'))==record['sha256']:
+        return False
+    return study_rules.needs_focus(record,day)
 
 def scan_complete(record):
     return (all(type(record.get(k)) is int and record[k]>0 for k in ('pages','chunks','checked_chunks'))
@@ -305,6 +322,7 @@ def project(root,d,catalog,review,notes):
     state=load_state(root,month)
     rows=inventory(root,d,catalog)
     authored=study_rules.notes(root,month,'focus',{})
+    rechecks=study_rules.notes(root,month,'rechecks',{})
     entries,ledger=[],[]
     old={x['id']:x for x in review['items']}
     for row in rows:
@@ -367,10 +385,11 @@ def project(root,d,catalog,review,notes):
         if item['prep']==rec['prep'] and rec.get('prep_page'):item['prep_page']=rec['prep_page']
         visible['prep']=item['prep']
         if rec.get('takeaway'):item['metric']=rec['takeaway']
-        study_rules.attach(item,rec,authored)
+        if not study_rules.apply_recheck(item,visible,rec,rechecks.get(key),LABELS):
+            study_rules.attach(item,rec,authored)
         if 'focus' in item:
             visible.update(focused=True,checked=item['checked'])
-        if previous.get('editorial') and previous.get('paper')==key and issue not in ('prep_conflict','prep_unconfirmed'):
+        if not item.get('recheck') and previous.get('editorial') and previous.get('paper')==key and issue not in ('prep_conflict','prep_unconfirmed'):
             item['judgment']=previous['judgment']+' '+item['judgment']
             item['editorial']=True
         entries.append(item)
@@ -495,7 +514,7 @@ def todo(root,today,slot):
     for f in sorted((root/'data/compression/cloud-monthly').glob('????-??.json'),reverse=True):
         st=load_state(root,f.stem)
         batch=inventory(root,read_month(root,f.stem),catalog)
-        if any(due(r,st,today) or study_rules.needs_focus(existing(r,st),today) for r in batch):backlog.append(f.stem)
+        if any(due(r,st,today) or focus_due(r,st,today) for r in batch):backlog.append(f.stem)
     if not backlog:return ''
     # Reserve capacity for older months even as new sources keep arriving.
     return backlog[0] if not slot%2 else backlog[(slot//2)%len(backlog)]

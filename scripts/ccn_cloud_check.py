@@ -37,6 +37,18 @@ def verify_review(expected, index, report, read):
             if counts!=stats([e for e in ledger['rows'] if topic in e['topics']]):
                 raise ValueError('Topic progress differs from the ledger')
     links=unescape(report)
+    rechecks={e['paper']:e for e in data['items'] if e.get('recheck')}
+    if links.count('data-recheck="')!=len(rechecks):
+        raise ValueError('Recheck count differs from the public review log')
+    if rechecks:
+        rows={r['id']+r['version']:r for r in ledger['rows']}
+        for key,row in rechecks.items():
+            entry=links.partition('data-recheck="'+key+'"')[2].partition('</article>')[0]
+            if (any(rows[key].get(k)!=row.get(k) for k in ('topics','recheck','prep','reason','checked'))
+                    or row['judgment'] not in entry
+                    or any('https://arxiv.org/pdf/'+key+'#page='+str(p) not in entry
+                           for p in row['recheck']['pages'])):
+                raise ValueError('Recheck reason or evidence mismatch for '+key)
     if detailed:
         import ccn_algorithm
         if links.count('data-algorithm="')!=len(detailed) or 'ccn-algo-steps' not in read('cloud-review.js'):
@@ -46,6 +58,7 @@ def verify_review(expected, index, report, read):
             ccn_algorithm.validate(note,row)
             article=links.partition('data-algorithm="'+key+'"')[2].partition('</details>')[0]
             fields=[note[k] for k in ('principle','formula','symbols','complexity','idea','locator')]
+            fields.extend(row['focus'][k] for k in ('setup','finding','boundary'))
             fields.extend(note['pseudocode'])
             fields.extend('https://arxiv.org/pdf/'+key+'#page='+str(p) for p in note['pages'])
             if not all(value in article for value in fields):

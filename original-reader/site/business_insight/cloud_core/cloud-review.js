@@ -29,7 +29,7 @@
   return {
    modality:{vision:word('多模态与视觉','Vision & multimodal'),text:word('文本','Text'),other:word('其他方向','Other')},
    prep:{direct:word('免训练 · 未见校准要求','Training-free · no calibration identified'),calibration:word('免训练 · 有校准或调参','Calibration or tuning'),
-    gradient:word('需梯度打分','Gradient scoring'),trained:word('需训练','Training required'),unknown:word('训练条件待核','Training unclear')},
+    gradient:word('需梯度打分或优化','Gradient scoring or optimization'),trained:word('需训练','Training required'),unknown:word('训练条件待核','Training unclear')},
    status:{complete:word('全文已核','Reviewed'),pending:word('待复核','Pending'),queued:word('未开始','Queued'),
     unavailable:word('待重试','Retry needed'),out_of_scope:word('已排除','Excluded')},
    kind:{method:word('方法','Method'),experiment:word('实验','Experiment'),limit:word('边界','Limits')}
@@ -245,7 +245,9 @@
   if(full)meta.append(node('span',labels.modality[item.modality]||labels.modality.other),
     node('span',labels.prep[item.prep]||labels.prep.unknown));
   else if(item.training)meta.append(node('span',item.training));
-  if(full&&cloudRead(item))meta.append(node('span',word('云端自动研读','Automated review'),'ccn-ai-origin'));
+  if(item.recheck)meta.append(node('span',item.recheck.kind==='evaluation'?word('量化评测','Evaluation'):
+   focus?word('复核后精读','Detailed recheck'):word('对照阅读','Reference'),'ccn-ai-origin'));
+  else if(full&&cloudRead(item))meta.append(node('span',word('云端自动研读','Automated review'),'ccn-ai-origin'));
   summary.append(meta,node('strong',item.question?label+' · '+item.question:label));
   const headline=item.metric||focus?.finding;
   if(headline)summary.append(node('span',headline,'ccn-ai-metric'));
@@ -258,7 +260,14 @@
    const p=node('p','',cls);p.append(node('b',title),document.createTextNode(text));host.append(p);
   }
   if(label!==item.title)body.append(node('p',item.title,'ccn-ai-title'));
-  row(full||item.editorial?word('研究判断','Assessment'):word('专题判断','Topic assessment'),item.judgment,'ccn-ai-point');
+  row(item.recheck&&!focus?word('未入选原因','Why reference only'):
+   full||item.editorial?word('研究判断','Assessment'):word('专题判断','Topic assessment'),item.judgment,'ccn-ai-point');
+  if(item.recheck){
+   const refs=node('div','','ccn-focus-pages');
+   refs.append(node('b',word('复核依据','Review evidence')));
+   for(const p of item.recheck.pages)if(onPage(item,p))refs.append(pdf(item.paper,p));
+   body.append(refs);
+  }
   const breakdown=focus&&algorithmPanel(item,word);
   if(!breakdown)row(full?word('核心方法','Core method'):word('技术方法','Method'),full?item.method:item.mechanism||item.method);
   const measurement=focus||item.measurement;
@@ -274,14 +283,14 @@
   if(breakdown)body.append(breakdown);
   const extra=focus?node('details','','ccn-focus-more'):body;
   if(focus)extra.append(node('summary',word('补充实验与核对记录','Additional results and checks')));
-  if(breakdown)row(word('方法补充','Additional method notes'),item.method,'',extra);
+  if(breakdown&&!item.recheck)row(word('方法补充','Additional method notes'),item.method,'',extra);
   row(word('实验条件','Setup'),item.setup,'',extra);
   row(word('同版论文结果','Reported results'),item.result,'',extra);
   row(item.result?word('补充实验','Additional experiment'):word('原文对照','Reported comparison'),item.observed,'',extra);
   row(word('适用边界','Limits'),item.boundary||item.limit,'',extra);
   if(item.boundary)row(word('复核要点','Checks'),item.limit,'',extra);
   if(focus&&extra.children.length>1)body.append(extra);
-  row(word('建议验证','Next test'),item.test);
+  if(!item.recheck)row(word('建议验证','Next test'),item.test);
   const version=item.id+item.version;
   if(focus){
    const sources=node('div','','ccn-focus-pages');
@@ -295,6 +304,7 @@
    if(sources.children.length)body.append(sources);
   }
   const quote=node('blockquote',full?'':item.excerpt);
+  if(full&&item.recheck)quote.append(node('b',word('初筛摘录 · 具体判断见上方复核依据','Screening excerpts · see recheck above')));
   if(full)for(const e of pageEvidence(item)){
    const line=node('div','','ccn-ai-proof');
    line.append(link(labels.kind[e.kind]+' · PDF p.'+e.page+' ↗','https://arxiv.org/pdf/'+version+'#page='+e.page,true),
@@ -307,6 +317,11 @@
    extra.append(quote);
    if(!extra.parentNode)body.append(extra);
    body.append(origin);
+  }else if(item.recheck){
+   extra.append(origin);
+   const excerpts=node('details','','ccn-focus-more');
+   excerpts.append(node('summary',word('查看初筛摘录','Screening excerpts')),quote);
+   body.append(excerpts);
   }else{
    quote.append(origin);body.append(quote);
   }
@@ -426,7 +441,7 @@
   }
   section.append(counts);box.append(section);
   if(stats.interrupted||stats.needs_review){
-   section.append(node('span',word('其中 '+(stats.interrupted||0)+' 篇已保存进度，'+(stats.needs_review||0)+' 篇需另行核查',
+   section.append(node('span',word('未通过或尚未读完的论文中，'+(stats.interrupted||0)+' 篇已保存进度，'+(stats.needs_review||0)+' 篇需另行核查',
     (stats.interrupted||0)+' paused · '+(stats.needs_review||0)+' need review'),'ccn-ai-statnote'));
   }
   if(file!=='fulltext-'+month+'.json')return;
@@ -492,7 +507,9 @@
   }
   add(word('全部已通过','All verified'),()=>true);
   add(word('重点精读','Detailed reviews'),e=>e.focus);
-  add(word('云端自动研读','Automated reviews'),cloudRead,
+  add(word('复核后精读','Detailed rechecks'),e=>e.recheck&&e.focus);
+  add(word('未入选原因','Reference only'),e=>e.recheck&&!e.focus);
+  add(word('云端自动研读','Automated reviews'),e=>!e.recheck&&cloudRead(e),
     (a,b)=>String(b.checked||'').localeCompare(String(a.checked||'')));
   if(latest)add(word('最近核对 ','Last checked ')+latest,e=>e.checked===latest,
     (a,b)=>Number(cloudRead(b))-Number(cloudRead(a)));
@@ -542,7 +559,7 @@
    const issue=data.items.filter(e=>e.date?.slice(0,7)===selected&&e.date<=data.cutoff&&validPaper(e));
    const candidates=issue.filter(e=>inTopic(e,topic));
    const available=tracked?issue.filter(e=>e.level==='fulltext'&&(!e.status||e.status==='complete')&&
-    pageEvidence(e).length&&e.method&&e.judgment&&e.limit&&e.test):[];
+    pageEvidence(e).length&&e.method&&e.judgment&&e.limit&&(e.test||e.recheck?.kind==='reference')):[];
    const full=tracked?available.filter(e=>inTopic(e,topic)).slice(0,stats.complete):[];
    const items=candidates.filter(e=>e.level==='section'||e.level==='abstract');
    if(!items.length&&!tracked)return;
@@ -580,10 +597,21 @@
      box.append(title);
     }
     progress(box,stats,data.deep.ledger,selected,topic,names,word,live);
-    box.append(node('p',full.length?word('筛读覆盖 PDF 可提取的正文，可能遗漏图片中的数据。重点精读补查实验条件、结果和局限。数值来自论文，本站未独立复现。',
+    box.append(node('p',full.length?word('证据核对检查方法、实验和局限。重点精读另列公式、伪代码、复杂度与可验证的改进思路。正文筛读可能漏掉图片信息，实验数据来自论文，本站未独立复现。',
      'Screening covers extractable text and may miss figures. Detailed reviews check the setup, findings and limits. Results are author-reported, not independently replicated.'):
      word('暂无通过全文复核的论文。下方如有摘要或选段，仅供查找研究线索。',
       'No full-text reviews yet. Abstracts and excerpts are leads only.'),'ccn-ai-intro'));
+    const rechecked=full.filter(e=>e.recheck);
+    if(rechecked.length){
+     const detailed=rechecked.filter(e=>e.focus);
+     const free=detailed.filter(e=>['direct','calibration'].includes(e.prep));
+     const note=node('div','','ccn-recheck-note');
+     note.append(node('b',word('逐篇复核 '+rechecked.length+' 篇',rechecked.length+' rechecked')),
+      node('span',word(detailed.length+' 篇补齐算法详解，其中 '+free.length+' 篇无需梯度。另有 '+(rechecked.length-detailed.length)+' 篇保留判断与原文依据。',
+       detailed.length+' detailed, '+free.length+' without gradients. '+(rechecked.length-detailed.length)+' reference only.')),
+      link(word('查看复核清单 →','Review log →'),'/monthly/'+selected+'.html#rechecks'));
+     box.append(note);
+    }
     if(full.length)first=fullReviews(box,full,selected,targetTopic,names,word,paper,hasBrief);
     if(items.length){
      legacy=node('details','','ccn-ai-more');
