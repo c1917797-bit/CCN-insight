@@ -41,6 +41,84 @@
    ],
    "version": "v1"
   },
+  "2612.01105v2": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 63,
+   "chunks": 63,
+   "evidence": [
+    {
+     "kind": "method",
+     "page": 2,
+     "text": "CAR-KV, a conditional visual KV selection and delivery framework"
+    },
+    {
+     "kind": "experiment",
+     "page": 10,
+     "text": "the median complete-answer latency (pooled over Q2 and"
+    },
+    {
+     "kind": "limit",
+     "page": 6,
+     "text": "To limit computational overhead, we restrict conditional selection"
+    }
+   ],
+   "judgment": "训练依赖尚不明确，暂不归入免训练基线。优先查删掉的区域是否恰好包含答案。若错误集中在小目标或短事件，先按局部证据分配预算，再考虑继续缩短序列。",
+   "limit": "第 6 页提示需要核查额外开销。计入预处理、筛选、重排及搬运，查看哪一档批量下端到端收益消失。",
+   "method": "关注视觉信息的筛选或压缩。",
+   "modality": "vision",
+   "pages": 13,
+   "prep": "unknown",
+   "prep_page": 0,
+   "protocol": "pdf-v1",
+   "reason": "verified",
+   "sha256": "95e22f1948625858fb8b9defc5155d3d0ac9631e9e645dceedf22d9f999cb9b4",
+   "status": "complete",
+   "test": "第 10 页可核对时延或吞吐的对照。等保留量下检查小字、细节定位与跨帧事件，同时计入筛选耗时。",
+   "topics": [
+    "kv_cache-selection"
+   ],
+   "version": "v2"
+  },
+  "2612.01154v1": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 76,
+   "chunks": 76,
+   "evidence": [
+    {
+     "kind": "method",
+     "page": 2,
+     "text": "rate-distortion perspective for visual token compression, formulating it as"
+    },
+    {
+     "kind": "experiment",
+     "page": 14,
+     "text": "approach consistently demonstrates superior performance over the baseline."
+    },
+    {
+     "kind": "limit",
+     "page": 3,
+     "text": "excessive visual tokens incurs significant computational overhead, which"
+    }
+   ],
+   "judgment": "作者称无需训练，仍须检查是否依赖额外统计或预处理。优先查删掉的区域是否恰好包含答案。若错误集中在小目标或短事件，先按局部证据分配预算，再考虑继续缩短序列。",
+   "limit": "第 3 页提示需要核查视觉证据。按目标大小、镜头切换与字幕密度分桶，逐题核对原输入与压缩后的答案。",
+   "method": "关注视觉信息的筛选或压缩。",
+   "modality": "vision",
+   "pages": 17,
+   "prep": "direct",
+   "prep_page": 2,
+   "protocol": "pdf-v1",
+   "reason": "verified",
+   "sha256": "5935199b145b9eb12eeb9c267c2a66a455c68e2cf22675c5eda00e673084a36e",
+   "status": "complete",
+   "test": "第 14 页可核对任务表现的对照。等保留量下检查小字、细节定位与跨帧事件，同时计入筛选耗时。",
+   "topics": [
+    "activations-selection"
+   ],
+   "version": "v1"
+  },
   "2612.01353v1": {
    "attempts": 3,
    "checked": "2026-12-29",
@@ -124,6 +202,22 @@
    ],
    "version": "v1"
   },
+  "2612.01720v1": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 49,
+   "chunks": 49,
+   "evidence": [],
+   "modality": "vision",
+   "pages": 14,
+   "prep": "unknown",
+   "prep_page": 0,
+   "protocol": "pdf-v1",
+   "reason": "unsupported_method",
+   "sha256": "badbec70a5d1eaf0a0623ed9944e8e061de6408b18921bf8512767fd6bf02a67",
+   "status": "pending",
+   "version": "v1"
+  },
   "2612.01812v1": {
    "attempts": 1,
    "checked": "2026-12-29",
@@ -205,6 +299,170 @@
    ],
    "version": "v1"
   },
+  "2612.01990v2": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 38,
+   "chunks": 38,
+   "evidence": [],
+   "modality": "other",
+   "pages": 8,
+   "prep": "unknown",
+   "protocol": "pdf-v1",
+   "reason": "scope_uncertain",
+   "sha256": "8c5445aac92d322f6e60d442ac5696ea5852b6299c681dc820d83eb970b2e16e",
+   "status": "pending",
+   "version": "v2"
+  },
+  "2612.02036v1": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 97,
+   "chunks": 97,
+   "evidence": [],
+   "modality": "vision",
+   "pages": 29,
+   "prep": "unknown",
+   "prep_page": 0,
+   "protocol": "pdf-v1",
+   "reason": "unsupported_method",
+   "sha256": "8ee0e966d56da95e23f05ad9b7abb7030a70ba75eca0e1a001cfbae673bce8e0",
+   "status": "pending",
+   "version": "v1"
+  },
+  "2612.03186v1": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 31,
+   "chunks": 31,
+   "evidence": [
+    {
+     "kind": "method",
+     "page": 2,
+     "text": "Split VLA inference with language-guided vision-token selection."
+    },
+    {
+     "kind": "experiment",
+     "page": 5,
+     "text": "As ablations of the proposed score, Sec."
+    },
+    {
+     "kind": "limit",
+     "page": 5,
+     "text": "of them may degrade task success more than"
+    }
+   ],
+   "judgment": "作者称无需训练，仍须检查是否依赖额外统计或预处理。优先查删掉的区域是否恰好包含答案。若错误集中在小目标或短事件，先按局部证据分配预算，再考虑继续缩短序列。",
+   "limit": "第 5 页提示需要核查质量退化。将平均分拆成逐例变化，定位压缩后首次失败的输入类型与最低可接受预算。",
+   "method": "关注视觉信息的筛选或压缩。",
+   "modality": "vision",
+   "pages": 6,
+   "prep": "direct",
+   "prep_page": 1,
+   "protocol": "pdf-v1",
+   "reason": "verified",
+   "sha256": "337c9e97524c17492098812ed6b803f4755e18a5e06f09aaabf53ba3c70ec121",
+   "status": "complete",
+   "test": "第 5 页可核对任务表现的对照。等保留量下检查小字、细节定位与跨帧事件，同时计入筛选耗时。",
+   "topics": [
+    "activations-selection"
+   ],
+   "version": "v1"
+  },
+  "2612.03269v1": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 56,
+   "chunks": 56,
+   "evidence": [
+    {
+     "kind": "method",
+     "page": 1,
+     "text": "First, we dynamically allocate token budgets across frames according"
+    },
+    {
+     "kind": "experiment",
+     "page": 2,
+     "text": "TimeTD achieves strong performance retention across multiple benchmarks."
+    },
+    {
+     "kind": "limit",
+     "page": 6,
+     "text": "or temporal novelty degrades performance across all Video-MME"
+    }
+   ],
+   "judgment": "训练依赖尚不明确，暂不归入免训练基线。优先查删掉的区域是否恰好包含答案。若错误集中在小目标或短事件，先按局部证据分配预算，再考虑继续缩短序列。",
+   "limit": "第 6 页提示需要核查视觉证据。按目标大小、镜头切换与字幕密度分桶，逐题核对原输入与压缩后的答案。",
+   "method": "把有限词元预算分配到不同位置或视频帧。",
+   "modality": "vision",
+   "pages": 12,
+   "prep": "unknown",
+   "prep_page": 0,
+   "protocol": "pdf-v1",
+   "reason": "verified",
+   "sha256": "78e038a67df55d246a6f1291f2bfbf0c0405d0d729dffb2efa53fa21cd91134b",
+   "status": "complete",
+   "test": "第 2 页可核对任务表现的对照。固定总词元和抽帧设置，分别核对短事件、小目标和静态片段，计入预算分配开销。",
+   "topics": [
+    "activations-selection"
+   ],
+   "version": "v1"
+  },
+  "2612.03576v1": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 132,
+   "chunks": 132,
+   "evidence": [],
+   "modality": "vision",
+   "pages": 36,
+   "prep": "direct",
+   "prep_page": 1,
+   "protocol": "pdf-v1",
+   "reason": "inconsistent_evidence",
+   "sha256": "d0a0fc915f751b568f5b81b35375b928ad798e8408812c7507f05950e687e750",
+   "status": "pending",
+   "version": "v1"
+  },
+  "2612.03818v1": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 108,
+   "chunks": 108,
+   "evidence": [
+    {
+     "kind": "method",
+     "page": 2,
+     "text": "supervision for semantics-preserving visual token compression in long-video understanding."
+    },
+    {
+     "kind": "experiment",
+     "page": 2,
+     "text": "retention, Re2Re preserves accuracy and even outperforms uncompressed"
+    },
+    {
+     "kind": "limit",
+     "page": 7,
+     "text": "and frame masking underperforms our mixed masking strategy,"
+    }
+   ],
+   "judgment": "涉及参数训练，作为有训练成本的对照。优先查删掉的区域是否恰好包含答案。若错误集中在小目标或短事件，先按局部证据分配预算，再考虑继续缩短序列。",
+   "limit": "第 7 页提示需要核查视觉证据。按目标大小、镜头切换与字幕密度分桶，逐题核对原输入与压缩后的答案。",
+   "method": "关注视觉信息的筛选或压缩。",
+   "modality": "vision",
+   "pages": 25,
+   "prep": "trained",
+   "prep_page": 2,
+   "protocol": "pdf-v1",
+   "reason": "verified",
+   "sha256": "1bae674309aac01e9eaac9424af3b76dfa2940e9d54f885caa0069168ea02e6d",
+   "status": "complete",
+   "test": "第 2 页可核对任务表现的对照。等保留量下检查小字、细节定位与跨帧事件，同时计入筛选耗时。",
+   "topics": [
+    "activations-selection"
+   ],
+   "version": "v1"
+  },
   "2612.04275v1": {
    "attempts": 2,
    "checked": "2026-12-29",
@@ -244,6 +502,197 @@
    "topics": [
     "kv_cache-precision"
    ],
+   "version": "v1"
+  },
+  "2612.04455v1": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 59,
+   "chunks": 59,
+   "evidence": [],
+   "modality": "other",
+   "pages": 21,
+   "prep": "unknown",
+   "protocol": "pdf-v1",
+   "reason": "scope_uncertain",
+   "sha256": "37cd8928b5a59f6214846e0276a39d908fd611f6152c57ec7c12f0443562777c",
+   "status": "pending",
+   "version": "v1"
+  },
+  "2612.05108v1": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 56,
+   "chunks": 56,
+   "evidence": [
+    {
+     "kind": "method",
+     "page": 2,
+     "text": "training-free joint patch-token pruning framework for VLA models, performing"
+    },
+    {
+     "kind": "experiment",
+     "page": 6,
+     "text": "Performance and Efficiency Comparison with baselines."
+    },
+    {
+     "kind": "limit",
+     "page": 2,
+     "text": "This limitation would have a particularly negative impact"
+    }
+   ],
+   "judgment": "作者称无需训练，仍须检查是否依赖额外统计或预处理。优先查删掉的区域是否恰好包含答案。若错误集中在小目标或短事件，先按局部证据分配预算，再考虑继续缩短序列。",
+   "limit": "第 2 页提示需要核查视觉证据。按目标大小、镜头切换与字幕密度分桶，逐题核对原输入与压缩后的答案。",
+   "method": "关注稀疏表示能否减少实际计算。",
+   "modality": "vision",
+   "pages": 12,
+   "prep": "direct",
+   "prep_page": 2,
+   "protocol": "pdf-v1",
+   "reason": "verified",
+   "sha256": "7979d2ff366ae67f42c10b22bd87a6e67ec3d608c9599270664b7cf3be928e0e",
+   "status": "complete",
+   "test": "第 6 页可核对任务表现的对照。相同质量下，检查实现是否跳过零值和空块，记录端到端耗时。",
+   "topics": [
+    "activations-selection"
+   ],
+   "version": "v1"
+  },
+  "2612.05248v3": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 73,
+   "chunks": 73,
+   "evidence": [
+    {
+     "kind": "method",
+     "page": 5,
+     "text": "effectively guide the allocation of a limited visual-token budget"
+    },
+    {
+     "kind": "experiment",
+     "page": 6,
+     "text": "first token (TTFT), and time per output token"
+    },
+    {
+     "kind": "limit",
+     "page": 3,
+     "text": "tq , and cannot rely on future frames"
+    }
+   ],
+   "judgment": "作者称无需训练，仍须检查是否依赖额外统计或预处理。优先查删掉的区域是否恰好包含答案。若错误集中在小目标或短事件，先按局部证据分配预算，再考虑继续缩短序列。",
+   "limit": "第 3 页提示需要核查视觉证据。按目标大小、镜头切换与字幕密度分桶，逐题核对原输入与压缩后的答案。",
+   "method": "把有限词元预算分配到不同位置或视频帧。",
+   "modality": "vision",
+   "pages": 17,
+   "prep": "direct",
+   "prep_page": 2,
+   "protocol": "pdf-v1",
+   "reason": "verified",
+   "sha256": "baa96186d03e036e7d41f6193ef445b5668eb6fb65a9329e29f19644efdd0ead",
+   "status": "complete",
+   "test": "第 6 页可核对时延或吞吐的对照。固定总词元和抽帧设置，分别核对短事件、小目标和静态片段，计入预算分配开销。",
+   "topics": [
+    "activations-selection"
+   ],
+   "version": "v3"
+  },
+  "2612.05432v1": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 92,
+   "chunks": 92,
+   "evidence": [],
+   "modality": "vision",
+   "pages": 22,
+   "prep": "calibration",
+   "prep_page": 16,
+   "protocol": "pdf-v1",
+   "reason": "unsupported_method",
+   "sha256": "a715b32af235e02fa95b037699588709d44f3fc26b962ec0271d2db4004b9e9b",
+   "status": "pending",
+   "version": "v1"
+  },
+  "2612.05508v1": {
+   "attempts": 1,
+   "calls": 53,
+   "checked": "2026-12-29",
+   "pages": 15,
+   "partial": {
+    "03c85332533f6daaef2e7cf0a902c4bb57ef1ed73cbcd3697967b8eaf1c618ff": "L",
+    "190974b39301c7f85a8bbfb36769cf394426660c67ac94081ede97844c05db6f": "M",
+    "23ff82885df62505502cc002da730fae36de125f4df07e8209a9f4308d11be8c": "T",
+    "25a5c507092ad939e8913405e70e46747a48c12afc778e2d43197b98119d8608": "T",
+    "31307f3e3ae5ad7e32c976e26b535b86e58dccf20f361a8a1cb66ed40b5223b6": "T",
+    "32bac82b0c10725b9c91856f0fc3946cc7de725bd421c14d5fb6d8a03443025a": "M",
+    "39d937f43553ce4bddac17029c69d159d298af1ee8d033c4d705d7bca2e8428e": "T",
+    "3d669c7aa6557f4686f1c3ac3c69ee9719f5626b04ecaebd33f865077700f918": "M",
+    "41a3bba8290f2adac9b24559e8ba25e231758e8d3cf9f26138813b3606748ac8": "X",
+    "44c628d4f7ed90b31aa716802a5f09cb4a55d0cc1e1e79a2879cfcf48dd29793": "T",
+    "464cccd199ecc2fb9d012d8bf4ec14bc23a2c5f907351f7581f3db9b37b30c31": "X",
+    "539f876f634105165b7d50986c3c725d60c726c21ebd5ffdb13c9ac982254763": "L",
+    "53ed7b775d7b53e8af0d9bf6e3e71b62f7cbc51c76079c84ebdbc21552b7e74b": "X",
+    "56283db0f4efae3858bbdf43d9098a207b0827e866100eca81dcda27355dc8f6": "X",
+    "5a0ccad5cb1d64d545a804d17f0f70efc627b6029b28bc4c69ead055750aa100": "X",
+    "5b22e83beca9b9edcc230282706e753e1adf73cd84a6dd2d7eed65148f9f2e11": "T",
+    "5daae442dba24619d9d886f15b8e8675eae26f504e9a9ebfe6e4ac51b28c1085": "T",
+    "622b5c4d59705cd39e354526c976d2111112490375f530590b0f33801c70f859": "T",
+    "6b75bcb825a0eaf0a289b2319cd5970152e48853a6e5b6835b7e5cfc5b7b03b6": "X",
+    "6ed639980895db8e2d6ac47feb9618f6cebfe42b69bcf8978e087905fa98d5ae": "M",
+    "7040f93b5a7d9d5a29ed6a4ac283a72be94ea8d6112271e37d6de42cb15e24dc": "L",
+    "70607466b0a8897edbf1749adf2b07a72253ef05cef5c4238e1dc82e4e80bd6a": "T",
+    "756b5a6400488bec98373c2e1a3c0a91295f85d98b8b705198b42da633f412a7": "M",
+    "79d6e62ed3ca633e91408d63b912cfc762ebee1853bc7906b6c52e9f46f77c76": "T",
+    "843b921415a6eb3ef87d3c15f61a7c358adea6aa04e2cb54207916e244f10ecb": "L",
+    "8991431b94deba8b5b3a1d105dccf3bbe12b9c13c929bc3d67cb7fa814abcab2": "X",
+    "8b510d4a7dda297be065209df79dd184d13d5860a338dbaa3aa2b1abdef10200": "M",
+    "941f7d5a7ec3be5899abf6c9c123d3b4f060a526a2fb5318760e63244e9f3255": "T",
+    "94403d998c1f9c8b617bff593f5f6e869c9ecfa0f5dd10b5cf402b8a02c2822e": "L",
+    "9acbda66275dbf8ca2a2c83d812285b84269e214c87b687b12fd8c0130ca2004": "M",
+    "9ce41e50e170d146d1c8de619fd46ef66801983d531c5d87a6b5bab24292f772": "T",
+    "a0f1ea7c208fe4964af25f781b73b8f94d277189cdda0ae8c80f42a0efa7f61e": "M",
+    "a2531489dcfa67b15adb2dd316a043b2f26447194009d4c3d40381a10f01d148": "X",
+    "a2b654bd502aa0c7d2449675a5940d4ea9ecdeec626681052913781face90a28": "X",
+    "a42e6892da7ae69c03227c58dd4f0b9ec95e3d2685df243cb973349eb3449555": "T",
+    "aaacbd56f818484f03f4129a3a47e55a045636d65460794e0b9827d70fafb30b": "L",
+    "ac8cf98f3b2a244c0d0ee11ad706bcfe6dd29f3ef22b6f14db0dc3e5771ec1f4": "X",
+    "be48e4172c7ac5cee76c63807b22ae80072e4b72d97c4a615cdcfc3965860296": "L",
+    "bf964a592a30e29f6e52e7c22fb60fb74837ea1466d7bb95db590eeb8e448390": "L",
+    "c5526789a689be1e63c93e5764ba72fcbe1f448653f913add41de582abd66335": "M",
+    "c674c883949775a40a16c3bfad898e53c24870b7e5c69df361cfb71a05db7e94": "X",
+    "c67560850b014693f6e69c1624a023699d6202a00310e1f1f907620491218c3d": "T",
+    "c7831c500896560c35ea198dee6eef723f3b310163e01e5cf72d2e12936d30f7": "M",
+    "cef44770199d12a791fbbd3693a0e286993cb2128a917d3b56cfd0789cdb1c4c": "T",
+    "d10bafa40ed4d8161bc1172646538eaa2b1da85a36bfd9c91938e65c8a70fb57": "X",
+    "de2f1bc832faa06ab60e0c1facf990c866e26c89ff6551a1144a111fd05a7d10": "T",
+    "ebcf3a5d2b5526bf8b6c4ecaf5d6a7af99b27febcb10f4166290bf2dcd91e094": "T",
+    "ebe852509b85645644f48fc174dac66fbdd8a58be5de85381a5e96e1b8d1e947": "M",
+    "f4e3eb275654cbceb6c0e928719106de271ac09da0cce56980e61f1a84e5e573": "M",
+    "f70e4beadda557d3fbb2b6b5112834f37941f029510b7beabd8c083b3923de8b": "E",
+    "fc6ded8ca3b93a2e695acb1ba58ae5115124a53bb5e0d551e1533952643ff56a": "M",
+    "ff1de0ca09b05392c6aa94eec02cf53a0ec9f1f7414399378caa53142ab398c3": "T",
+    "fffff3486f312b8b676ccd0251e83bd27c921c430a669d6d7e5b83cd41f9c6f9": "T"
+   },
+   "protocol": "pdf-v1",
+   "reason": "partial",
+   "sha256": "cb409cde061006be3b9a9ff2f8703ccdc35c38549ec9d82f5a232d69a5a88056",
+   "status": "pending",
+   "version": "v1"
+  },
+  "2612.05672v1": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 49,
+   "chunks": 49,
+   "evidence": [],
+   "modality": "vision",
+   "pages": 10,
+   "prep": "calibration",
+   "prep_page": 3,
+   "protocol": "pdf-v1",
+   "reason": "unsupported_experiment",
+   "sha256": "88b5a1a851671767bcd90305f0cdb205699804d1268c6782dcf111e1db5b92a2",
+   "status": "pending",
    "version": "v1"
   },
   "2612.08134v1": {
@@ -286,6 +735,92 @@
     "kv_cache-precision",
     "activations-selection"
    ],
+   "version": "v1"
+  },
+  "2612.08713v1": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 170,
+   "chunks": 170,
+   "evidence": [],
+   "modality": "vision",
+   "pages": 45,
+   "prep": "direct",
+   "prep_page": 32,
+   "protocol": "pdf-v1",
+   "reason": "unsupported_method",
+   "sha256": "26daec701e393e39f7dbe7bb7bc014690748fc3d503354a2e645710b341be479",
+   "status": "pending",
+   "version": "v1"
+  },
+  "2612.09048v1": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 85,
+   "chunks": 85,
+   "evidence": [],
+   "modality": "vision",
+   "pages": 24,
+   "prep": "calibration",
+   "prep_page": 19,
+   "protocol": "pdf-v1",
+   "reason": "unsupported_method",
+   "sha256": "0584918c0a4a45a515db2406027a8413085463755db61f254921c8d3332e3ead",
+   "status": "pending",
+   "version": "v1"
+  },
+  "2612.10062v1": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "protocol": "pdf-v1",
+   "reason": "unverified_version",
+   "status": "unavailable",
+   "version": "v1"
+  },
+  "2612.10261v1": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 115,
+   "chunks": 115,
+   "evidence": [],
+   "modality": "vision",
+   "pages": 27,
+   "prep": "direct",
+   "prep_page": 2,
+   "protocol": "pdf-v1",
+   "reason": "unsupported_experiment",
+   "sha256": "b9cd0752f3100ef1b744b4c5f8927ee151f26b03be0b0befb85553f14810b58e",
+   "status": "pending",
+   "version": "v1"
+  },
+  "2612.10360v1": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 118,
+   "chunks": 118,
+   "evidence": [],
+   "modality": "other",
+   "pages": 30,
+   "prep": "unknown",
+   "protocol": "pdf-v1",
+   "reason": "scope_uncertain",
+   "sha256": "69067eb1ca37a6a64b4b31ffbf7700a8a30b7e370a1f160eeab5dc5c55bedce8",
+   "status": "pending",
+   "version": "v1"
+  },
+  "2612.14376v1": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 134,
+   "chunks": 134,
+   "evidence": [],
+   "modality": "other",
+   "pages": 33,
+   "prep": "unknown",
+   "protocol": "pdf-v1",
+   "reason": "scope_uncertain",
+   "sha256": "fcad7f1b82cfb71fd3a2912504fb18bccd842ec6ddd824599786604bbc253ede",
+   "status": "pending",
    "version": "v1"
   },
   "2612.14420v1": {
@@ -370,6 +905,101 @@
    ],
    "version": "v2"
   },
+  "2612.15005v1": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 50,
+   "chunks": 50,
+   "evidence": [
+    {
+     "kind": "method",
+     "page": 2,
+     "text": "a training-free activation sparsity method for looped language models."
+    },
+    {
+     "kind": "experiment",
+     "page": 9,
+     "text": "LoopDAS achieves lower perplexity than existing baselines on"
+    },
+    {
+     "kind": "limit",
+     "page": 2,
+     "text": "less computation and incurs less memory traffic when"
+    }
+   ],
+   "judgment": "先核算校准成本和样本依赖。先检查物理张量是否变小、内核是否跳过被删计算。稀疏掩码或名义秩只能描述结构。",
+   "limit": "第 2 页提示需要核查额外开销。计入预处理、筛选、重排及搬运，查看哪一档批量下端到端收益消失。",
+   "method": "关注稀疏表示能否减少实际计算。",
+   "modality": "vision",
+   "pages": 12,
+   "prep": "calibration",
+   "prep_page": 5,
+   "protocol": "pdf-v1",
+   "reason": "verified",
+   "sha256": "3ffdf0aee7bbda8c4f3912bb1fec709dd97682192c9a2e88adba99aa12343b41",
+   "status": "complete",
+   "test": "第 9 页可核对任务表现的对照。相同质量下，检查实现是否跳过零值和空块，记录端到端耗时。",
+   "topics": [
+    "activations-selection"
+   ],
+   "version": "v1"
+  },
+  "2612.18227v1": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 80,
+   "chunks": 80,
+   "evidence": [],
+   "modality": "vision",
+   "pages": 19,
+   "prep": "calibration",
+   "prep_page": 1,
+   "protocol": "pdf-v1",
+   "reason": "inconsistent_evidence",
+   "sha256": "becb714ffd78a47fb50b62fb5889d73865754183d28bf73ebead2865f608f099",
+   "status": "pending",
+   "version": "v1"
+  },
+  "2612.27979v1": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 70,
+   "chunks": 70,
+   "evidence": [
+    {
+     "kind": "method",
+     "page": 4,
+     "text": "ReBasis, a training-free recurrent state compression method that adapts"
+    },
+    {
+     "kind": "experiment",
+     "page": 8,
+     "text": "Qwen maintains Dense-level accuracy at rank 15, but"
+    },
+    {
+     "kind": "limit",
+     "page": 8,
+     "text": "aggressive compression can degrade both accuracy and generation"
+    }
+   ],
+   "judgment": "作者称无需训练，仍须检查是否依赖额外统计或预处理。优先测状态更新占整步解码的比例。若主要耗时仍在权重读取或完整注意力层，缩小状态更可能改善容量。",
+   "limit": "第 8 页提示需要核查质量退化。将平均分拆成逐例变化，定位压缩后首次失败的输入类型与最低可接受预算。",
+   "method": "关注序列状态如何影响长上下文推理。",
+   "modality": "text",
+   "pages": 17,
+   "prep": "direct",
+   "prep_page": 4,
+   "protocol": "pdf-v1",
+   "reason": "verified",
+   "sha256": "2dcdec365932f02917ec3613348409361d39fe8fcff3a91f8b5ad37f1cf91c95",
+   "status": "complete",
+   "test": "第 8 页可核对任务表现的对照。把状态更新和整步解码分开计时，长序列还要检查误差累积。",
+   "topics": [
+    "kv_cache-compact_architecture",
+    "kv_cache-factorization"
+   ],
+   "version": "v1"
+  },
   "2612.33367v1": {
    "attempts": 1,
    "checked": "2026-12-29",
@@ -408,6 +1038,61 @@
    "test": "在相同硬件、图像分辨率、并发与生成上限下，对比 FullKV、R-KV、TriAttention、只做动态配额和完整 ViFlow-KV。单独统计多图对照、图表读数和末段必须重新看图的题目，多次采样记录正确率、重复核查次数、峰值显存、逐词时延 P95 和每秒正确完成的请求数。若末段错误没有减少，或加入视觉锚点后相同时延要求下正确完成的请求更少，则优先使用较简单的配置。",
    "topics": [
     "kv_cache-kv_eviction"
+   ],
+   "version": "v1"
+  },
+  "2612.33695v1": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 75,
+   "chunks": 75,
+   "evidence": [],
+   "modality": "vision",
+   "pages": 17,
+   "prep": "direct",
+   "prep_page": 2,
+   "protocol": "pdf-v1",
+   "reason": "unsupported_limit",
+   "sha256": "67fdc43005c4e6962cf88b21646ca3b7ae728bbaec29aeb4ba667742714d5a72",
+   "status": "pending",
+   "version": "v1"
+  },
+  "2612.33969v1": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 47,
+   "chunks": 47,
+   "evidence": [
+    {
+     "kind": "method",
+     "page": 8,
+     "text": "We introduced Event-Structured Visual Memory Compression, a training-free method"
+    },
+    {
+     "kind": "experiment",
+     "page": 8,
+     "text": "ScanQA answer-quality comparison on 4,675 questions under the"
+    },
+    {
+     "kind": "limit",
+     "page": 2,
+     "text": "demonstrate its performance-efficiency trade-off through navigation, question-answering, and"
+    }
+   ],
+   "judgment": "作者称无需训练，仍须检查是否依赖额外统计或预处理。优先查删掉的区域是否恰好包含答案。若错误集中在小目标或短事件，先按局部证据分配预算，再考虑继续缩短序列。",
+   "limit": "第 2 页提示需要核查质量退化。将平均分拆成逐例变化，定位压缩后首次失败的输入类型与最低可接受预算。",
+   "method": "关注视觉信息的筛选或压缩。",
+   "modality": "vision",
+   "pages": 10,
+   "prep": "direct",
+   "prep_page": 2,
+   "protocol": "pdf-v1",
+   "reason": "verified",
+   "sha256": "0f2f687e296e4f9e903716383c3b159a2457992521a4c6bab9aac28d4ca8ca2d",
+   "status": "complete",
+   "test": "第 8 页可核对任务表现的对照。等保留量下检查小字、细节定位与跨帧事件，同时计入筛选耗时。",
+   "topics": [
+    "activations-selection"
    ],
    "version": "v1"
   },
@@ -491,6 +1176,133 @@
     "kv_cache-kv_eviction",
     "kv_cache-selection"
    ],
+   "version": "v1"
+  },
+  "2612.40183v1": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 65,
+   "chunks": 65,
+   "evidence": [
+    {
+     "kind": "method",
+     "page": 3,
+     "text": "Speculative decoding accelerates autoregressive generation by proposing candidate token"
+    },
+    {
+     "kind": "experiment",
+     "page": 8,
+     "text": "We compare the benchmark’s native harness against LiveDraft"
+    },
+    {
+     "kind": "limit",
+     "page": 7,
+     "text": "and their form degrades steeply as coverage grows."
+    }
+   ],
+   "judgment": "作者称无需训练，仍须检查是否依赖额外统计或预处理。优先查删掉的区域是否恰好包含答案。若错误集中在小目标或短事件，先按局部证据分配预算，再考虑继续缩短序列。",
+   "limit": "第 7 页提示需要核查质量退化。将平均分拆成逐例变化，定位压缩后首次失败的输入类型与最低可接受预算。",
+   "method": "关注草稿生成与目标模型验证的分工。",
+   "modality": "vision",
+   "pages": 15,
+   "prep": "direct",
+   "prep_page": 2,
+   "protocol": "pdf-v1",
+   "reason": "verified",
+   "sha256": "1d2dd8e358b0ed92216104c5d0a2a3969a493f31d6f52975d839643458c79f00",
+   "status": "complete",
+   "test": "第 8 页可核对任务表现的对照。核对草稿是否另训，计入验证和被拒绝词元的耗时。",
+   "topics": [
+    "kv_cache-sharing"
+   ],
+   "version": "v1"
+  },
+  "2612.40712v2": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 75,
+   "chunks": 75,
+   "evidence": [],
+   "modality": "vision",
+   "pages": 22,
+   "prep": "unknown",
+   "prep_page": 0,
+   "protocol": "pdf-v1",
+   "reason": "unsupported_method",
+   "sha256": "ca91f5a6128d1bd9883fae353aaadf0f733a86021cf209d555de7e045147e5fd",
+   "status": "pending",
+   "version": "v2"
+  },
+  "2612.42997v1": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 91,
+   "chunks": 91,
+   "evidence": [],
+   "modality": "text",
+   "pages": 31,
+   "prep": "calibration",
+   "prep_page": 16,
+   "protocol": "pdf-v1",
+   "reason": "inconsistent_evidence",
+   "sha256": "73b4d7b34d6926d17f20bdd473d0f661139214aa04b1b4eef1c632a5c4245534",
+   "status": "pending",
+   "version": "v1"
+  },
+  "2612.43334v1": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 68,
+   "chunks": 68,
+   "evidence": [
+    {
+     "kind": "method",
+     "page": 4,
+     "text": "two core operations, KV-NMS pruning and salient KV promotion,"
+    },
+    {
+     "kind": "experiment",
+     "page": 2,
+     "text": "Comparison of KV memory designs for streaming video"
+    },
+    {
+     "kind": "limit",
+     "page": 8,
+     "text": "Maintenance incurs no cost at 64 frames because"
+    }
+   ],
+   "judgment": "训练依赖尚不明确，暂不归入免训练基线。优先查删掉的区域是否恰好包含答案。若错误集中在小目标或短事件，先按局部证据分配预算，再考虑继续缩短序列。",
+   "limit": "第 8 页提示需要核查视觉证据。按目标大小、镜头切换与字幕密度分桶，逐题核对原输入与压缩后的答案。",
+   "method": "关注如何选择和保留历史缓存。",
+   "modality": "vision",
+   "pages": 20,
+   "prep": "unknown",
+   "prep_page": 0,
+   "protocol": "pdf-v1",
+   "reason": "verified",
+   "sha256": "54ff5a55a2adf89648b1d8275fb04efd8f6917d25707593d57a62c16051497c5",
+   "status": "complete",
+   "test": "第 2 页可核对空间占用的对照。检查长文末段的早期证据取回率，计入检索、重排与外存代价。",
+   "topics": [
+    "kv_cache-selection",
+    "kv_cache-kv_eviction"
+   ],
+   "version": "v1"
+  },
+  "2612.44438v1": {
+   "attempts": 1,
+   "checked": "2026-12-29",
+   "checked_chunks": 61,
+   "chunks": 61,
+   "evidence": [],
+   "modality": "vision",
+   "pages": 16,
+   "prep": "trained",
+   "prep_page": 3,
+   "protocol": "pdf-v1",
+   "reason": "unsupported_method",
+   "sha256": "b805bbd246dcfd3367f8b9aab9b54b211c0a90892d96cfcb58f4572e1460b461",
+   "status": "pending",
    "version": "v1"
   }
  }
