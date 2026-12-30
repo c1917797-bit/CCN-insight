@@ -29,7 +29,20 @@ def verify_review(expected, index, report, read):
         done={(e['id'],e['version']) for e in ledger['rows'] if e['status']=='complete'}
         if done!={(e['id'],e['version']) for e in data['items'] if e['level']=='fulltext'}:
             raise ValueError('Missing full review')
+        detailed={e['paper']:e for e in data['items'] if e.get('focus')}
+        if set(detailed)!={e['id']+e['version'] for e in ledger['rows'] if e.get('focused')}:
+            raise ValueError('Detailed review not aligned with the published PDF version')
+        for topic,counts in data['deep'].get('by_topic',{}).items():
+            if counts!=stats([e for e in ledger['rows'] if topic in e['topics']]):
+                raise ValueError('Topic progress differs from the ledger')
     links=unescape(report)
+    for case in data.get('synthesis',[]):
+        if case['question'] not in links or case['revise'] not in links:
+            raise ValueError('Missing judgment or revision condition')
+        for ref in case['sources']:
+            pdf='https://arxiv.org/pdf/'+ref['paper']+'#page='+str(ref['page'])
+            if (pdf not in links or review_topic(month,detailed[ref['paper']],case['topic']) not in links):
+                raise ValueError('Missing paper or topic reference')
     if BASE+'index.html?reviewMonth='+month+'#view-updates' not in links:
         raise ValueError('Monthly review link missing')
     for item in data['items']:

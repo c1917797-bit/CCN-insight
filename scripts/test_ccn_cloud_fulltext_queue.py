@@ -216,6 +216,82 @@ class FullTextQueueTests(unittest.TestCase):
         self.assertEqual(st['records'][self.key]['attempts'], 3)
         self.assertEqual(st['records'][self.key]['status'], 'complete')
 
+    def test_scanned_pages_survive_network_and_deadline_but_not_a_new_pdf(self):
+        row=self.batch[0]
+        with patch('ccn_fulltext_reader._verify',return_value=None):
+            pending=queue.process(row,{},dict(PDF,ocr_pages=[3]),OfflineEngine(),float('inf'),TODAY)
+        self.assertEqual(pending['status'],'pending')
+        self.assertTrue(queue.scan_complete(pending))
+        st=dict(period=MONTH,records={self.key:pending})
+        self.run_batch(self.batch,st,Mock(side_effect=SourceError('network')))
+        failure=st['records'][self.key]
+        self.assertEqual(failure['status'],'unavailable')
+        self.run_batch(self.batch,st,Mock(side_effect=TimeoutError()),TODAY+timedelta(days=2))
+        delayed=st['records'][self.key]
+        self.assertEqual(delayed['reason'],'timeout')
+        partial=queue.process(row,failure,PDF,OfflineEngine(),0,TODAY)
+        self.assertEqual(partial['reason'],'partial')
+        timeout=queue.process(row,pending,PDF,OfflineEngine(fail_on='primary application'),float('inf'),TODAY)
+        self.assertEqual(timeout['reason'],'inference_failed')
+        for rec in (failure,delayed,partial,timeout):
+            queue.validate_record(self.key,rec)
+            self.assertTrue(rec['retained_scan'])
+            self.assertEqual(rec['ocr_pages'],[3])
+            summary=queue.stats([rec])
+            self.assertEqual((summary['scanned'],summary['complete']),(1,0))
+        for doc,new_row in ((dict(PDF,sha256='0'*64),row),(dict(PDF,version='v3'),dict(row,version='v3'))):
+            rec=queue.process(new_row,partial,doc,OfflineEngine(),0,TODAY)
+            self.assertNotIn('retained_scan',rec)
+            self.assertEqual(queue.stats([rec])['scanned'],0)
+        repeated=queue.process(row,partial,PDF,OfflineEngine(),float('inf'),TODAY)
+        self.assertNotIn('retained_scan',repeated)
+        self.assertEqual(repeated['status'],'complete')
+        for change in (dict(checked_chunks=0),dict(version='v3'),dict(sha256='broken')):
+            with self.assertRaises(ValueError):
+                queue.validate_record(self.key,dict(partial,**change))
+
+    def test_versionless_source_resumes_only_the_same_verified_revision(self):
+        unversioned=queue.inventory(self.root,month(paper(version='')), {})
+        st=state()
+        self.run_batch(unversioned,st,lambda _:PDF)
+        original=st['records'][paper()['id']]
+        self.assertIs(queue.existing(self.batch[0],st),original)
+        self.assertFalse(queue.due(self.batch[0],st,TODAY))
+        self.assertFalse(queue.lookup(paper()['id']+'v3',st))
+        explicit=dict(original,attempts=2)
+        st['records'][self.key]=explicit
+        self.assertIs(queue.lookup(self.key,st),explicit)
+        self.assertFalse(queue.lookup(self.key,dict(records={paper()['id']:dict(original,sha256='')})))
+        st=state()
+        self.run_batch(self.batch,st,lambda _:dict(PDF,version='v3'))
+        self.assertEqual(st['records'][self.key]['reason'],'version_mismatch')
+        self.assertEqual(queue.stats(st['records'].values())['scanned'],0)
+
+    def test_independent_preparation_dispute_removes_training_free_claim(self):
+        record=self.complete()
+        self.assertEqual(record['prep'],'direct')
+        folder=self.root/queue.DIRECTORY
+        folder.mkdir(parents=True)
+        for reason in ('prep_conflict','prep_unconfirmed','no_measurement'):
+            assessment=dict(policy=queue.study_rules.POLICY,checked=TODAY.isoformat(),reason=reason,attempts=1)
+            st=dict(period=MONTH,records={self.key:dict(record,assessment=assessment)})
+            (folder/(MONTH+'.json')).write_text(json.dumps(st),encoding='utf8')
+            old=dict(id=paper()['id'],paper=self.key,editorial=True,judgment='旧判断')
+            review=dict(items=[old])
+            ledger=queue.project(self.root,month(paper()),{},review,{})
+            item=review['items'][0]
+            self.assertEqual(review['deep']['complete'],1)
+            self.assertEqual(review['deep']['focused'],0)
+            self.assertEqual(item['prep'],ledger['rows'][0]['prep'])
+            if reason=='no_measurement':
+                self.assertEqual(item['prep'],'direct')
+                self.assertIn('旧判断',item['judgment'])
+                continue
+            self.assertEqual(item['prep'],'unknown')
+            self.assertNotIn('prep_page',item)
+            self.assertNotIn('旧判断',item['judgment'])
+            self.assertIn('暂不纳入免训练比较',item['judgment'])
+
 
 if __name__ == '__main__':
     unittest.main()

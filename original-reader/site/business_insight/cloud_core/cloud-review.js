@@ -38,8 +38,69 @@
  const validPaper=e=>/^\d{4}\.\d{4,5}$/.test(e?.id)&&/^v[1-9]\d*$/.test(e.version)&&e.url==='https://arxiv.org/abs/'+e.id+e.version;
  const inTopic=(e,topic)=>Array.isArray(e.topics)&&(!topic||e.topics.includes(topic));
  const cloudRead=e=>e.protocol?['pdf-v1','pdf-v2'].includes(e.protocol):!!e.engine?.includes('PDF 全文分块研读');
+ const onPage=(e,page)=>Number.isInteger(page)&&page>0&&page<=e.pages;
+ const pdf=(paper,page)=>link('PDF p.'+page+' ↗','https://arxiv.org/pdf/'+paper+'#page='+page,true);
  const pageEvidence=item=>Array.isArray(item.evidence)?item.evidence.filter(e=>Number.isInteger(e?.page)&&
   e.page>0&&e.page<=item.pages&&['method','experiment','limit'].includes(e.kind)&&typeof e.text==='string'&&e.text.trim()):[];
+ // A judgment can refer to an adjacent topic, but each cited PDF must still be in this edition.
+ function comparisons(rows,available,topic){
+  if(!Array.isArray(rows))return [];
+  const papers=new Map(available.map(e=>[e.id+e.version,e]));
+  const matched=[];
+  for(const entry of rows){
+   if(!entry?.topic||(topic&&entry.topic!==topic)||!Array.isArray(entry.sources)||
+      ![entry.question,entry.judgment,entry.condition,entry.test,entry.revise].every(Boolean))continue;
+   const sources=entry.sources.map(s=>({ref:s,item:papers.get(s?.paper)}));
+   if(!sources.every(({ref,item})=>item?.focus&&ref.note&&onPage(item,ref.page))||
+      new Set(sources.map(s=>s.item.id)).size<2)continue;
+   matched.push({entry,sources});
+  }
+  return matched;
+ }
+ function judgmentCards(box,claims,month,topic,names,word){
+  const host=node('div','','ccn-judgments');
+  const heading=node('div','','ccn-judgments-title');
+  heading.append(node('strong',word('跨论文判断','Cross-paper findings')),
+    node('span',word('展开查看证据与改判条件','Open for evidence and revision criteria')));
+  host.append(heading);
+  for(const [index,{entry:d,sources}] of claims.entries()){
+   const panel=node('details','','ccn-judgment');
+   panel.open=index===0;
+   const summary=node('summary');
+   const label=d.kind==='curated'?word('编辑选题','Curated'):word('自动归纳','Automated');
+   summary.append(node('span',(!topic&&names[d.topic]?names[d.topic]+' · ':'')+label),node('strong',d.question));
+   const body=node('div','','ccn-judgment-body');
+   body.append(node('p',d.judgment,'ccn-judgment-text'));
+   const limits=node('p');
+   limits.append(node('b',word('适用条件','Scope')),node('span',d.condition));
+   body.append(limits);
+   const pairs=node('div','','ccn-judgment-pair');
+   for(const {ref,item} of sources){
+    const source=node('div'),jump=node('div','','ccn-judgment-links');
+    const stay=topic&&inTopic(item,topic);
+    const params=new URLSearchParams({reviewMonth:month,reviewPaper:item.id});
+    if(stay)params.set('topic',topic);
+    jump.append(link((topic&&!stay?word('本期洞察','Monthly review'):word('查看精读','Detailed review'))+' →',
+      (stay?'topic.html?':'index.html?')+params+(stay?'#topic-monthly-review':'#view-updates')),pdf(ref.paper,ref.page));
+    source.append(node('strong',item.name||item.title),node('p',ref.note));
+    if(item.method&&onPage(item,item.focus?.method_page)){
+     const mechanism=node('details','','ccn-pair-method');
+     mechanism.append(node('summary',word('核心算法','Core algorithm')),node('p',item.method),
+      pdf(ref.paper,item.focus.method_page));
+     source.append(mechanism);
+    }
+    source.append(jump);
+    pairs.append(source);
+   }
+   body.append(pairs);
+   for(const [text,note] of [[word('复现建议','Replication plan'),d.test],[word('改判条件','Revision criteria'),d.revise]]){
+    const line=node('p');
+    line.append(node('b',text),node('span',note));body.append(line);
+   }
+   panel.append(summary,body);host.append(panel);
+  }
+  box.append(host);
+ }
  function highlights(box,full,month,topic,word){
   // When there are no edited pairs, surface page-checked findings without inferring any numbers.
   const ready=full.filter(e=>e.metric||e.observed||e.result);
@@ -130,8 +191,9 @@
   box.dataset.reviewPaper=item.id;
   const summary=node('summary');
   const label=item.name||item.title;
-  const full=item.level==='fulltext', labels=dictionaries(word);
-  const level=full?word('全文 · '+item.pages+' 页','Full text · '+item.pages+' pages'):
+  const full=item.level==='fulltext', labels=dictionaries(word),focus=full&&item.focus;
+  const level=full?(focus?word('重点精读','Detailed review'):word('证据核对通过','Evidence checked'))+
+    ' · '+item.pages+word(' 页',' pages'):
     item.level==='section'?word('正文选段','Selected section'):word('仅摘要','Abstract only');
   const date=item.date+' '+(item.event==='discovery'?word('发现','discovered'):
    item.event==='revision'?word('修订','revised'):word('首投','submitted'));
@@ -142,23 +204,45 @@
   else if(item.training)meta.append(node('span',item.training));
   if(full&&cloudRead(item))meta.append(node('span',word('云端自动研读','Automated review'),'ccn-ai-origin'));
   summary.append(meta,node('strong',item.question?label+' · '+item.question:label));
-  if(item.metric)summary.append(node('span',item.metric,'ccn-ai-metric'));
+  const headline=item.metric||focus?.finding;
+  if(headline)summary.append(node('span',headline,'ccn-ai-metric'));
   box.append(summary);
   const body=node('div','','ccn-ai-body');
-  function row(title,text,cls=''){
-   if(!text)return;
-   const p=node('p','',cls);p.append(node('b',title),document.createTextNode(text));body.append(p);
+  const printed=new Set([headline?.trim()]);
+  function row(title,text,cls='',host=body){
+   if(!text||printed.has(text.trim()))return;
+   printed.add(text.trim());
+   const p=node('p','',cls);p.append(node('b',title),document.createTextNode(text));host.append(p);
   }
   if(label!==item.title)body.append(node('p',item.title,'ccn-ai-title'));
   row(full||item.editorial?word('研究判断','Assessment'):word('专题判断','Topic assessment'),item.judgment,'ccn-ai-point');
-  row(word('技术方法','Method'),full?item.method:item.mechanism||item.method);
-  row(word('实验条件','Setup'),item.setup);
-  row(word('同版论文结果','Reported results'),item.result);
-  row(item.result?word('补充实验','Additional experiment'):word('原文对照','Reported comparison'),item.observed);
-  row(word('适用边界','Limits'),item.boundary||item.limit);
-  if(item.boundary&&item.limit!==item.boundary)row(word('复核要点','Checks'),item.limit);
+  row(full?word('核心方法','Core method'):word('技术方法','Method'),full?item.method:item.mechanism||item.method);
+  if(focus){
+   row(word('实验条件','Setup'),focus.setup);
+   row(word('主要结果','Finding'),focus.finding);
+   row(word('适用边界','Limits'),focus.boundary);
+  }
+  const extra=focus?node('details','','ccn-focus-more'):body;
+  if(focus)extra.append(node('summary',word('补充实验与核对记录','Additional results and checks')));
+  row(word('实验条件','Setup'),item.setup,'',extra);
+  row(word('同版论文结果','Reported results'),item.result,'',extra);
+  row(item.result?word('补充实验','Additional experiment'):word('原文对照','Reported comparison'),item.observed,'',extra);
+  row(word('适用边界','Limits'),item.boundary||item.limit,'',extra);
+  if(item.boundary)row(word('复核要点','Checks'),item.limit,'',extra);
+  if(focus&&extra.children.length>1)body.append(extra);
   row(word('建议验证','Next test'),item.test);
   const version=item.id+item.version;
+  if(focus){
+   const sources=node('div','','ccn-focus-pages');
+   for(const [field,title] of [['method',labels.kind.method],['prep',word('训练条件','Preparation')],
+      ['experiment',labels.kind.experiment],['limit',labels.kind.limit]]){
+    const page=focus[field+'_page'];
+    if(!onPage(item,page))continue;
+    const jump=pdf(version,page);
+    jump.textContent=title+' · '+jump.textContent;sources.append(jump);
+   }
+   if(sources.children.length)body.append(sources);
+  }
   const quote=node('blockquote',full?'':item.excerpt);
   if(full)for(const e of pageEvidence(item)){
    const line=node('div','','ccn-ai-proof');
@@ -166,11 +250,18 @@
     node('span',e.text));
    quote.append(line);
   }
-  quote.append(node('small',[level,item.engine,word('复核于 ','Checked ')+item.checked].filter(Boolean).join(' · ')));
-  body.append(quote);
+  const origin=node('small',[level,item.engine,focus&&item.protocol!=='page-review-v1'&&item.focus_engine,
+   word('复核于 ','Checked ')+item.checked].filter(Boolean).join(' · '));
+  if(focus){
+   extra.append(quote);
+   if(!extra.parentNode)body.append(extra);
+   body.append(origin);
+  }else{
+   quote.append(origin);body.append(quote);
+  }
   const actions=node('div','','ccn-ai-links');
   actions.append(link('arXiv '+version+' ↗',item.url,true));
-  if(full&&Number.isInteger(item.prep_page)&&item.prep_page>0&&item.prep_page<=item.pages)
+  if(full&&onPage(item,item.prep_page)&&item.prep_page!==focus?.prep_page)
    actions.append(link(word('训练条件','Preparation')+' · PDF p.'+item.prep_page+' ↗',
     'https://arxiv.org/pdf/'+version+'#page='+item.prep_page,true));
   if(item.source&&item.locator){
@@ -266,10 +357,17 @@
  }
  function progress(box,stats,file,month,topic,names,word,live){
   const labels=dictionaries(word),section=node('div','','ccn-ai-progress');
-  const bar=node('progress');bar.max=stats.total;bar.value=stats.complete;
-  bar.setAttribute('aria-label',word('候选论文全文复核进度','Full-text coverage of candidates'));
-  section.append(node('strong',word('已核对全文 '+stats.complete+' / '+stats.total+' 篇',
-   'Full texts reviewed · '+stats.complete+' / '+stats.total)),bar);
+  const screened=Number.isInteger(stats.scanned)&&stats.scanned>=stats.complete&&stats.scanned<=stats.total;
+  const bar=node('progress');bar.max=stats.total;bar.value=screened?stats.scanned:stats.complete;
+  const stage=screened?word('全文筛读进度','Full-text screening'):word('已核对全文','Full texts reviewed');
+  bar.setAttribute('aria-label',stage);
+  section.append(node('strong',stage+' '+bar.value+' / '+stats.total+word(' 篇',' papers')),bar);
+  if(screened){
+   const passed=node('span',word('通过核对 '+stats.complete+' 篇','Verified '+stats.complete));
+   if(Number.isInteger(stats.focused)&&stats.focused>=0&&stats.focused<=stats.complete)
+    passed.append(node('b',word('其中重点精读 '+stats.focused+' 篇','Detailed reviews '+stats.focused)));
+   section.append(passed);
+  }
   const counts=node('div','','ccn-ai-counts');
   for(const id of ['queued','pending','unavailable','out_of_scope']){
    const value=stats[id==='out_of_scope'?'excluded':id];
@@ -341,14 +439,16 @@
    const count=items.filter(test).length;
    if(count)groups.push({label:label+' · '+count,test,sort});
   }
-  add(word('全部全文','All full texts'),()=>true);
+  add(word('全部已通过','All verified'),()=>true);
+  add(word('重点精读','Detailed reviews'),e=>e.focus);
   add(word('云端自动研读','Automated reviews'),cloudRead,
     (a,b)=>String(b.checked||'').localeCompare(String(a.checked||'')));
   if(latest)add(word('最近核对 ','Last checked ')+latest,e=>e.checked===latest,
     (a,b)=>Number(cloudRead(b))-Number(cloudRead(a)));
   const list=paged(box,items,{word,size:6,groups,placeholder:word('搜索标题、方法、结论或编号','Search title, method, assessment or ID'),
    filters:[['modality',word('全部方向','All domains'),labels.modality],['prep',word('全部训练条件','All preparation'),{free:word('免训练 · 含校准，不含梯度','Training-free incl. calibration, no gradients'),...labels.prep}]],
-   searchText:e=>[e.id+e.version,e.title,e.name,e.method,e.judgment,e.limit,e.result,e.metric,e.observed,e.setup,e.test,...e.topics.map(t=>names[t]||t)].join(' '),
+   searchText:e=>[e.id+e.version,e.title,e.name,e.method,e.judgment,e.limit,e.result,e.metric,e.observed,e.setup,e.test,
+    e.focus?.setup,e.focus?.finding,e.focus?.boundary,...e.topics.map(t=>names[t]||t)].join(' '),
    render:(e,i)=>{
     const detail=card(e,month,topic,names,word);
     detail.open=i===0&&(!hasBrief||paper===e.id);return detail;
@@ -387,9 +487,11 @@
    const stats=topic?data.deep?.by_topic?.[topic]:data.deep;
    const tracked=Number.isInteger(stats?.total)&&stats.total>0&&Number.isInteger(stats.complete)&&
     stats.complete>=0&&stats.complete<=stats.total;
-   const candidates=data.items.filter(e=>e.date?.slice(0,7)===selected&&e.date<=data.cutoff&&validPaper(e)&&inTopic(e,topic));
-   const full=tracked?candidates.filter(e=>e.level==='fulltext'&&(!e.status||e.status==='complete')&&
-    pageEvidence(e).length&&e.method&&e.judgment&&e.limit&&e.test).slice(0,stats.complete):[];
+   const issue=data.items.filter(e=>e.date?.slice(0,7)===selected&&e.date<=data.cutoff&&validPaper(e));
+   const candidates=issue.filter(e=>inTopic(e,topic));
+   const available=tracked?issue.filter(e=>e.level==='fulltext'&&(!e.status||e.status==='complete')&&
+    pageEvidence(e).length&&e.method&&e.judgment&&e.limit&&e.test):[];
+   const full=tracked?available.filter(e=>inTopic(e,topic)).slice(0,stats.complete):[];
    const items=candidates.filter(e=>e.level==='section'||e.level==='abstract');
    if(!items.length&&!tracked)return;
    const seen=new Set(),firstReads=[],other=[];
@@ -401,16 +503,21 @@
    const focused=items.findIndex(e=>e.id===paper);
    if(focused>0)items.unshift(...items.splice(focused,1));
    const head=node('header');
+   const claims=comparisons(data.synthesis,available,topic);
    const hasExamples=full.some(e=>data.decisions?.some(r=>r.paper===e.id+e.version));
-   if(!hasExamples){box.dataset.sectionLabel='全文复核';box.dataset.sectionLabelEn='Full-text coverage';}
-   head.append(node('h3',selected+(hasExamples?word(' · 推理压缩关键实验',' · Key compression experiments'):word(' · AI 复核',' · AI review'))),
+   if(claims.length){box.dataset.sectionLabel='研究判断';box.dataset.sectionLabelEn='Research findings';}
+   else if(!hasExamples){box.dataset.sectionLabel='全文复核';box.dataset.sectionLabelEn='Full-text coverage';}
+   const section=claims.length?word('推理压缩','Inference compression'):hasExamples?
+    word('推理压缩关键实验','Key compression experiments'):word('AI 复核','AI review');
+   head.append(node('h3',selected+' · '+section),
     node('span',(tracked?'':items.length+word(' 篇 · ',' papers · '))+word('检索截至 ','Sources through ')+data.cutoff));
    box.append(head);
    const names=data.topic_names||index.topic_names||{};
    const targetTopic=view==='topic'?topic:'';
    let first,more,legacy=box;
    if(tracked){
-    const hasBrief=decisions(box,full,data.decisions,selected,targetTopic,names,word,paper);
+    if(claims.length)judgmentCards(box,claims,selected,targetTopic,names,word);
+    const hasBrief=!!(claims.length&&!hasExamples)||decisions(box,full,data.decisions,selected,targetTopic,names,word,paper);
     if(full.length){
      const title=node('div','','ccn-studies');
      title.append(node('strong',word('论文研读','Paper reviews')),
@@ -421,8 +528,8 @@
      box.append(title);
     }
     progress(box,stats,data.deep.ledger,selected,topic,names,word,live);
-    box.append(node('p',full.length?word('免训练方案优先，需校准的单列。自动研读覆盖 PDF 可提取文字，纯图片表格可能遗漏。点击页码核查原文。实验结果来自作者，本站未复现。',
-     'Training-free methods first. Automated reading covers extractable text and may miss figures. Follow page links for author evidence. No independent replication.'):
+    box.append(node('p',full.length?word('筛读覆盖 PDF 可提取的正文，可能遗漏图片中的数据。重点精读补查实验条件、结果和局限。数值来自论文，本站未独立复现。',
+     'Screening covers extractable text and may miss figures. Detailed reviews check the setup, findings and limits. Results are author-reported, not independently replicated.'):
      word('暂无通过全文复核的论文。下方如有摘要或选段，仅供查找研究线索。',
       'No full-text reviews yet. Abstracts and excerpts are leads only.'),'ccn-ai-intro'));
     if(full.length)first=fullReviews(box,full,selected,targetTopic,names,word,paper,hasBrief);

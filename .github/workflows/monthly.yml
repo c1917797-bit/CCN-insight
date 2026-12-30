@@ -77,6 +77,7 @@ jobs:
         run: |
           python3 -m unittest discover -s scripts -p 'test_ccn_cloud_*.py'
           node scripts/test_cloud_review.cjs
+          node scripts/test_ccn_period.cjs
           lanes=$(python3 scripts/ccn_review_pool.py plan --month "$MONTH" --day "$DAY")
           echo "lanes=$lanes" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -92,14 +93,16 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      max-parallel: 8
+      max-parallel: 16
       matrix:
-        lane: ${{ fromJSON(needs.plan.outputs.lanes) }}
-    timeout-minutes: 99
+        include: ${{ fromJSON(needs.plan.outputs.lanes) }}
+    timeout-minutes: 130
     env:
       MONTH: ${{ needs.plan.outputs.month }}
       DAY: ${{ needs.plan.outputs.day }}
-      LANE: ${{ matrix.lane }}
+      LANE: ${{ matrix.slot }}
+      REVIEW_MODE: ${{ matrix.kind }}
+      CCN_OCR: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         id: checkout
@@ -121,27 +124,36 @@ jobs:
           name: issue-source
           path: data/compression/cloud-monthly
       - name: Prepare isolated reviewer and PDF reader
-        timeout-minutes: 9
+        timeout-minutes: 15
         run: |
           if ! command -v pdftotext >/dev/null || ! command -v pdfinfo >/dev/null; then
             sudo apt-get -qq update
             sudo apt-get -y install --no-install-recommends poppler-utils
           fi
+          if ! command -v tesseract >/dev/null || ! tesseract --list-langs | grep -qx eng; then
+            (sudo apt-get -qq update && sudo apt-get -y install --no-install-recommends tesseract-ocr tesseract-ocr-eng) ||
+              echo "::warning::English OCR unavailable. Scans will remain pending."
+          fi
+          if ! command -v tesseract >/dev/null || ! tesseract --list-langs | grep -qx eng ||
+             ! python3 -B scripts/ccn_ocr_smoke.py; then
+            echo "::warning::OCR disabled on this worker. Scans will remain pending."
+            echo 'CCN_OCR=0' >> "$GITHUB_ENV"
+          fi
           bash scripts/ccn_cloud_setup.sh
       - name: Read every page of the assigned versions and checkpoint after each paper
-        timeout-minutes: 79
+        timeout-minutes: 108
         env:
           REFRESH: ${{ needs.plan.outputs.refresh }}
         run: |
-          seconds=4500
+          seconds=6000
           if [[ "$REFRESH" == yes ]]; then seconds=900; fi
           if [[ "$GITHUB_EVENT_NAME" == push ]]; then seconds=360; fi
           python3 -u scripts/ccn_review_pool.py read --month "$MONTH" --day "$DAY" --lane "$LANE" --seconds "$seconds" --folder "$RUNNER_TEMP/results"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: ${{ !cancelled() }}
         with:
-          name: progress-${{ matrix.lane }}
-          path: ${{ runner.temp }}/results/part-${{ matrix.lane }}.json
+          name: progress-${{ matrix.slot }}
+          path: ${{ runner.temp }}/results/part-${{ matrix.slot }}.json
           if-no-files-found: error
           retention-days: 2
   assemble:
@@ -224,7 +236,7 @@ jobs:
           checkpoint="data/compression/fulltext/$MONTH.json"
           # Keep unrelated main updates made during a long review; never overwrite newer evidence.
           git fetch --no-tags --depth=1 origin refs/heads/main
-          if ! git diff --quiet HEAD FETCH_HEAD -- "$file" "$checkpoint" scripts/ccn_fulltext*.py scripts/ccn_cloud*.py scripts/ccn_inference_review.py scripts/ccn_review_pool.py .github/workflows/monthly.yml; then
+          if ! git diff --quiet HEAD FETCH_HEAD -- "$file" "$checkpoint" scripts/ccn_fulltext*.py scripts/ccn_cloud*.py scripts/ccn_inference_review.py scripts/ccn_review_pool.py scripts/ccn_study.py scripts/ccn_focus_reader.py scripts/ccn_table_evidence.py scripts/ccn_cloud_setup.sh "data/compression/cloud-review-notes/$MONTH*.json" .github/workflows/monthly.yml; then
               echo "::error::Newer inputs or review logic on main. Keeping the review artifact. Resume against main."
               exit 1
           fi

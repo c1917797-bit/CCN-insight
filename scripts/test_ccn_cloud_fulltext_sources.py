@@ -21,6 +21,9 @@ URL = 'https://arxiv.org/pdf/2612.11111v2'
 
 class Sources(unittest.TestCase):
     def setUp(self):
+        context = patch.dict(fs.os.environ, {'CCN_OCR':'0', 'CCN_READERS':''})
+        context.start()
+        self.addCleanup(context.stop)
         work = tempfile.TemporaryDirectory()
         self.addCleanup(work.cleanup)
         self.root = Path(work.name)
@@ -132,6 +135,73 @@ class Sources(unittest.TestCase):
     def test_unexpected_error_is_sanitized(self):
         self.opener.open.side_effect = RuntimeError('private exception details')
         self.fails('source_error', fs.fetch, ROW, self.root)
+
+    @staticmethod
+    def tsv(confidence=96, n=20):
+        return '\n'.join(f'5\t1\t1\t1\t{i//8}\t{i}\t0\t0\t0\t0\t{confidence}\tevidence{i}'
+                         for i in range(n))
+
+    @patch.dict(fs.os.environ, {'CCN_OCR':'1'})
+    def test_selective_ocr_preserves_pages_version_and_hash(self):
+        first, second, _ = TEXT.split('\f')
+        damaged = first + '\f2\f' + second + '\f'
+        image = b'P5\n2 2\n255\n1234'
+        responses = [INFO.replace('2','3'), damaged, damaged, image, self.tsv()]
+        with patch.object(fs, '_tool', side_effect=responses) as tool:
+            doc = fs.fetch(ROW, self.root)
+        self.assertEqual(doc['ocr_pages'], [2])
+        self.assertEqual((doc['version'],doc['sha256']), ('v2',hashlib.sha256(PDF).hexdigest()))
+        self.assertEqual((doc['pages'][0],doc['pages'][2]), (first,second))
+        self.assertIn('evidence7\nevidence8', doc['pages'][1])
+        render, ocr = tool.call_args_list[-2:]
+        self.assertEqual(render.args[0][:5], ['pdftoppm','-f','2','-l','2'])
+        self.assertTrue(render.kwargs['binary'])
+        self.assertLess(render.kwargs['limit'], 5000000)
+        self.assertEqual(ocr.args[0][0], 'tesseract')
+        self.assertEqual(ocr.args[1], image)
+        self.assertEqual(list(self.root.iterdir()), [self.root / (ROW['id']+'v2.pdf')])
+
+    @patch.dict(fs.os.environ, {'CCN_OCR':'1'})
+    def test_ocr_requires_complete_page_count_and_native_stamp(self):
+        first = TEXT.split('\f')[0]
+        for info, stream, reason in [
+                (INFO, first+'\f', 'missing_pages'),
+                (INFO, 'Page 1\f2\f','unverified_version'),
+                (INFO, first.replace('v2','v5')+'\f2\f','version_mismatch'),
+                (INFO.replace('2','5'), first+'\f2\f3\f4\f5\f','needs_ocr')]:
+            with self.subTest(reason=reason),patch.object(fs,'_tool',side_effect=[info,stream,stream]) as tool:
+                self.fails(reason, fs._parse, PDF,ROW['id'],'v2')
+                self.assertNotIn('pdftoppm',[call.args[0][0] for call in tool.call_args_list])
+
+    @patch.dict(fs.os.environ, {'CCN_OCR':'1'})
+    def test_ocr_cannot_promote_weak_or_incomplete_pages(self):
+        broken = TEXT.split('\f')[0]+'\f \f'
+        for reply in [self.tsv(85),self.tsv(98,5),self.tsv('nan'),self.tsv(102),
+                      self.tsv(99,16)+'\n'+self.tsv(40,4),fs.SourceError('parse_timeout')]:
+            with self.subTest(reply=str(reply)[:20]),patch.object(fs,'_tool',
+                    side_effect=[INFO,broken,broken,b'P5\n',reply]):
+                self.fails('needs_ocr', fs._parse, PDF,ROW['id'],'v2')
+        with patch.object(fs,'_tool',side_effect=[INFO,broken,broken,fs.SourceError('missing_poppler')]):
+            self.fails('needs_ocr', fs.fetch, ROW,self.root)
+        self.opener.open.assert_called_once()
+        self.assertFalse(list(self.root.iterdir()))
+
+    @patch.dict(fs.os.environ, {'CCN_OCR':'1'})
+    def test_ocr_not_called_after_native_recovery(self):
+        broken = TEXT.split('\f')[0]+'\f2\f'
+        with patch.object(fs,'_tool',side_effect=[INFO,broken,TEXT]) as tool:
+            self.assertEqual(fs.fetch(ROW,self.root)['ocr_pages'],[])
+            self.assertEqual(tool.call_count,3)
+
+    @patch.dict(fs.os.environ, {'CCN_READERS':'16','CCN_LANE':'14'})
+    def test_cloud_rate_limit_yields_to_the_queue(self):
+        self.opener.open.side_effect = HTTPError(URL, 429, 'quota', {'Retry-After':'600'}, None)
+        self.fails('rate_limited',fs.fetch,ROW,self.root)
+        self.opener.open.assert_called_once()
+        self.assertGreater(fs._READY - fs.time.monotonic(),590)
+        self.assertEqual([fs.slot_delay(0,i,16) for i in range(16)], list(range(0,80,5)))
+        with self.assertRaises(ValueError):
+            fs.slot_delay(0,16,17)
 
 
 if __name__ == '__main__':

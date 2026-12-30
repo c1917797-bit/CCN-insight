@@ -1,0 +1,178 @@
+{
+  "2612.00844v1": {
+    "sha256": "920c73ea99ba3803f7c3534efad220e2e5eed56d3db6109010337ccc7101d35f",
+    "setup": "LLaVA-1.5-7B · A40 · POPE · 保留 64 个视觉词元",
+    "finding": "StandIn 端到端时延 90.8 毫秒，同预算 AnchorPrune 为 88.8 毫秒，完整输入为 178.8 毫秒。",
+    "boundary": "转到多裁块的 LLaVA-NeXT-7B，保留 160 个词元时 TextVQA 得分低于 AnchorPrune。",
+    "method_page": 18,
+    "prep_page": 18,
+    "experiment_page": 13,
+    "limit_page": 11,
+    "axis": "latency"
+  },
+  "2612.01353v1": {
+    "sha256": "171b897e25525eabd01bcb23453bafc647375881fb00b53617ba763ef809d05b",
+    "setup": "Qwen3-VL-8B · 160 帧 · A800 · 批量 1",
+    "finding": "NOVATE 首词时延中位数为 887 毫秒，V-CAST 为 977 毫秒。两者实际输入的视觉词元中位数均为 1,372。",
+    "boundary": "换到 32 帧时，NOVATE 预填充耗时 222 毫秒，V-CAST 为 195 毫秒。此处未计视觉编码。",
+    "method_page": 2,
+    "prep_page": 5,
+    "experiment_page": 24,
+    "limit_page": 26,
+    "axis": "latency"
+  },
+  "2612.01389v1": {
+    "sha256": "8bf9ad9b9340f7cdd61609d28ca4222ca486965f326c84c24a8bf80a2d65237f",
+    "setup": "LLaMA-3 70B · W4A4KV4 · 10 个种子 · 需校准",
+    "finding": "权重每 128 个一组时，用 GHA 替换随机旋转，困惑度均值从 5.546 降至 5.448。",
+    "boundary": "不分组时，困惑度均值从 6.520 升至 7.365。同一变换的收益随分组改变。",
+    "method_page": 15,
+    "prep_page": 2,
+    "experiment_page": 8,
+    "limit_page": 8,
+    "axis": "quality"
+  },
+  "2612.01812v1": {
+    "sha256": "21b19dc0c6ecf4d837c3cb23157525b90c30b771e512d9ee62c579cec69f017c",
+    "setup": "Qwen3-VL-8B · 32 帧 · Video-MME · 视觉词元保留 5%",
+    "finding": "SERA 的预填充时间从 477.93 降到 63.19 毫秒，端到端耗时从 2,765.07 降到 2,299.78 毫秒。",
+    "boundary": "动作顺序题中，按重建误差分配预算漏掉了盖瓶盖的动作。",
+    "method_page": 4,
+    "prep_page": 5,
+    "experiment_page": 7,
+    "limit_page": 15,
+    "axis": "latency"
+  },
+  "2612.01823v1": {
+    "sha256": "3e7d47c67006620cbe53d36d188a1194d22aa959defdcd2db097f3d318b13880",
+    "setup": "Llama-3.1-8B-Instruct · A100 · 批量 1 · 预填充",
+    "finding": "128K 输入下 DBA 相较 FlashAttention 2 的预填充加速比为 2.07 倍，XAttention 为 2.05 倍。",
+    "boundary": "缩到 4K，DBA 只有 0.98 倍。此对照只测前向计算。",
+    "method_page": 2,
+    "prep_page": 9,
+    "experiment_page": 8,
+    "limit_page": 8,
+    "axis": "latency"
+  },
+  "2612.02036v1": {
+    "sha256": "8ee0e966d56da95e23f05ad9b7abb7030a70ba75eca0e1a001cfbae673bce8e0",
+    "setup": "Qwen3-8B · 64K · H100 · vLLM 0.16",
+    "finding": "SealKV K2V2 的解码吞吐在批量 1 时为同批 BF16 的 0.93 倍，批量 4 时为 1.51 倍。",
+    "boundary": "64K RULER 中，变量跟踪成绩由 87.8 降至 83.8，退化幅度大于五项均分。",
+    "method_page": 6,
+    "prep_page": 26,
+    "experiment_page": 19,
+    "limit_page": 8,
+    "axis": "throughput"
+  },
+  "2612.04275v1": {
+    "sha256": "829798c741bb69c4fe6554123a5e40865cc92b9cb2b6beaa5c6a743895dc400e",
+    "setup": "Qwen3-VL-2B-Instruct · 名义 INT2 · 需要梯度打分",
+    "finding": "CATR 的五项均分为 77.75，KIVI 为 75.79，BF16 为 79.18。",
+    "boundary": "OCRBench 从 KIVI 的 83.80 降到 CATR 的 82.40。相同位宽也不代表同一显存预算。",
+    "method_page": 4,
+    "prep_page": 5,
+    "experiment_page": 6,
+    "limit_page": 6,
+    "axis": "quality"
+  },
+  "2612.05672v1": {
+    "sha256": "88b5a1a851671767bcd90305f0cdb205699804d1268c6782dcf111e1db5b92a2",
+    "setup": "Qwen1.5-14B · A6000 · FP16 · 批量 1 · 贪心解码",
+    "finding": "对照同机自回归解码，Bi-SSD 在 CNN/DM、GSM8K、XSum 上的加速比分别为 1.34、1.47 和 1.41 倍。",
+    "boundary": "图 4 中剪枝与补偿的单独贡献落在测量噪声内，不能把整套系统收益归给剪枝。",
+    "method_page": 3,
+    "prep_page": 3,
+    "experiment_page": 6,
+    "limit_page": 7,
+    "axis": "other"
+  },
+  "2612.06109v2": {
+    "sha256": "45cce39be24066a466f5efe744d72f71f2991c6ebe6887d645da193740c0356a",
+    "setup": "Qwen3-VL-8B-Instruct · H200 NVL · XLRS-Bench",
+    "finding": "RSPrune 剪去 80% 视觉词元，正确率由 50.38% 升至 50.79%。",
+    "boundary": "同一剪枝率下，LRS-VQA 的 STAR 子集从 35.0% 降至 34.0%。",
+    "method_page": 4,
+    "prep_page": 4,
+    "experiment_page": 8,
+    "limit_page": 7,
+    "axis": "quality"
+  },
+  "2612.08134v1": {
+    "sha256": "646f44fdbfc3b8f259137f6d8a6bce34b6158cc8638303000a82768136dcc0f4",
+    "setup": "Qwen3.5-0.8B · DocVQA 子集 · 循环状态为 FP32",
+    "finding": "全部视觉词元的 KV 用 4 位时，读图增益保留比为 1.00，均匀只留 25% 词元并用全精度 KV 时为 0.31。",
+    "boundary": "采用浮点模拟，没有测出真实的内存或时延收益。保留比也不同于答题正确率。",
+    "method_page": 5,
+    "prep_page": 2,
+    "experiment_page": 16,
+    "limit_page": 11,
+    "axis": "quality"
+  },
+  "2612.14420v1": {
+    "sha256": "9ca82724eeb347187223185e2d3a1771ff1e8c41d289f408cd6a4cd49182a00f",
+    "setup": "DFlash2 · 四种目标模型 · 批量 1 · 贪心解码",
+    "finding": "以每个目标模型独立解码为基线，2K 滑窗的平均加速比为 2.82 倍，HiDraft 为 4.04 倍。",
+    "boundary": "在 Qwen3.8-Flash-Next 上，HiDraft 相比滑窗在 AgentLongBench 快 55%，在 CodeSpan 慢 1%。",
+    "method_page": 4,
+    "prep_page": 3,
+    "experiment_page": 6,
+    "limit_page": 5,
+    "axis": "other"
+  },
+  "2612.14972v2": {
+    "sha256": "8538c36ee630856c725598a64de89a1f1b87d05d68811fc208fa2ee6b5e39a81",
+    "setup": "LLaMA-2-7B · Wanda · 70% 非结构化剪枝",
+    "finding": "加入 CoPE 后，WikiText-2 困惑度从 57.96 降到 51.34。",
+    "boundary": "相同配置的 BoolQ 准确率从 55.93% 降至 46.51%。",
+    "method_page": 3,
+    "prep_page": 5,
+    "experiment_page": 5,
+    "limit_page": 17,
+    "axis": "quality"
+  },
+  "2612.33367v1": {
+    "sha256": "9d988a148f98490a04e63240ba421208caaf7006d0425069e4f2eec6b019173d",
+    "setup": "Qwen3-VL-4B-Thinking · 8 张 A800 · 16K 输出 · 批量 21",
+    "finding": "FullKV、ViFlow-KV、R-KV 的吞吐分别为 574.9、1,007.8、1,033.5 词元/秒。",
+    "boundary": "另测多图任务 MMMU，ViFlow-KV 相对完整缓存从 65.22 分降到 62.11 分。",
+    "method_page": 4,
+    "prep_page": 4,
+    "experiment_page": 7,
+    "limit_page": 12,
+    "axis": "throughput"
+  },
+  "2612.33969v1": {
+    "sha256": "0f2f687e296e4f9e903716383c3b159a2457992521a4c6bab9aac28d4ca8ca2d",
+    "setup": "StreamVLN · R2R-CE · 只压缩历史视野",
+    "finding": "EVMC 把记忆刷新时间从 397.75 降至 296.62 毫秒，完整导航帧率从 3.94 升至 4.10。",
+    "boundary": "到 RxR-CE 上，导航成功率从 54.48% 降至 51.89%。",
+    "method_page": 3,
+    "prep_page": 3,
+    "experiment_page": 7,
+    "limit_page": 8,
+    "axis": "latency"
+  },
+  "2612.34553v1": {
+    "sha256": "5f80a3b2ab7ae83ce443065945d9d18995ec781643e120c388758f748a567501",
+    "setup": "LLaVA-1.5-7B · POPE 对抗集 · 64 个视觉词元 · 需选参",
+    "finding": "相对仅按相关性剪枝，SHARP 的误报由 232 降至 180，漏报却由 241 升至 258。",
+    "boundary": "按图像隔离的五折验证中，按准确率选参后有 188 次误报和 262 次漏报。",
+    "method_page": 11,
+    "prep_page": 13,
+    "experiment_page": 5,
+    "limit_page": 14,
+    "axis": "quality"
+  },
+  "2612.38937v1": {
+    "sha256": "9f30ca987ce6526c7be447ff9c306cbee54dffd22ff234d1c2fafb71da23b44f",
+    "setup": "Qwen3-30B-A3B · 128K · H100 · 批量 1",
+    "finding": "ATP 解码峰值显存下降 22.8%，首词等待却从 31.43 秒延长至 31.85 秒。",
+    "boundary": "现有实现依赖当前问题，尚不支持前缀缓存。",
+    "method_page": 4,
+    "prep_page": 3,
+    "experiment_page": 8,
+    "limit_page": 9,
+    "axis": "memory"
+  }
+}

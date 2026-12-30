@@ -103,8 +103,8 @@ function reader({delayDecember, mismatch = false, projection, ledger, search=''}
   script.runInNewContext(ctx);
   return {
     calls,parent,
-    async show(month = '', topic = '', view = topic ? 'topic' : 'updates') {
-      await ctx.CCNCloudReview.show(parent, {month,topic,view,locale:'zh'});
+    async show(month = '', topic = '', view = topic ? 'topic' : 'updates', locale = 'zh') {
+      await ctx.CCNCloudReview.show(parent, {month,topic,view,locale});
       await tick();
       await tick();
     },
@@ -240,7 +240,7 @@ const watchdog = setTimeout(() => { throw new Error('Review render stalled'); },
   const results=()=>live.parent.querySelector('.ccn-ai-list').children;
   assert.equal(results()[0].dataset.reviewPaper,older.id,'Deep links outrank automatic ordering');
   assert.equal(results().length,6);
-  assert.deepEqual(scope().map(b=>b.textContent),['全部全文 · 2056','云端自动研读 · 3','最近核对 2027-01-03 · 1']);
+  assert.deepEqual(scope().map(b=>b.textContent),['全部已通过 · 2056','云端自动研读 · 3','最近核对 2027-01-03 · 1']);
   scope()[2].dispatch('click');
   assert.equal(results().length,1);
   assert.equal(results()[0].dataset.reviewPaper,otherTopic.id);
@@ -266,6 +266,60 @@ const watchdog = setTimeout(() => { throw new Error('Review render stalled'); },
   assert.equal(results()[0].dataset.reviewPaper,older.id);
   await live.show(jan,kv);
   assert.equal(live.parent.querySelector('.ccn-review-scope'),null);
+  // Distinguish reading every text block, passing all checks and verifying a specific result.
+  const detail={method_page:4,prep_page:2,experiment_page:8,limit_page:11,axis:'speed',
+    setup:'同一模型和资源预算',finding:'对照实验的结论',boundary:'只限文中负载'};
+  const one={...vision,protocol:'page-review-v1',name:'Vision',focus:detail,limit:detail.boundary,
+    observed:detail.finding,metric:detail.finding,setup:detail.setup};
+  const two={...recent,focus:{...detail,experiment_page:7},topics:adjacent.topics};
+  const claim={topic:kv,question:'什么情况下适用？',kind:'curated',judgment:'先验证倍率',
+    condition:'模型规模不同',test:'同一模型配对',revise:'延迟无变化则改判',
+    sources:[{paper:one.id+'v1',page:8,note:'第一篇的对照'},{paper:two.id+'v1',page:7,note:'另一专题的反例'}]};
+  const second={...claim,question:'另一个研究问题',kind:'automatic',topic:adjacent.topics[0]};
+  const issue={items:[one,two,trained],decisions:[brief],
+    deep:{...deep,total:38,complete:3,scanned:9,focused:2,queued:27,pending:4,
+      by_topic:{[kv]:{total:13,complete:2,focused:1,scanned:7,pending:5,queued:6}}},
+    synthesis:[claim,second,
+      {...claim,sources:[claim.sources[0],{...claim.sources[1],page:99}]},
+      {...claim,sources:[claim.sources[0],{...claim.sources[1],paper:two.id+'v2'}]},
+      {...claim,sources:[claim.sources[0],{...claim.sources[1],paper:trained.id+'v1'}]},
+      {...claim,sources:[claim.sources[0],claim.sources[0]]}]};
+  const layered=reader({projection:issue});
+  await layered.show(dec);
+  const view=layered.parent;
+  assert.equal(view.querySelectorAll('.ccn-judgment').length,2,'Only matched papers, versions and valid pages support a claim');
+  const methods=view.querySelectorAll('.ccn-pair-method');
+  assert.ok(methods.length>=2&&methods[0].textContent.includes('核心算法'));
+  assert.ok(methods[0].querySelector('a').href.endsWith(one.id+'v1#page=4'));
+  assert.equal(view.querySelector('progress').value,9);
+  assert.ok(view.textContent.includes('通过核对 3 篇')&&view.textContent.includes('其中重点精读 2 篇'));
+  assert.ok(view.textContent.includes('自动归纳')&&view.textContent.includes('本站未独立复现'));
+  assert.ok(view.querySelector('.ccn-decision'),'Curated pairs remain available below the synthesis');
+  const firstClaim=view.querySelector('.ccn-judgment');
+  assert.equal(firstClaim.open,true);
+  assert.ok(firstClaim.textContent.includes(claim.test)&&firstClaim.textContent.includes(claim.revise));
+  assert.equal(firstClaim.querySelectorAll('.ccn-judgment-links').length,2);
+  assert.ok(firstClaim.querySelectorAll('a').some(a=>a.href==='https://arxiv.org/pdf/'+one.id+'v1#page=8'));
+  const focusedButtons=view.querySelector('.ccn-review-scope').querySelectorAll('button');
+  assert.equal(focusedButtons[1].textContent,'重点精读 · 2');
+  focusedButtons[1].dispatch('click');
+  assert.equal(view.querySelector('.ccn-ai-list').children.length,2);
+  const firstCard=view.querySelector('.ccn-ai-item');
+  assert.equal(firstCard.querySelector('.ccn-focus-pages').querySelectorAll('a').length,4);
+  for(const field of ['setup','finding','boundary'])assert.equal(firstCard.textContent.split(detail[field]).length,2);
+  await layered.show(dec,kv);
+  assert.equal(view.querySelectorAll('.ccn-judgment').length,1);
+  assert.ok(!view.textContent.includes(second.question));
+  assert.equal(view.querySelector('progress').value,7);
+  assert.equal(view.querySelector('progress').max,13);
+  const paths=view.querySelectorAll('.ccn-judgment-links').map(n=>n.querySelector('a').href);
+  assert.equal(paths[0],'topic.html?reviewMonth='+dec+'&reviewPaper='+one.id+'&topic='+kv+'#topic-monthly-review');
+  assert.equal(paths[1],'index.html?reviewMonth='+dec+'&reviewPaper='+two.id+'#view-updates');
+  await layered.show(dec,kv,'topic','en');
+  assert.ok(view.textContent.includes('Cross-paper findings')&&view.textContent.includes('Replication plan'));
+  assert.ok(view.textContent.includes('Full-text screening')&&view.textContent.includes('Detailed reviews'));
+  await layered.show(jan);
+  assert.equal(view.querySelector('.ccn-judgment'),null);
   const waiting=reader({projection:{deep:{...deep,complete:0,by_topic:{[kv]:{total:1,complete:0,pending:1}}},items:[pendingItem]},
     ledger:{...ledger,period:jan}});
   await waiting.show(dec,kv);
@@ -276,5 +330,5 @@ const watchdog = setTimeout(() => { throw new Error('Review render stalled'); },
   assert.ok(broken.textContent.includes('重试'));
   await waiting.show(dec,'parameters-precision');
   waiting.expect(null);
-  console.log('PASS: monthly routing, exact topic, late replies, evidence links, latest/automated filters across 2,056 reviews and 1,000-row lazy ledger');
+  console.log('PASS: monthly and topic routing, screening and detailed reviews, versioned synthesis, bilingual labels, 2,056 reviews and 1,000-row lazy ledger');
 })().catch(err => { console.error(err); process.exitCode = 1; }).finally(() => clearTimeout(watchdog));

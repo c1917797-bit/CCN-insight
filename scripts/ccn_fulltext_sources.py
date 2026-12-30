@@ -1,7 +1,8 @@
 """Read a complete, version-verified arXiv PDF into page-indexed text.
 
 Cache PDFs only in the caller's private working directory, never in the published
-dataset. A page requiring OCR or manual verification fails the entire read.
+dataset. Only high-confidence OCR can fill a damaged page. Its provenance must
+remain visible to downstream evidence checks.
 """
 from __future__ import annotations
 
@@ -21,6 +22,8 @@ from urllib.request import build_opener, HTTPRedirectHandler, Request
 MAX_BYTES = 72 * 1024 * 1024
 MAX_TEXT = 20 * 1024 * 1024
 MAX_PAGES = 400
+MAX_OCR_PAGES = 3
+MAX_OCR_DIMENSION = 2200
 GAP = 3.2
 _READY = 0.0
 _LOCK = threading.Lock()
@@ -52,7 +55,7 @@ def _identity(row):
 
 def slot_delay(now, lane, width):
     """Space PDF starts across CI workers, including retries, on an absolute UTC grid."""
-    if not 0 <= lane < width <= 8:
+    if not 0 <= lane < width <= 16:
         raise ValueError('Invalid reader slot')
     return (5 * lane - now) % (5 * width)
 
@@ -104,16 +107,17 @@ def _request(url):
             raise SourceError('network') from None
 
 
-def _tool(args, data):
+def _tool(args, data, *, binary=False, limit=MAX_TEXT, timeout=40):
     # Parse from stdin; no filename or network text is interpolated into an option.
     if os.name == 'posix' and shutil.which('prlimit'):
-        args = ['prlimit', '--as=1610612736', '--cpu=35', '--fsize='+str(MAX_TEXT+1), '--'] + args
+        args = ['prlimit', '--as=1610612736', '--cpu='+str(min(timeout,35)), '--fsize='+str(limit+1), '--'] + args
     env = {k: os.environ[k] for k in ('PATH','SystemRoot','TEMP','TMP') if k in os.environ}
     env['LC_ALL'] = 'C'
+    env['OMP_THREAD_LIMIT'] = '1'
     with tempfile.TemporaryFile() as output:
         try:
             proc = subprocess.run(args, input=data, stdout=output, stderr=subprocess.DEVNULL,
-                                  timeout=40, env=env, check=False)
+                                  timeout=timeout, env=env, check=False)
         except subprocess.TimeoutExpired:
             raise SourceError('parse_timeout') from None
         except FileNotFoundError:
@@ -121,10 +125,67 @@ def _tool(args, data):
         if proc.returncode:
             raise SourceError('parse_failed')
         output.seek(0)
-        raw = output.read(MAX_TEXT + 1)
-    if len(raw) > MAX_TEXT:
+        raw = output.read(limit + 1)
+    if len(raw) > limit:
         raise SourceError('too_much_text')
-    return raw.decode('utf-8', 'replace')
+    return raw if binary else raw.decode('utf-8', 'replace')
+
+
+def _damaged(page):
+    return (sum(ch.isalpha() for ch in page) < 20 or page.count('\ufffd') > len(page) * 0.02
+            or page.count('(cid:') > 12)
+
+
+def _ocr_text(tsv):
+    """Keep reading order and reject a weak page as a whole; never cherry-pick words."""
+    lines, scores = {}, []
+    for raw in tsv.splitlines():
+        if not raw.startswith('5\t'):  # Tesseract level 5 is a word, not a layout region.
+            continue
+        fields = raw.split('\t', 11)
+        if len(fields) != 12 or fields[1] != '1' or not fields[11].strip():
+            raise SourceError('needs_ocr')
+        try:
+            confidence = float(fields[10])
+        except ValueError:
+            raise SourceError('needs_ocr') from None
+        if not 0 <= confidence <= 100:
+            raise SourceError('needs_ocr')
+        scores.append(confidence)
+        lines.setdefault(tuple(fields[2:5]), []).append(fields[11].strip())
+    if (len(scores) < 12 or sum(scores) < 86 * len(scores) or
+            sum(s >= 75 for s in scores) < 0.85 * len(scores)):
+        raise SourceError('needs_ocr')
+    text = '\n'.join(' '.join(words) for words in lines.values())
+    if sum(c.isalpha() for c in text) < 60 or '\ufffd' in text or _damaged(text):
+        raise SourceError('needs_ocr')
+    return text
+
+
+def _repair(data, pages, n, key, version, failure):
+    """Only invoked after native extraction. Never use OCR to establish PDF identity."""
+    if (os.getenv('CCN_OCR') != '1' or failure.code not in ('missing_pages', 'needs_ocr')
+            or len(pages) != n or not 1 <= n <= MAX_PAGES):
+        raise failure
+    missing = [i for i, text in enumerate(pages, 1) if _damaged(text)]
+    if not missing or 1 in missing or len(missing) > MAX_OCR_PAGES:
+        raise SourceError('needs_ocr')
+    # A physical page must exist. Render only that page, never the entire PDF.
+    # No image or OCR text is written to the source cache.
+    restored = list(pages)
+    for i in missing:
+        try:
+            image = _tool(['pdftoppm', '-f', str(i), '-l', str(i), '-singlefile',
+                           '-scale-to', str(MAX_OCR_DIMENSION), '-gray', '-'],
+                          data, binary=True, limit=MAX_OCR_DIMENSION ** 2 + 256, timeout=8)
+            if not image.startswith(b'P5\n'):
+                raise SourceError('needs_ocr')
+            words = _tool(['tesseract', 'stdin', 'stdout', '-l', 'eng', '--psm', '3', 'tsv'],
+                          image, limit=1024 * 1024, timeout=12)
+        except (OSError, SourceError):
+            raise SourceError('needs_ocr') from None
+        restored[i-1] = _ocr_text(words)
+    return _validate(restored, n, key, version), restored, missing
 
 
 def _validate(pages, n, key, version):
@@ -148,8 +209,7 @@ def _validate(pages, n, key, version):
     for page in pages:
         if not page.strip():
             raise SourceError('missing_pages')
-        if (sum(ch.isalpha() for ch in page) < 20 or page.count('\ufffd') > len(page) * 0.02
-                or page.count('(cid:') > 12):
+        if _damaged(page):
             raise SourceError('needs_ocr')
     if sum(len(page.split()) for page in pages) < 100:
         raise SourceError('needs_ocr')
@@ -161,6 +221,7 @@ def _parse(data, key, version):
         raise SourceError('too_large')
     if not data.startswith(b'%PDF-') or b'%%EOF' not in data[-1024:]:
         raise SourceError('truncated')
+    ocr_pages = []
     if os.name == 'nt' and not shutil.which('pdftotext'):
         # The original Windows archive used PyMuPDF. CI always uses Poppler.
         try:
@@ -172,7 +233,10 @@ def _parse(data, key, version):
             if not 1 <= n <= MAX_PAGES or doc.needs_pass or doc.is_repaired:
                 raise SourceError('invalid_pdf')
             pages = [page.get_text('text') for page in doc]
-        actual = _validate(pages, n, key, version)
+        try:
+            actual = _validate(pages, n, key, version)
+        except SourceError as exc:
+            actual, pages, ocr_pages = _repair(data, pages, n, key, version, exc)
     else:
         info = _tool(['pdfinfo', '-'], data)
         match = re.search(r'^Pages:\s*([0-9]+)\s*$', info, re.M)
@@ -190,9 +254,12 @@ def _parse(data, key, version):
                 actual = _validate(pages, n, key, version)
                 break
             except SourceError as exc:
-                if options or exc.code == 'version_mismatch':
+                if exc.code == 'version_mismatch':
                     raise
-    return {'version': actual, 'pages': pages, 'sha256': hashlib.sha256(data).hexdigest()}
+                if options:
+                    actual, pages, ocr_pages = _repair(data, pages, n, key, version, exc)
+    return {'version': actual, 'pages': pages, 'sha256': hashlib.sha256(data).hexdigest(),
+            'ocr_pages': ocr_pages}
 
 
 def _fetch(row, directory):
@@ -218,6 +285,10 @@ def _fetch(row, directory):
             result = _parse(data, key, version)
             break
         except SourceError as exc:
+            if (os.getenv('CCN_READERS') or os.getenv('CCN_OCR') == '1') and exc.code in (
+                    'rate_limited', 'missing_pages', 'needs_ocr', 'parse_failed', 'unverified_version'):
+                # The cloud queue owns backoff. A repeat fetch cannot fix the same PDF's text.
+                raise
             # The export archive sometimes redirects a version to its canonical PDF.
             # The destination is derived locally, never from a Location header.
             if not attempt and host == 'export.arxiv.org' and exc.code in ('redirect','http_404','http_502','http_504','network','timeout'):

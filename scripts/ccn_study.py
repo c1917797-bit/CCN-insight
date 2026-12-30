@@ -1,0 +1,200 @@
+"""One source for measured studies and falsifiable, version-bound comparisons."""
+from collections import defaultdict
+from datetime import date, datetime, timezone
+import json
+import re
+
+from ccn_cloud_month import FORBIDDEN, TOPICS
+
+POLICY='study-v1'
+FOCUS_ENGINE='Qwen2.5-7B · 独立原文复核'
+AXES={'latency':'时延','throughput':'吞吐','memory':'容量','quality':'任务表现','other':'效率'}
+LOCATORS=('method_page','prep_page','experiment_page','limit_page')
+AUTOMATED={'direct','calibration','gradient'}
+STUDY_FIELDS={'setup','finding','boundary','axis',*LOCATORS}
+
+
+def text(value,max_length=500):
+    if (not isinstance(value,str) or not 3<=len(value.strip())<=max_length or
+            FORBIDDEN.search(value) or re.search(r'[<>]|https?://',value)):
+        raise ValueError('Unsafe or empty study field')
+    return value
+
+
+def validate_study(study,record):
+    if (set(study)!=STUDY_FIELDS or study['axis'] not in AXES or record['status']!='complete'
+            or record.get('prep') not in AUTOMATED or record.get('modality') not in ('vision','text')
+            or not record.get('topics') or not record['chunks'] or record['chunks']!=record['checked_chunks']):
+        raise ValueError('Unverified study')
+    for field in ('setup','finding','boundary'):
+        text(study[field])
+    if not re.search(r'\d',study['finding']):
+        raise ValueError('Missing measured result')
+    if not all(type(study[k]) is int and 1<=study[k]<=record['pages'] for k in LOCATORS):
+        raise ValueError('Bad result locator')
+    if study['prep_page']!=record.get('prep_page') or set(record.get('ocr_pages',[])).intersection(
+            study[k] for k in LOCATORS):
+        raise ValueError('Uncertain evidence page')
+
+
+def check_assessment(data,record):
+    if (not isinstance(data,dict) or not {'policy','reason','checked','attempts'} <= set(data)
+            or set(data)-{'policy','reason','checked','attempts','study'}
+            or data['policy']!=POLICY or type(data['attempts']) is not int or data['attempts']<1
+            or not re.fullmatch('[a-z0-9_]{1,48}',data['reason'])
+            or (data['reason']=='verified')!=('study' in data)
+            or not date.fromisoformat(record['checked'])<=date.fromisoformat(data['checked'])<=datetime.now(timezone.utc).date()):
+        raise ValueError('Invalid second-pass record')
+    if 'study' in data:
+        validate_study(data['study'],record)
+
+
+def needs_focus(record,day):
+    if (record.get('status')!='complete' or record.get('protocol')!='pdf-v2'
+            or record.get('modality') not in ('vision','text') or record.get('prep') not in AUTOMATED
+            or not record.get('prep_page')):
+        return False
+    check=record.get('assessment')
+    if not check or check['policy']!=POLICY:
+        return True
+    if check['reason']=='timeout':
+        return check['attempts']<3
+    return (check['reason'] in ('focus_unavailable','network','rate_limited','source_error','http_503','parse_timeout',
+            'http_403','http_500','http_502','http_504','truncated') and
+            (day-date.fromisoformat(check['checked'])).days>=min(28,2**min(5,check['attempts']-1)))
+
+
+def notes(root,period,name,default):
+    path=root/'data/compression/cloud-review-notes'/(period+'-'+name+'.json')
+    return json.loads(path.read_text('utf8')) if path.is_file() else default
+
+
+def attach(item,record,authored):
+    # A revision, a SHA mismatch or a changed preparation assessment invalidates the conclusion.
+    if item['prep']!=record['prep']:
+        return
+    entry=authored.get(item['paper'])
+    if entry and entry.get('sha256')==record['sha256'] and record['protocol']=='page-review-v1':
+        study={k:v for k,v in entry.items() if k!='sha256'}
+        validate_study(study,record)
+        item.update(focus=study,focus_engine='Codex · 逐页原文核对')
+    elif record.get('assessment',{}).get('study'):
+        check=record['assessment']
+        check_assessment(check,record)
+        item.update(focus=check['study'],focus_engine=FOCUS_ENGINE,focus_checked=check['checked'])
+        item['checked']=check['checked']
+
+
+def validate_pair(case,papers):
+    if (set(case)!={'id','topic','question','judgment','condition','test','revise','sources'}
+            or not re.fullmatch(r'[a-z0-9_-]{1,96}',case['id']) or case['topic'] not in TOPICS
+            or len(case['sources'])!=2):
+        raise ValueError('Invalid paired judgment')
+    for k in ('question','judgment','condition','test','revise'):
+        text(case[k],350)
+    ids=set()
+    for source in case['sources']:
+        row=papers[source['paper']]
+        if (set(source)!={'paper','page','note'} or not row.get('focus') or row['level']!='fulltext'
+                or row['prep'] not in ('direct','calibration') or case['topic'] not in row['topics']
+                or type(source['page']) is not int or not 1<=source['page']<=row['pages']
+                or source['page'] in row.get('ocr_pages',[])):
+            raise ValueError('Incompatible comparison or page')
+        text(source['note'],500)
+        ids.add(row['id'])
+    if len(ids)!=2:
+        raise ValueError('Two independent papers required')
+
+
+# Only compare complementary measurements. Never combine speedups or rank across experiments.
+_PAIRS={
+    ('latency','memory'):(
+        '省下的空间能否缩短等待？',
+        '先把缓存装得下和请求完成得快分开验收。若压缩发生在预填充之后，优先检查解码和并发容量。',
+        '固定输入和输出长度、服务并发与模型，分别测峰值显存、首词和逐词时延，计入压缩以及恢复开销。',
+        '如果同一批请求在不增加并发时也能稳定缩短首词和整题耗时，就把低时延服务纳入优先范围。'),
+    ('latency','throughput'):(
+        '高吞吐能否改善单请求体验？',
+        '先用同批量的延迟判断交互性能，再用最大批量的吞吐判断服务容量。二者可能受不同瓶颈限制。',
+        '固定设备、模型和请求集，在批量 1 与目标并发下记录每个请求的首词和逐词时延，再测达标吞吐。',
+        '若吞吐优势只存在于高并发，而且单请求时延上升，就把方案限定在批处理场景。'),
+    ('memory','throughput'):(
+        '吞吐提升依赖更大的批量吗？',
+        '优先验证释放的容量能否换来有效并发。上下文相同时，较小的常驻张量仍可能需要额外的索引和搬运。',
+        '先固定批量和输出长度，再固定总显存和尾时延上限。分别报告两轮吞吐和实际驻留字节。',
+        '若固定批量已得到相同的吞吐增幅，就把内核和访存路径列为主要解释。')
+}
+_QUALITY={
+    'vision':('哪些视觉细节值得额外保留？',
+        '先找出哪些题从答对变为答错，再决定删减预算。平均准确率可能掩盖极少出现的定位和时序错误。',
+        '同一输入在相同分辨率、帧数与压缩预算下逐题配对，分开报告小字、计数和时序问题，耗时计入视觉编码。',
+        '若局部错误与保留位置无关，而随数值精度变化，就优先排查量化误差。'),
+    'text':('哪些长文本任务会抵消压缩收益？',
+        '优先用长生成和远距离检索检查质量保持。困惑度、平均分和完整任务成功率回答的问题不同。',
+        '固定模型、上下文、输出长度和采样策略，逐题记录检索失误与生成截断，再比较达到相同正确率的资源开销。',
+        '若控制输出长度后，退化只发生在特定校准域，就优先检查数据分布和校准依赖。')
+}
+
+
+def auto_case(topic,a,b):
+    if a['modality']!=b['modality'] or a['id']==b['id']:
+        return
+    axes=tuple(sorted([a['focus']['axis'],b['focus']['axis']]))
+    if axes[0]==axes[1] or 'other' in axes:
+        return
+    rule=_QUALITY[a['modality']] if 'quality' in axes else _PAIRS.get(axes)
+    if not rule:
+        return
+    question,judgment,test,revise=rule
+    sources=[]
+    for item in (a,b):
+        study=item['focus']
+        prefix='需校准' if item['prep']=='calibration' else '免训练'
+        note=f"{prefix} · {study['setup'].rstrip('。')}。{study['finding']}"
+        if len(note)>500:
+            return
+        sources.append(dict(paper=item['paper'],page=study['experiment_page'],note=note))
+    return dict(id='pair-'+topic+'-'+a['id'].replace('.','')+'-'+b['id'].replace('.',''),topic=topic,
+                question=question,judgment=judgment,test=test,revise=revise,sources=sources,
+                condition=f"两项研究各自报告{AXES[a['focus']['axis']]}和{AXES[b['focus']['axis']]}，"
+                          '未在统一基线上比较。以下为待验证的研究建议，不能从中推算组合收益。')
+
+
+def synthesize(root,review):
+    papers={r['paper']:r for r in review['items'] if r.get('level')=='fulltext' and r.get('focus')
+            and r['prep'] in ('direct','calibration')}
+    seen=set()
+    results=[]
+    for case in notes(root,review['period'],'synthesis',[]):
+        if not all(src['paper'] in papers for src in case['sources']):
+            continue
+        if case['id'] in seen:
+            raise ValueError('Duplicate judgment')
+        validate_pair(case,papers)
+        seen.add(case['id'])
+        results.append(dict(case,kind='curated'))
+    # Select the most recent new measurement for a question not covered by the curated pair.
+    groups=defaultdict(list)
+    for paper in sorted(papers.values(),key=lambda x:(x['checked'],x['paper']),reverse=True):
+        for topic in paper['topics']:
+            groups[topic].append(paper)
+    used={frozenset(s['paper'] for s in x['sources']) for x in results}
+    for topic,rows in groups.items():
+        # One provisional comparison per topic. Anchor it to a new independently assessed result.
+        for a in rows:
+            if a['protocol']!='pdf-v2':
+                continue
+            for b in rows:
+                if frozenset([a['paper'],b['paper']]) in used:
+                    continue
+                case=auto_case(topic,a,b)
+                if case:
+                    validate_pair(case,papers)
+                    results.append(dict(case,kind='automatic'))
+                    used.add(frozenset([a['paper'],b['paper']]))
+                    break
+            else:
+                continue
+            break
+    if results:
+        review['synthesis']=results

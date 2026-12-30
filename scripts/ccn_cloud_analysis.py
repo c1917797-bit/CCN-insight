@@ -134,19 +134,20 @@ def _choices(text):
 
 
 @contextmanager
-def _engine(folder):
+def _engine(folder, *, focus=False):
+    model='model-00001-of-00002.gguf' if focus else 'model.gguf'
     with socket.socket() as sock:
         sock.bind(('127.0.0.1', 0))
         port = sock.getsockname()[1]
     with subprocess.Popen(
-            [str(folder/'llama-server'), '-m', str(folder/'model.gguf'), '-t', '3', '-c', '2048',
+            [str(folder/'llama-server'), '-m', str(folder/model), '-t', '3', '-c', '4096' if focus else '2048',
              '-ngl', '0', '-np', '1', '--host', '127.0.0.1', '--port', str(port)],
             cwd=folder, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
             env={'LD_LIBRARY_PATH':str(folder),'LANG':'C.UTF-8','PATH':'/usr/bin:/bin'}) as proc:
         try:
             opener=build_opener(ProxyHandler({}),_NoRedirect())
             host=f'http://127.0.0.1:{port}'
-            for _ in range(60):
+            for _ in range(200 if focus else 60):
                 if proc.poll() is not None:
                     raise OSError('Model process exited')
                 try:
@@ -161,7 +162,7 @@ def _engine(folder):
                 body=json.dumps(dict(prompt=prompt,grammar=grammar,temperature=0,n_predict=2,
                                      cache_prompt=True,stream=False)).encode()
                 req=Request(host+'/completion',data=body,headers={'Content-Type':'application/json'})
-                with opener.open(req,timeout=60) as response:
+                with opener.open(req,timeout=150 if focus else 60) as response:
                     return json.loads(response.read(65536))['content'].strip()
             yield infer
         finally:

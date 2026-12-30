@@ -26,15 +26,15 @@ class PoolTests(unittest.TestCase):
                                    records={pool.key(chunk[0]):result}))
 
     def test_exactly_once_and_partial_worker_recovery(self):
-        self.assertEqual(len(self.parts),8)
+        self.assertEqual(len(self.parts),pool.MAX_READERS)
         self.assertEqual(Counter(pool.key(r) for p in self.parts for r in p),
                          Counter(map(pool.key,self.batch)))
         changed,lost=pool.combine(self.base,TODAY,self.parts,self.delta[:-1])
-        self.assertEqual(lost,[7])
-        self.assertEqual(len(changed),7)
-        nxt=[pool.key(r) for part in pool.plan(self.batch,self.base,TODAY) for r in part]
-        self.assertEqual(len(nxt),34)
-        self.assertIn(pool.key(self.parts[7][0]),nxt)
+        self.assertEqual(lost,[pool.MAX_READERS-1])
+        self.assertEqual(len(changed),pool.MAX_READERS-1)
+        nxt=[pool.key(r) for part in pool.plan(self.batch,self.base,TODAY) for r in part if not r.get('_focus')]
+        self.assertEqual(len(nxt),len(self.batch)-len(changed))
+        self.assertIn(pool.key(self.parts[-1][0]),nxt)
         self.assertFalse(set(nxt)&set(changed))
 
     def test_never_merge_wrong_day_duplicate_unassigned_or_invalid_record(self):
@@ -54,7 +54,7 @@ class PoolTests(unittest.TestCase):
             pool.plan(self.batch*2,self.base,TODAY)
 
     def test_rate_slots(self):
-        for width in range(1,9):
+        for width in range(1,pool.MAX_READERS+pool.MAX_FOCUS+1):
             for t in (0,1.3,25.5,179.1):
                 times=sorted(t+fs.slot_delay(t,i,width) for i in range(width))
                 self.assertTrue(all(b-a>=4.99 for a,b in zip(times,times[1:])))

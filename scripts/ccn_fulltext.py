@@ -13,6 +13,7 @@ import time
 
 from ccn_cloud_month import ROOT,DATA,TOPICS,FORBIDDEN,validate
 from ccn_inference_review import categories,match,TRAINING
+import ccn_study as study_rules
 
 ENGINE='Qwen2.5-1.5B · PDF 全文分块研读'
 PROTOCOL='pdf-v2'
@@ -160,6 +161,21 @@ def validate_record(key,r):
         raise ValueError('Bad checkpoint')
     if not isinstance(r['attempts'],int) or r['attempts']<1 or date.fromisoformat(r['checked'])>datetime.now(timezone.utc).date():
         raise ValueError('Bad attempt')
+    if 'retained_scan' in r and (r['retained_scan'] is not True or r['status'] not in ('pending','unavailable')
+            or not scan_complete(r) or not re.fullmatch('[a-f0-9]{64}',r.get('sha256',''))
+            or not VER.fullmatch(r.get('version','')) or ('v' in key and not key.endswith(r['version']))):
+        raise ValueError('Invalid earlier scan')
+    if 'challenge' in r and (r['protocol']!=PROTOCOL or r['challenge'] is not True):
+        raise ValueError('Unexpected second reader')
+    if 'assessment' in r:
+        if r['status']!='complete' or r['protocol']!=PROTOCOL:
+            raise ValueError('Unconfirmed paper assessment')
+        study_rules.check_assessment(r['assessment'],r)
+    if r.get('ocr_pages'):
+        if not all(type(p) is int and 1<p<=r['pages'] for p in r['ocr_pages']):
+            raise ValueError('Bad OCR locator')
+        if r['status']=='complete' and relied_on_ocr(r):
+            raise ValueError('Unverified OCR evidence')
     if 'roles' in r and (not re.fullmatch('[MELTX]{0,30000}',r['roles']) or
                          not re.fullmatch('[a-f0-9]{64}',r['parser'])):
         raise ValueError('Bad reading cache')
@@ -192,13 +208,41 @@ def validate_record(key,r):
         if not isinstance(text,str) or not 3<len(text.strip())<=500 or FORBIDDEN.search(text) or re.search(r'[<>]|https?://',text):
             raise ValueError('Unsafe field')
 
+def lookup(key,state):
+    """A later source refresh can supply a version missing from the original listing."""
+    records=state['records']
+    if key in records:
+        return records[key]
+    number,marker,suffix=key.partition('v')
+    old=records.get(number,{})
+    if marker and old.get('version')=='v'+suffix and re.fullmatch('[a-f0-9]{64}',old.get('sha256','')):
+        return old
+    return {}
+
 def existing(row,state):
-    return state['records'].get(row['id']+row['version'],{})
+    return lookup(row['id']+row['version'],state)
+
+def scan_complete(record):
+    return (all(type(record.get(k)) is int and record[k]>0 for k in ('pages','chunks','checked_chunks'))
+            and record['chunks']==record['checked_chunks'])
+
+def retain_scan(previous,result):
+    """A failed retry must not erase a verified scan or transfer it across PDF revisions."""
+    if (scan_complete(previous) and previous.get('sha256') and previous.get('sha256')==result.get('sha256')
+            and previous.get('version')==result.get('version') and result['status'] in ('pending','unavailable')):
+        result.update({k:previous[k] for k in ('pages','chunks','checked_chunks','ocr_pages') if k in previous})
+        result['retained_scan']=True
+    return result
+
+def relied_on_ocr(record):
+    support={r['page'] for r in record.get('evidence',[])}|{record.get('prep_page')}
+    return bool(support.intersection(record.get('ocr_pages',[])))
 
 def due(row,state,today):
     rec=existing(row,state)
     if not rec or rec.get('protocol') not in PROTOCOLS:return True
     if rec['status'] in ('complete','out_of_scope'):return False
+    if rec['reason']=='ocr_evidence':return False
     if rec['reason']=='no_topic' and rec.get('evidence'):return False
     if rec.get('consecutive',1)>=2 and rec['reason'].startswith(('missing_method','missing_limit','missing_experiment',
             'unsupported_','inconsistent_evidence','needs_ocr','scope_uncertain','insufficient_body','unverified_version')):
@@ -236,6 +280,7 @@ def order(batch,state,today):
     return mixed
 
 REASON.update(recheck='原证据待重新核对，暂不计入通过。',verified='已逐块检查正文，核对方法、实验对照和局限。',other_domain='全文核对后判定不属于模型推理压缩。',
+              ocr_evidence='关键证据位于文字识别页，需要对照原图。',
               insufficient_body='正文过短，需核对是否有缺页。',scope_uncertain='与推理压缩的关联需要再核对。',
               rate_limited='全文来源暂时限流。',missing_pages='页数校验未通过。',needs_ocr='存在图片页，需文字识别或人工核对。',
               invalid_reply='模型回复格式异常。',inference_failed='模型本轮未能完成处理。',
@@ -248,6 +293,8 @@ for k,label in [('method','方法'),('experiment','实验对照'),('limit','局�
 def stats(rows):
     c=Counter(x['status'] for x in rows)
     return dict(total=len(rows),complete=c['complete'],queued=c['queued'],pending=c['pending'],
+                scanned=sum(scan_complete(x) for x in rows),
+                focused=sum(x.get('focused') is True for x in rows),
                 interrupted=sum(x.get('stage')=='resume' for x in rows),
                 needs_review=sum(x.get('stage')=='manual' for x in rows),
                 unavailable=c['unavailable'],excluded=c['out_of_scope'])
@@ -257,6 +304,7 @@ def project(root,d,catalog,review,notes):
     month=d['period']
     state=load_state(root,month)
     rows=inventory(root,d,catalog)
+    authored=study_rules.notes(root,month,'focus',{})
     entries,ledger=[],[]
     old={x['id']:x for x in review['items']}
     for row in rows:
@@ -277,6 +325,7 @@ def project(root,d,catalog,review,notes):
             elif not due(row,state,date.max):stage='manual'
             else:stage='retry'
         if status=='complete':visible['priority']=rec['modality']
+        if rec.get('ocr_pages'):visible['ocr_pages']=rec['ocr_pages']
         visible.update(stage=stage, saved_calls=max(len(rec.get('partial',{})),len(rec.get('roles',''))))
         visible.update(version=version,url='https://arxiv.org/abs/'+key,status=status,topics=rec.get('topics',row['topics']),
                        reason=REASON.get(rec.get('reason',status),REASON.get(status,'待复核')),checked=rec.get('checked',''),
@@ -292,6 +341,8 @@ def project(root,d,catalog,review,notes):
             continue
         item=dict(visible,level='fulltext',paper=key,engine=PROTOCOLS[rec['protocol']],protocol=rec['protocol'],
                   name=row['title'].split(': ')[0],training=LABELS[rec['prep']])
+        if rec.get('challenge'):
+            item['engine']='Qwen2.5 · 7B 复核争议证据'
         item.update({k:rec[k] for k in ('method','judgment','limit','test','evidence','sha256','modality')})
         if rec.get('observed'):item['observed']=rec['observed']
         previous=old.pop(row['id'],{})
@@ -307,10 +358,19 @@ def project(root,d,catalog,review,notes):
             if order.index(requires)>order.index(item['prep']):
                 item.update(prep=requires,training=TRAINING[study['prep']])
             if study.get('mechanism'):item['mechanism']=study['mechanism']
+        issue=rec.get('assessment',{}).get('reason')
+        if issue in ('prep_conflict','prep_unconfirmed'):
+            warning=('二次核对发现训练依赖的证据相互矛盾。' if issue=='prep_conflict' else
+                     '二次核对未能确认原文中的训练条件。')
+            item.update(prep='unknown',training=LABELS['unknown'],judgment=warning+'暂不纳入免训练比较。')
+            visible['reason']=item['reason']=warning
         if item['prep']==rec['prep'] and rec.get('prep_page'):item['prep_page']=rec['prep_page']
         visible['prep']=item['prep']
         if rec.get('takeaway'):item['metric']=rec['takeaway']
-        if previous.get('editorial') and previous.get('paper')==key:
+        study_rules.attach(item,rec,authored)
+        if 'focus' in item:
+            visible.update(focused=True,checked=item['checked'])
+        if previous.get('editorial') and previous.get('paper')==key and issue not in ('prep_conflict','prep_unconfirmed'):
             item['judgment']=previous['judgment']+' '+item['judgment']
             item['editorial']=True
         entries.append(item)
@@ -326,11 +386,14 @@ class CarryForward(RuntimeError):
 def process(row,previous,doc,infer,deadline,today):
     from ccn_fulltext_reader import read_paper
     v=doc['version']
+    if row['version'] and v!=row['version']:
+        from ccn_fulltext_sources import SourceError
+        raise SourceError('version_mismatch')
     common=dict(checked=today.isoformat(),attempts=previous.get('attempts',0)+1,sha256=doc['sha256'],
                 protocol=PROTOCOL,version=v)
-    same=previous.get('sha256')==doc['sha256'] and previous.get('protocol')==PROTOCOL
+    same=previous.get('version')==v and previous.get('sha256')==doc['sha256'] and previous.get('protocol')==PROTOCOL
     saved=dict(previous.get('partial',{})) if same else {}
-    legacy=(previous.get('partial',{}) if previous.get('protocol')=='pdf-v1'
+    legacy=(previous.get('partial',{}) if previous.get('protocol')=='pdf-v1' and previous.get('version')==v
             and previous.get('sha256')==doc['sha256'] else {})
     # Bind the short role vector to the exact inputs and reader implementation.
     # Partial papers additionally keep checked prompt hashes, never PDF content.
@@ -360,8 +423,13 @@ def process(row,previous,doc,infer,deadline,today):
     try:
         result=read_paper(dict(row,version=v,retry=retry),doc,resume)
     except CarryForward:
-        return dict(common,status='pending',reason='partial',partial=saved,pages=len(doc['pages']),
-                    parser=signature,roles=''.join(roles),calls=max(len(roles),len(saved)),retry=retry)
+        return retain_scan(previous,dict(common,status='pending',reason='partial',partial=saved,pages=len(doc['pages']),
+                    parser=signature,roles=''.join(roles),calls=max(len(roles),len(saved)),retry=retry))
+    if doc.get('ocr_pages'):
+        result['ocr_pages']=doc['ocr_pages']
+        if result['status']=='complete' and relied_on_ocr(result):
+            return dict(common,status='pending',reason='ocr_evidence',pages=len(doc['pages']),
+                        ocr_pages=doc['ocr_pages'],chunks=result['chunks'],checked_chunks=result['checked_chunks'])
     if result['checked_chunks']==result['chunks'] and result['chunks']>0:
         common['body_attempts']+=1
         if result['status']=='pending' and common['body_attempts']<3:
@@ -374,6 +442,8 @@ def process(row,previous,doc,infer,deadline,today):
             result.update(status='pending',reason='no_topic',topics=[])
         else:
             result['topics']=topics
+    if result['reason'] in ('invalid_reply','inference_failed','timeout'):
+        return retain_scan(previous,dict(common,**result))
     return dict(common,**result)
 
 def execute(d,state,batch,today,infer,fetch,seconds,*,assigned=None,save=None):
@@ -390,11 +460,13 @@ def execute(d,state,batch,today,infer,fetch,seconds,*,assigned=None,save=None):
             doc=fetch(r)
             result=process(r,previous,doc,infer,deadline,today)
             validate_record(key,result)
-        except SourceError as e:
-            result=dict(status='unavailable',reason=e.code,checked=today.isoformat(),protocol=PROTOCOL,
+        except (SourceError,TimeoutError,ConnectionError) as e:
+            reason=e.code if isinstance(e,SourceError) else 'timeout' if isinstance(e,TimeoutError) else 'network'
+            result=dict(status='unavailable',reason=reason,checked=today.isoformat(),protocol=PROTOCOL,
                         attempts=previous.get('attempts',0)+1,version=r['version'])
-            if previous.get('partial') or previous.get('roles'):
-                result.update({k:previous[k] for k in ('sha256','partial','roles','parser','body_attempts','retry') if k in previous})
+            if previous.get('partial') or previous.get('roles') or scan_complete(previous):
+                result.update({k:previous[k] for k in ('version','sha256','partial','roles','parser','body_attempts','retry') if k in previous})
+                retain_scan(previous,result)
         except (ValueError,TypeError,KeyError,OSError) as exc:
             print('::warning::Review failed validation',key,type(exc).__name__)
             result=dict(status='pending',reason='invalid_evidence',checked=today.isoformat(),protocol=PROTOCOL,
@@ -423,7 +495,7 @@ def todo(root,today,slot):
     for f in sorted((root/'data/compression/cloud-monthly').glob('????-??.json'),reverse=True):
         st=load_state(root,f.stem)
         batch=inventory(root,read_month(root,f.stem),catalog)
-        if any(due(r,st,today) for r in batch):backlog.append(f.stem)
+        if any(due(r,st,today) or study_rules.needs_focus(existing(r,st),today) for r in batch):backlog.append(f.stem)
     if not backlog:return ''
     # Reserve capacity for older months even as new sources keep arriving.
     return backlog[0] if not slot%2 else backlog[(slot//2)%len(backlog)]

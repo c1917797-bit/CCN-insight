@@ -116,10 +116,12 @@ def decision_examples(root,review):
 
 def review_data(root,d,catalog,issues=None):
     from ccn_fulltext import project
+    from ccn_study import synthesize
     path=root/'data/compression/cloud-review-notes'/(d['period']+'.json')
     notes=json.loads(path.read_text('utf8')) if path.exists() else {}
     review=projection(d,catalog,notes)
     ledger=project(root,d,catalog,review,notes)
+    synthesize(root,review)
     decisions=decision_examples(root,review)
     if decisions:review['decisions']=decisions
     if issues is not None and ledger['rows']:
@@ -162,9 +164,26 @@ def render(d,months,catalog=None,review_data=None):
     if reviews.get('deep'):
         deep=reviews['deep']
         out.append(f'<section class="ai-focus"><h2>推理压缩 · 逐篇全文研读</h2>'
-                   f'<p>已核对 {deep["complete"]} / {deep["total"]} 篇，排队 {deep["queued"]}，待复核 {deep["pending"]}，全文不可用 {deep["unavailable"]}，范围外 {deep["excluded"]}。</p>'
-                   f'<p>对照历史候选清单，含当月发现的往期论文。只将逐段检查并核对方法、实验和局限的论文计入全文。</p>'
+                   f'<p>全文筛读 {deep["scanned"]} / {deep["total"]} 篇，证据通过 {deep["complete"]} 篇，其中重点精读 {deep["focused"]} 篇。</p>'
+                   f'<p>未开始 {deep["queued"]}，待复核或续读 {deep["pending"]}，全文不可用 {deep["unavailable"]}，范围外 {deep["excluded"]}。已完成筛读的论文可能仍在等待证据核对。</p>'
                    f'<a href="{BASE}index.html?reviewMonth={month}#view-updates">查看本期判断与验证方案 →</a></section>')
+    if reviews.get('synthesis'):
+        full={entry['paper']:entry for entry in reviews['items'] if entry.get('focus')}
+        out.append('<section><h2>跨论文判断</h2>')
+        for case in reviews['synthesis']:
+            label='待验证的对照建议' if case['kind']=='automatic' else '对照分析'
+            out.append(f'<details><summary>{label} · {esc(case["question"])}</summary>'
+                       f'<p><b>{esc(case["judgment"])}</b></p><p>{esc(case["condition"])}</p>')
+            for ref in case['sources']:
+                item=full[ref['paper']]
+                link=review_topic(month,item,case['topic'])
+                out.append(f'<p><a href="{esc(link)}">{esc(item["name"])}</a> · {esc(ref["note"])} '
+                           f'<a href="https://arxiv.org/pdf/{esc(item["paper"])}#page={ref["page"]}">原文第 {ref["page"]} 页 ↗</a></p>')
+                page=item['focus']['method_page']
+                out.append(f'<details><summary>{esc(item["name"])} · 核心算法</summary><p>{esc(item["method"])} '
+                           f'<a href="https://arxiv.org/pdf/{esc(item["paper"])}#page={page}">方法第 {page} 页 ↗</a></p></details>')
+            out.append(f'<p><b>建议验证</b>　{esc(case["test"])}</p><p><b>何时改判</b>　{esc(case["revise"])}</p></details>')
+        out.append('</section>')
     if by_id:
         topics={}
         for item in by_id.values():

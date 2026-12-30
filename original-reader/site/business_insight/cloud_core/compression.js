@@ -749,7 +749,11 @@ function validateResearch(data) {
 function selectedReviewMonth(){
  const params=new URLSearchParams(location.search);
  if(state.editionChoice)return state.period;
- return params.get('month')||params.get('scope')?.match(/^ic-(\d{4}-\d{2})-/)?.[1]||params.get('reviewMonth')||'';
+ return explicitReportMonth(params)||params.get('reviewMonth')||'';
+}
+function periodCaption(review,report){
+ if(!review||!report||review===report)return review||report||'';
+ return mapText('云端研读 '+review+' · 月报 '+report,'Cloud reviews '+review+' · Report '+report);
 }
 function mountMonthlyReview(){
  if(!globalThis.CCNCloudReview||topicPage()||!['updates','home'].includes(state.view))return;
@@ -770,7 +774,7 @@ function mountMonthlyReview(){
  }
  globalThis.CCNCloudReview.show(host,{view,locale:state.locale,month:selectedReviewMonth(),topic:state.focusTarget?compressionTopicId():''}).then(()=>{
   const date=$('period-navigation-date'),month=host.querySelector('.ccn-ai-review:not([hidden])')?.dataset.period;
-  if(date&&host.isConnected&&state.view===view)date.textContent=month||state.period||'';
+  if(date&&host.isConnected&&state.view===view)date.textContent=periodCaption(month,state.period);
  });
 }
 function refreshSynthesis() {
@@ -2137,7 +2141,7 @@ function renderTopicMonth(parent){
  section.append(element('h3',edition.period_id+' · '+mapText('专题研读','Research dossier')));
  const update=new URL('index.html',location.href);
  update.searchParams.set('month',edition.period_id);update.searchParams.set('scope',edition.scope_id);update.hash='view-home';
- const link=element('a',mapText('查看本期完整洞察 →','Read this month’s complete insight →'),'science-route-link');
+ const link=element('a',mapText('查看 '+edition.period_id+' 完整洞察 →','Read the '+edition.period_id+' report →'),'science-route-link');
  link.href=update.pathname+update.search+update.hash;
  const windowText=mapText('本版证据窗口 ','Edition window ')+edition.window_start+' — '+edition.window_end;
  const checked=papers.map(row=>row.summary.reviewed_at).sort().at(-1);
@@ -2821,10 +2825,19 @@ function preferredMonthlyScopes(scopes) {
   reviewed.sort((a,b)=>b.window_end.localeCompare(a.window_end)||b.collected_at.localeCompare(a.collected_at)||(b.position||0)-(a.position||0));
   return [...reviewed,...scopes.filter(row=>!reviewed.includes(row))];
 }
-async function readTopicMonth(topicId,revision,period,preferredScope){
+// A cloud review may be published before its monthly report. Only bind the
+// report to a cloud permalink if that month is in the collected catalog.
+function explicitReportMonth(params){
+  return params.get('month')||params.get('scope')?.match(/^ic-(\d{4}-\d{2})-/)?.[1]||'';
+}
+function catalogReportMonth(periods,reviewMonth){
+  const months=periods.filter(row=>!/template|uncollected/i.test(row.source_status)).map(row=>row.period_id);
+  return months.includes(reviewMonth)?reviewMonth:months.sort().at(-1)||'';
+}
+async function readTopicMonth(topicId,revision,period,preferredScope,reviewMonth=''){
   if(!period){
     const periods=await small('trend_periods',revision);
-    period=periods.filter(row=>!(/template|uncollected/i.test(row.source_status))).map(row=>row.period_id).sort().at(-1);
+    period=catalogReportMonth(periods,reviewMonth);
   }
   if(!/^\d{4}-\d{2}$/.test(period||''))return {edition:null,papers:[]};
   const scopes=preferredMonthlyScopes(await scopeRows(period,revision));
@@ -2870,7 +2883,7 @@ async function readTopicMonth(topicId,revision,period,preferredScope){
 async function loadTopicMonth(request,revision,topicId){
   const active=()=>request===state.epoch&&revision===state.revision&&topicId===compressionTopicId();
   try{
-    const month=await readTopicMonth(topicId,revision,state.period,state.scope);
+    const month=await readTopicMonth(topicId,revision,state.period,state.scope,selectedReviewMonth());
     if(!active())return;
     state.topicMonth=month;
     if(month.edition){state.period=month.edition.period_id;state.scope=month.edition.scope_id;}
@@ -3233,7 +3246,7 @@ async function startTopicReader(request,metadata) {
   if(fast)await dossier;if(request!==state.epoch)return;
   data.primarySources=sources.records;state.data=data;state.profile=profiles[0];state.revision=revision;state.referencePending=fast;
   $('topic-title').textContent=state.profile['payload_'+state.locale].title;$('topic-summary').textContent=state.profile['payload_'+state.locale].summary;
-  state.period=params.get('month')||[...data.trend_periods].sort((a,b)=>b.month.localeCompare(a.month))[0]?.period_id||'';state.scope=params.get('scope')||'';
+  state.period=explicitReportMonth(params)||catalogReportMonth(data.trend_periods,params.get('reviewMonth'));state.scope=params.get('scope')||'';
   if(id){const [target,method]=id.split('-');openScientificFocus(target,method,false);}else{renderSelectors();renderMap();renderSelection();showView(state.view==='library'?'library':'topics');revealHashTarget();(globalThis.LRICloudFirstRetire?.(),performance.mark('cloud-core-map-content'));document.dispatchEvent(new Event('lri:sections-changed'));}
   $('runtime-status').textContent=label('snapshot_ready');controls(true);
   performance.mark('cloud-core-topic-content');
@@ -3244,7 +3257,7 @@ async function startTopicReader(request,metadata) {
 
 async function startCurrentReader(request,metadata) {
   if(request!==state.epoch)return;
-  const revision=metadata.revision,params=new URLSearchParams(location.search),period=params.get('month'),scope=params.get('scope');
+  const revision=metadata.revision,params=new URLSearchParams(location.search),period=explicitReportMonth(params),scope=params.get('scope');
   const boundedScope=/^\d{4}-\d{2}$/.test(period||'')&&scope?{period,scope}:{};
   if(boundedScope.scope&&typeof globalThis.LRICloudSemanticRead==='function')LRICloudSemanticRead('synthesis',revision,boundedScope).catch(()=>{});
   state.readerMode='current';state.directoryDeferred=true;state.directoryReady=false;
@@ -3263,7 +3276,7 @@ async function startCurrentReader(request,metadata) {
   must(data.objects.length===7&&data.methods.length===6&&data.cells.length===42,'Invalid canonical compression taxonomy');
   validateScientificTaxonomy(data);validateCompressionTopics(data);
   state.data=data;state.profile=groups.profiles[0];state.revision=revision;
-  state.period=params.get('month')||[...data.trend_periods].filter(row=>!/template|uncollected/i.test(row.source_status)).sort((a,b)=>b.month.localeCompare(a.month))[0]?.period_id||'';
+  state.period=period||catalogReportMonth(data.trend_periods,params.get('reviewMonth'));
   state.scope=params.get('scope')||'';
   const requested=params.get('topic')||'';
   if(requested){must(data.compression_topics.some(row=>row.compression_topic_id===requested),'Unknown compression topic');const [target,method]=requested.split('-'),cells=selectScientificFocus(target,method);must(cells?.length,'Unavailable compression topic navigation');state.cell=cells[0].cell_id;state.object=cells[0].object_id;state.method=cells[0].method_id;state.all=false;}
@@ -3339,7 +3352,9 @@ async function start(preferredView='') {
     state.period=collected.trend_periods.some(row=>row.period_id===preferredPeriod)?preferredPeriod:''; render();if(state.view==='topics')(globalThis.LRICloudFirstRetire?.(),performance.mark('cloud-core-map-content'));
     const requested=requestedTopic(),match=/^([a-z_]+)-([a-z_]+)$/.exec(requested);if(match){must(collected.compression_topics.some(row=>row.compression_topic_id===requested),'Unknown compression topic');openScientificFocus(match[1],match[2],false);if(!topicPage())showView(viewFromHash());}else if(topicPage())throw integrity('Select a topic from the technology map');else revealHashTarget();
     const periodRequest=state.periodEpoch;
-    const month=new URLSearchParams(location.search).get('month'),scope=new URLSearchParams(location.search).get('scope');const selected=month&&collected.trend_periods.some(row=>row.period_id===month)?{period:month,scope:scope||''}:state.period?{period:state.period,scope:preferredScope}:await chooseDefaultPeriod(snapshot.revision,request);
+    const params=new URLSearchParams(location.search),reviewMonth=params.get('reviewMonth');
+    const month=explicitReportMonth(params)||(reviewMonth&&catalogReportMonth(collected.trend_periods,reviewMonth));
+    const selected=month&&collected.trend_periods.some(row=>row.period_id===month)?{period:month,scope:params.get('scope')||''}:state.period?{period:state.period,scope:preferredScope}:await chooseDefaultPeriod(snapshot.revision,request);
     if(request!==state.epoch||periodRequest!==state.periodEpoch)return; if(selected?.period)await loadPeriod(selected.period,selected.scope);
   }catch(error){if(request!==state.epoch)return;if(state.directoryReady){state.profile=null;state.scopeReady=false;controls(false);renderChannels();showLoadError(error,true);console.error('Compression research module unavailable',error);}else fail(error);}
 }
