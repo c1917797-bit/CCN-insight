@@ -22,6 +22,10 @@ aside{margin:14px 0;gap:8px}aside a{font-size:14px;padding:5px 13px}aside .activ
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:12px}
 .ai-focus{border-left:5px solid var(--green);background:#effaf8;margin:15px 0}
 .ai-focus h2{margin:0 0 8px}.ai-focus aside{padding:0;margin-bottom:0}
+.algorithm-index>details{border:none;border-top:1px solid var(--border);border-radius:0;padding:12px 0;overflow-wrap:anywhere}
+.algorithm-index h2{margin-top:0}.algorithm-index h3{margin-top:17px;font-size:16px}
+.algorithm-index pre,.algorithm-index .formula{white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px;padding:13px;font:15px/1.85 Consolas,"Microsoft YaHei",monospace;color:#e4f6fb;background:#122e41}
+.algorithm-index .formula{font:17px/1.9 "Cambria Math","Segoe UI Symbol",sans-serif;background:#f1f6fc;color:#153a50}
 article b,section b{color:var(--green)}blockquote{margin:10px 0;padding:6px 12px;border-left:3px solid #65bbb5;background:#f0f7f7;font-size:14px}
 .filters>*{border:1px solid #adc1cb;min-height:44px;background:white;border-radius:8px;padding:9px;font:inherit;color:var(--text);min-width:0}
 input{flex:1 1 270px}button{cursor:pointer}ol,ul{list-style:none;padding:0;margin:6px 0}li{padding:10px 0;border-top:1px solid var(--border)}
@@ -139,6 +143,32 @@ def review_topic(month,item,topic):
     query=urlencode({'topic':topic,'reviewMonth':month,'reviewPaper':item['id']})
     return BASE+'topic.html?'+query+'#topic-monthly-review'
 
+def algorithm_index(month,items):
+    """Same version-pinned data as the interactive monthly and topic readers."""
+    focused=[r for r in items if r.get('focus')]
+    if not focused:
+        return ''
+    out=[f'<section class="algorithm-index" id="algorithms"><h2>重点论文算法详解 · {len(focused)} 篇</h2>',
+         '<p class="meta">公式标出来源。伪代码和复杂度按所列条件整理，创新点是建议验证的问题。点击论文名展开。</p>']
+    for row in focused:
+        note=row['focus']['algorithm']
+        origin='据原文等价改写' if note['basis']=='source' else '本站推导 · 核心步骤'
+        version=esc(row['paper'])
+        detail=review_topic(month,row,row['topics'][0]).replace('#topic-monthly-review','&algorithm=1#topic-monthly-review')
+        out.extend([f'<details data-algorithm="{version}"><summary>{esc(row["name"])} · {version}</summary>',
+                    f'<h3>核心算法原理</h3><p>{esc(note["principle"])}</p>',
+                    f'<h3>数学公式 · {origin}</h3><div class="formula">{esc(note["formula"])}</div>',
+                    f'<p>{esc(note["symbols"])}</p><small>{esc(note["locator"])}</small> '])
+        for p in note['pages']:
+            out.append(f'<a href="https://arxiv.org/pdf/{version}#page={p}">PDF p.{p} ↗</a> ')
+        code='\n'.join(f'{i:02}  {line}' for i,line in enumerate(note['pseudocode'],1))
+        out.extend([f'<h3>伪代码</h3><pre>{esc(code)}</pre>',
+                    f'<h3>复杂度分析 · 本站推导</h3><p>{esc(note["complexity"])}</p>',
+                    f'<h3>可借鉴的创新点</h3><p>{esc(note["idea"])}</p>',
+                    f'<a href="{esc(detail)}">查看专题中的实验与原文证据 →</a></details>'])
+    return ''.join(out)+'</section>'
+
+
 def render(d,months,catalog=None,review_data=None):
     month=d['period']
     rows=d['rows']
@@ -184,6 +214,7 @@ def render(d,months,catalog=None,review_data=None):
                            f'<a href="https://arxiv.org/pdf/{esc(item["paper"])}#page={page}">方法第 {page} 页 ↗</a></p></details>')
             out.append(f'<p><b>建议验证</b>　{esc(case["test"])}</p><p><b>何时改判</b>　{esc(case["revise"])}</p></details>')
         out.append('</section>')
+    out.append(algorithm_index(month,reviews['items']))
     if by_id:
         topics={}
         for item in by_id.values():

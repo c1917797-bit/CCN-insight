@@ -159,10 +159,12 @@ def _engine(folder, *, focus=False):
             else:
                 raise TimeoutError('Model did not start')
             def infer(prompt, grammar):
-                body=json.dumps(dict(prompt=prompt,grammar=grammar,temperature=0,n_predict=2,
+                from ccn_algorithm import OUTLINE_GRAMMAR, OUTLINE_LIMIT
+                outline=focus and grammar==OUTLINE_GRAMMAR
+                body=json.dumps(dict(prompt=prompt,grammar=grammar,temperature=0,n_predict=OUTLINE_LIMIT if outline else 2,
                                      cache_prompt=True,stream=False)).encode()
                 req=Request(host+'/completion',data=body,headers={'Content-Type':'application/json'})
-                with opener.open(req,timeout=150 if focus else 60) as response:
+                with opener.open(req,timeout=235 if outline else 150 if focus else 60) as response:
                     return json.loads(response.read(65536))['content'].strip()
             yield infer
         finally:

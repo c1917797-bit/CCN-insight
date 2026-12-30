@@ -5,8 +5,9 @@ import json
 import re
 
 from ccn_cloud_month import FORBIDDEN, TOPICS
+import ccn_algorithm
 
-POLICY='study-v1'
+POLICY='study-v2'
 FOCUS_ENGINE='Qwen2.5-7B · 独立原文复核'
 AXES={'latency':'时延','throughput':'吞吐','memory':'容量','quality':'任务表现','other':'效率'}
 LOCATORS=('method_page','prep_page','experiment_page','limit_page')
@@ -21,7 +22,7 @@ def text(value,max_length=500):
     return value
 
 
-def validate_study(study,record):
+def validate_measurement(study,record):
     if (set(study)!=STUDY_FIELDS or study['axis'] not in AXES or record['status']!='complete'
             or record.get('prep') not in AUTOMATED or record.get('modality') not in ('vision','text')
             or not record.get('topics') or not record['chunks'] or record['chunks']!=record['checked_chunks']):
@@ -37,16 +38,30 @@ def validate_study(study,record):
         raise ValueError('Uncertain evidence page')
 
 
+def validate_study(study,record):
+    if not isinstance(study,dict) or 'algorithm' not in study:
+        raise ValueError('Detailed review requires an algorithm')
+    validate_measurement({k:v for k,v in study.items() if k!='algorithm'},record)
+    ccn_algorithm.validate(study['algorithm'],record)
+
+
 def check_assessment(data,record):
     if (not isinstance(data,dict) or not {'policy','reason','checked','attempts'} <= set(data)
-            or set(data)-{'policy','reason','checked','attempts','study'}
-            or data['policy']!=POLICY or type(data['attempts']) is not int or data['attempts']<1
+            or set(data)-{'policy','reason','checked','attempts','study','measurement'}
+            or data['policy'] not in (POLICY,'study-v1') or type(data['attempts']) is not int or data['attempts']<1
             or not re.fullmatch('[a-z0-9_]{1,48}',data['reason'])
             or (data['reason']=='verified')!=('study' in data)
+            or (data['reason']=='algorithm_unconfirmed')!=('measurement' in data)
             or not date.fromisoformat(record['checked'])<=date.fromisoformat(data['checked'])<=datetime.now(timezone.utc).date()):
         raise ValueError('Invalid second-pass record')
+    if 'measurement' in data:
+        validate_measurement(data['measurement'],record)
     if 'study' in data:
-        validate_study(data['study'],record)
+        if data['policy']=='study-v1':
+            validate_measurement(data['study'],record)
+        else:
+            validate_study(data['study'],record)
+            ccn_algorithm.validate_automatic(data['study']['algorithm'])
 
 
 def needs_focus(record,day):
@@ -81,8 +96,14 @@ def attach(item,record,authored):
     elif record.get('assessment',{}).get('study'):
         check=record['assessment']
         check_assessment(check,record)
+        if check['policy']!=POLICY:
+            return
         item.update(focus=check['study'],focus_engine=FOCUS_ENGINE,focus_checked=check['checked'])
         item['checked']=check['checked']
+    elif record.get('assessment',{}).get('measurement'):
+        check=record['assessment']
+        check_assessment(check,record)
+        item.update(measurement=check['measurement'],algorithm_pending=True,checked=check['checked'])
 
 
 def validate_pair(case,papers):

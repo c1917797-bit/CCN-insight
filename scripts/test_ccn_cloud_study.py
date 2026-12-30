@@ -24,7 +24,7 @@ class StudyTests(unittest.TestCase):
         self.root=Path(temp.name)
         self.issue=month(paper(version=''))
         self.row=q.inventory(self.root,self.issue,{})[0]
-        self.doc,_=case(PAIR)
+        self.doc,_=case('We select the top-k visual tokens using attention scores.',PAIR)
         self.first=q.process(self.row,{},self.doc,OfflineEngine(),float('inf'),TODAY)
         self.assertEqual(self.first['status'],'complete')
         self.key=self.row['id']

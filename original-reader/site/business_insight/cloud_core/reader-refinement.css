@@ -882,3 +882,36 @@ section.ccn-ai-review .ccn-review-scope button[aria-pressed=true]:enabled{backgr
  .ccn-ai-review .ccn-judgment-pair>div{padding:10px}
 }
 @media(max-width:760px){section.ccn-ai-review,.ccn-ai-review .ccn-studies{scroll-margin-top:165px}}
+.ccn-ai-review details.ccn-algorithm{background:#fff;margin:14px 0;border:1px solid #bfdbdf;border-radius:10px;padding:0;box-shadow:none;overflow-wrap:anywhere;min-width:0;max-width:100%;scroll-margin-top:155px}
+.ccn-ai-review details.ccn-algorithm>summary{display:flex;align-items:center;gap:4px 14px;padding:12px 16px;color:#085557;background:#eef8f7;cursor:pointer;border-radius:9px;list-style:none;line-height:1.55;flex-wrap:wrap}
+.ccn-ai-review details.ccn-algorithm>summary::-webkit-details-marker{display:none}
+.ccn-ai-review details.ccn-algorithm>summary strong{font-size:15px;color:#09595b}
+.ccn-ai-review details.ccn-algorithm>summary span{font-size:13px;font-weight:450;color:#456774}
+.ccn-ai-review details.ccn-algorithm>summary::after{content:"＋";margin-left:auto;color:#057976;font-size:17px}
+.ccn-ai-review details.ccn-algorithm[open]>summary{border-radius:9px 9px 0 0}
+.ccn-ai-review details.ccn-algorithm[open]>summary::after{content:"−"}
+.ccn-ai-review details.ccn-algorithm>summary:is(:hover,:focus-visible){background:#e2f4f1}
+.ccn-ai-review .ccn-algo-content{padding:0 18px;font-size:15px;line-height:1.75;color:#253f55}
+.ccn-ai-review .ccn-algo-part{min-width:0;padding:16px 0}
+.ccn-ai-review .ccn-algo-part+.ccn-algo-part{border-top:1px solid #e4edf1}
+.ccn-ai-review .ccn-algo-part p{margin:8px 0 0;font-size:inherit;line-height:inherit;color:inherit;display:block}
+.ccn-ai-review .ccn-algo-label,.ccn-ai-review .ccn-algo-refs{display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap}
+.ccn-ai-review .ccn-algo-label strong{font-size:16px;color:#153a50}
+.ccn-ai-review .ccn-algo-label span{font:600 13px Consolas,monospace;color:#077373}
+.ccn-ai-review .ccn-algo-label small,.ccn-ai-review .ccn-algo-refs{font-size:13px;color:#4b6a78}
+.ccn-ai-review .ccn-algo-refs{margin-top:8px}
+.ccn-ai-review .ccn-algo-math{margin:10px 0 0;padding:12px 16px;font:17px/1.85 "Cambria Math","STIX Two Math","Segoe UI Symbol","Microsoft YaHei",sans-serif;font-variant-ligatures:none;background:#f2f6fb;border-left:3px solid #428699;border-radius:0 6px 6px 0;color:#122f4b;white-space:pre-wrap;overflow-wrap:anywhere}
+.ccn-ai-review .ccn-algo-part p.ccn-algo-symbols{font-size:14px;color:#3c5667}
+.ccn-ai-review .ccn-algo-part .ccn-algo-steps{background:#102e41;border:0;border-radius:8px;color:#eef8fb;margin:10px 0 0;padding:12px 14px;max-width:100%;min-width:0;white-space:pre-wrap}
+.ccn-ai-review .ccn-algo-steps>span{display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:8px;padding:3px 0}
+.ccn-ai-review .ccn-algo-steps>span i{font:13px/1.95 Consolas,monospace;color:#7ad1c8;user-select:none}
+.ccn-ai-review .ccn-algo-steps>span code{font:14px/1.8 Consolas,"Microsoft YaHei",monospace;padding:0;color:inherit;background:transparent;border:0;border-radius:0;box-shadow:none;overflow-wrap:anywhere;white-space:pre-wrap}
+.ccn-ai-review .ccn-pair-algorithm .ccn-algo-content{font-size:14px;padding:0 12px}
+.ccn-ai-review .ccn-pair-algorithm .ccn-algo-math{font-size:15px;padding:9px}
+@container(max-width:600px){
+ .ccn-ai-review details.ccn-algorithm>summary span{width:100%;order:3;font-size:12px}
+ .ccn-ai-review .ccn-algo-content{padding:0 11px;font-size:14px}
+ .ccn-ai-review .ccn-algo-math{font-size:15px;padding:9px}
+ .ccn-ai-review .ccn-algo-part .ccn-algo-steps{padding:10px}
+ .ccn-ai-review .ccn-algo-steps>span{grid-template-columns:18px minmax(0,1fr)}
+}

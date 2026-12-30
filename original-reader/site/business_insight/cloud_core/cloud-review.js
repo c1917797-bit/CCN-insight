@@ -57,6 +57,47 @@
   }
   return matched;
  }
+ function algorithmPanel(item,word,compact=false){
+  const a=item.focus?.algorithm;
+  if(!a||!Array.isArray(a.pages)||!a.pages.length||!a.pages.every(p=>onPage(item,p))||
+     !Array.isArray(a.pseudocode)||a.pseudocode.length<3||
+     ![a.principle,a.formula,a.symbols,a.complexity,a.idea,a.locator].every(s=>typeof s==='string'&&s.trim()))return null;
+  const panel=node('details','',compact?'ccn-algorithm ccn-pair-algorithm':'ccn-algorithm');
+  const summary=node('summary');
+  summary.append(node('strong',word('算法详解','Algorithm analysis')));
+  if(!compact)summary.append(node('span',word('原理 · 公式 · 伪代码 · 复杂度 · 创新点','Method · Formula · Pseudocode · Cost · Ideas')));
+  panel.append(summary);
+  const group=node('div','','ccn-algo-content');
+  function block(index,title,kind=''){
+   const part=node('div','','ccn-algo-part');
+   const label=node('div','','ccn-algo-label');
+   label.append(node('span','0'+index),node('strong',title));
+   if(kind)label.append(node('small',kind));
+   part.append(label);group.append(part);return part;
+  }
+  block(1,word('核心算法原理','Core principle')).append(node('p',a.principle));
+  const math=block(2,word('数学公式','Formula'),a.basis==='source'?
+    word('据原文等价改写','Rewritten from source'):word('本站推导 · 核心步骤','Derived for this operation'));
+  math.append(node('div',a.formula,'ccn-algo-math'),node('p',a.symbols,'ccn-algo-symbols'));
+  const refs=node('div','','ccn-algo-refs');
+  refs.append(node('span',a.locator));
+  for(const p of a.pages)refs.append(pdf(item.id+item.version,p));
+  math.append(refs);
+  const code=block(3,word('伪代码','Pseudocode'),word('流程示意','Illustrative'));
+  const steps=node('pre','','ccn-algo-steps');
+  for(const [i,line] of a.pseudocode.entries()){
+   const step=node('span');
+   step.append(node('i',String(i+1).padStart(2,'0')),node('code',line));
+   steps.append(step);
+  }
+  code.append(steps);
+  block(4,word('复杂度分析','Complexity'),word('本站推导','Our analysis')).append(node('p',a.complexity));
+  block(5,word('可借鉴的创新点','Transferable idea'),word('建议验证','Proposed test')).append(node('p',a.idea));
+  panel.append(group);
+  const query=new URLSearchParams(location.search);
+  if(!compact&&query.get('reviewPaper')===item.id&&query.get('algorithm')==='1')panel.open=true;
+  return panel;
+ }
  function judgmentCards(box,claims,month,topic,names,word){
   const host=node('div','','ccn-judgments');
   const heading=node('div','','ccn-judgments-title');
@@ -83,7 +124,9 @@
     jump.append(link((topic&&!stay?word('本期洞察','Monthly review'):word('查看精读','Detailed review'))+' →',
       (stay?'topic.html?':'index.html?')+params+(stay?'#topic-monthly-review':'#view-updates')),pdf(ref.paper,ref.page));
     source.append(node('strong',item.name||item.title),node('p',ref.note));
-    if(item.method&&onPage(item,item.focus?.method_page)){
+    const breakdown=algorithmPanel(item,word,true);
+    if(breakdown)source.append(breakdown);
+    else if(item.method&&onPage(item,item.focus?.method_page)){
      const mechanism=node('details','','ccn-pair-method');
      mechanism.append(node('summary',word('核心算法','Core algorithm')),node('p',item.method),
       pdf(ref.paper,item.focus.method_page));
@@ -216,14 +259,22 @@
   }
   if(label!==item.title)body.append(node('p',item.title,'ccn-ai-title'));
   row(full||item.editorial?word('研究判断','Assessment'):word('专题判断','Topic assessment'),item.judgment,'ccn-ai-point');
-  row(full?word('核心方法','Core method'):word('技术方法','Method'),full?item.method:item.mechanism||item.method);
-  if(focus){
-   row(word('实验条件','Setup'),focus.setup);
-   row(word('主要结果','Finding'),focus.finding);
-   row(word('适用边界','Limits'),focus.boundary);
+  const breakdown=focus&&algorithmPanel(item,word);
+  if(!breakdown)row(full?word('核心方法','Core method'):word('技术方法','Method'),full?item.method:item.mechanism||item.method);
+  const measurement=focus||item.measurement;
+  if(measurement){
+   row(word('实验条件','Setup'),measurement.setup);
+   row(word('主要结果','Finding'),measurement.finding);
+   row(word('适用边界','Limits'),measurement.boundary);
+   if(item.algorithm_pending&&onPage(item,measurement.experiment_page)){
+    const pending=node('p',word('算法细节待核，暂未列入重点精读。','Algorithm pending verification. '));
+    pending.append(pdf(item.id+item.version,measurement.experiment_page));body.append(pending);
+   }
   }
+  if(breakdown)body.append(breakdown);
   const extra=focus?node('details','','ccn-focus-more'):body;
   if(focus)extra.append(node('summary',word('补充实验与核对记录','Additional results and checks')));
+  if(breakdown)row(word('方法补充','Additional method notes'),item.method,'',extra);
   row(word('实验条件','Setup'),item.setup,'',extra);
   row(word('同版论文结果','Reported results'),item.result,'',extra);
   row(item.result?word('补充实验','Additional experiment'):word('原文对照','Reported comparison'),item.observed,'',extra);
@@ -448,7 +499,8 @@
   const list=paged(box,items,{word,size:6,groups,placeholder:word('搜索标题、方法、结论或编号','Search title, method, assessment or ID'),
    filters:[['modality',word('全部方向','All domains'),labels.modality],['prep',word('全部训练条件','All preparation'),{free:word('免训练 · 含校准，不含梯度','Training-free incl. calibration, no gradients'),...labels.prep}]],
    searchText:e=>[e.id+e.version,e.title,e.name,e.method,e.judgment,e.limit,e.result,e.metric,e.observed,e.setup,e.test,
-    e.focus?.setup,e.focus?.finding,e.focus?.boundary,...e.topics.map(t=>names[t]||t)].join(' '),
+    e.focus?.setup,e.focus?.finding,e.focus?.boundary,e.measurement?.setup,e.measurement?.finding,
+    ...Object.values(e.focus?.algorithm||{}),...e.topics.map(t=>names[t]||t)].join(' '),
    render:(e,i)=>{
     const detail=card(e,month,topic,names,word);
     detail.open=i===0&&(!hasBrief||paper===e.id);return detail;

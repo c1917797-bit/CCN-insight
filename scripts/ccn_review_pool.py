@@ -124,6 +124,7 @@ class EndOfWave(RuntimeError):
 
 def run_focus(rows,state,day,infer,fetch,deadline,save):
     from ccn_focus_reader import assess
+    from ccn_algorithm import checked_algorithm
     from ccn_fulltext_sources import SourceError
     def bounded(prompt,grammar):
         if time.monotonic()>=deadline:
@@ -146,7 +147,7 @@ def run_focus(rows,state,day,infer,fetch,deadline,save):
         if not study.needs_focus(old,day):
             raise ValueError('Unexpected independent review')
         # Never demote the verified first pass if the additional fetch or review fails.
-        result=None
+        result=measurement=None
         try:
             doc=fetch(row)
             result,reason=assess(row,doc,old,bounded)
@@ -154,7 +155,13 @@ def run_focus(rows,state,day,infer,fetch,deadline,save):
                 if set(doc.get('ocr_pages',[])).intersection(result[k] for k in study.LOCATORS):
                     result,reason=None,'ocr_evidence'
                 else:
-                    study.validate_study(result,old)
+                    study.validate_measurement(result,old)
+                    algorithm=checked_algorithm(row,doc,old,bounded)
+                    if algorithm is None:
+                        measurement,result,reason=result,None,'algorithm_unconfirmed'
+                    else:
+                        result=dict(result,algorithm=algorithm)
+                        study.validate_study(result,old)
         except EndOfWave:
             # There is no new decision here. Leave the existing record eligible.
             break
@@ -167,6 +174,8 @@ def run_focus(rows,state,day,infer,fetch,deadline,save):
                         attempts=old.get('assessment',{}).get('attempts',0)+1)
         if result:
             assessment['study']=result
+        elif measurement:
+            assessment['measurement']=measurement
         study.check_assessment(assessment,old)
         print(key(row),'focus',reason,flush=True)
         save(key(row),dict(old,assessment=assessment))
@@ -231,7 +240,7 @@ def combine(state, day, parts, deltas):
             dispute=bool(assigned[paper].get('_challenge'))
             if mode(parts[lane])=='focus' and not dispute:
                 audit=rec.get('assessment',{})
-                if (not study.needs_focus(old,day) or audit.get('checked')!=day.isoformat()
+                if (not study.needs_focus(old,day) or audit.get('checked')!=day.isoformat() or audit.get('policy')!=study.POLICY
                         or audit.get('attempts')!=old.get('assessment',{}).get('attempts',0)+1
                         or dict(old,assessment=audit)!=rec or paper in changes):
                     raise ValueError('Independent review changed the source record')

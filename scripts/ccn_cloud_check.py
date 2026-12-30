@@ -21,6 +21,7 @@ def verify_review(expected, index, report, read):
     data=json.loads(read('local-content/monthly-digests/ai-review-'+month+'.json'))
     if data!=expected:
         raise ValueError('Monthly and topic projections disagree with the source')
+    detailed={}
     if 'deep' in data:
         from ccn_fulltext import stats
         ledger=json.loads(read('local-content/monthly-digests/fulltext-'+month+'.json'))
@@ -36,6 +37,19 @@ def verify_review(expected, index, report, read):
             if counts!=stats([e for e in ledger['rows'] if topic in e['topics']]):
                 raise ValueError('Topic progress differs from the ledger')
     links=unescape(report)
+    if detailed:
+        import ccn_algorithm
+        if links.count('data-algorithm="')!=len(detailed) or 'ccn-algo-steps' not in read('cloud-review.js'):
+            raise ValueError('Missing monthly or interactive algorithm reader')
+        for key,row in detailed.items():
+            note=row['focus'].get('algorithm')
+            ccn_algorithm.validate(note,row)
+            article=links.partition('data-algorithm="'+key+'"')[2].partition('</details>')[0]
+            fields=[note[k] for k in ('principle','formula','symbols','complexity','idea','locator')]
+            fields.extend(note['pseudocode'])
+            fields.extend('https://arxiv.org/pdf/'+key+'#page='+str(p) for p in note['pages'])
+            if not all(value in article for value in fields):
+                raise ValueError('Algorithm data differs from live report for '+key)
     for case in data.get('synthesis',[]):
         if case['question'] not in links or case['revise'] not in links:
             raise ValueError('Missing judgment or revision condition')

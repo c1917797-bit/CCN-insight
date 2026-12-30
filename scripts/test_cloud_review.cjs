@@ -268,7 +268,10 @@ const watchdog = setTimeout(() => { throw new Error('Review render stalled'); },
   assert.equal(live.parent.querySelector('.ccn-review-scope'),null);
   // Distinguish reading every text block, passing all checks and verifying a specific result.
   const detail={method_page:4,prep_page:2,experiment_page:8,limit_page:11,axis:'speed',
-    setup:'同一模型和资源预算',finding:'对照实验的结论',boundary:'只限文中负载'};
+    setup:'同一模型和资源预算',finding:'对照实验的结论',boundary:'只限文中负载',
+    algorithm:{principle:'按分数分配名额',basis:'derived',formula:'I = TopK(s, k)',symbols:'s 是逐位置得分',
+     pseudocode:['输入分数','取前 k 项','返回位置'],complexity:'堆排序 O(n log k)',idea:'固定名额后复测定位',
+     locator:'算法 1',pages:[4,5]}};
   const one={...vision,protocol:'page-review-v1',name:'Vision',focus:detail,limit:detail.boundary,
     observed:detail.finding,metric:detail.finding,setup:detail.setup};
   const two={...recent,focus:{...detail,experiment_page:7},topics:adjacent.topics};
@@ -288,8 +291,8 @@ const watchdog = setTimeout(() => { throw new Error('Review render stalled'); },
   await layered.show(dec);
   const view=layered.parent;
   assert.equal(view.querySelectorAll('.ccn-judgment').length,2,'Only matched papers, versions and valid pages support a claim');
-  const methods=view.querySelectorAll('.ccn-pair-method');
-  assert.ok(methods.length>=2&&methods[0].textContent.includes('核心算法'));
+  const methods=view.querySelectorAll('.ccn-pair-algorithm');
+  assert.ok(methods.length>=2&&methods[0].textContent.includes('核心算法原理'));
   assert.ok(methods[0].querySelector('a').href.endsWith(one.id+'v1#page=4'));
   assert.equal(view.querySelector('progress').value,9);
   assert.ok(view.textContent.includes('通过核对 3 篇')&&view.textContent.includes('其中重点精读 2 篇'));
@@ -305,6 +308,10 @@ const watchdog = setTimeout(() => { throw new Error('Review render stalled'); },
   focusedButtons[1].dispatch('click');
   assert.equal(view.querySelector('.ccn-ai-list').children.length,2);
   const firstCard=view.querySelector('.ccn-ai-item');
+  const alg=firstCard.querySelector('.ccn-algorithm');
+  assert.equal(alg.querySelectorAll('.ccn-algo-part').length,5);
+  assert.equal(alg.querySelector('.ccn-algo-math').textContent,detail.algorithm.formula);
+  assert.deepEqual(alg.querySelectorAll('code').map(c=>c.textContent),detail.algorithm.pseudocode);
   assert.equal(firstCard.querySelector('.ccn-focus-pages').querySelectorAll('a').length,4);
   for(const field of ['setup','finding','boundary'])assert.equal(firstCard.textContent.split(detail[field]).length,2);
   await layered.show(dec,kv);
@@ -316,6 +323,7 @@ const watchdog = setTimeout(() => { throw new Error('Review render stalled'); },
   assert.equal(paths[0],'topic.html?reviewMonth='+dec+'&reviewPaper='+one.id+'&topic='+kv+'#topic-monthly-review');
   assert.equal(paths[1],'index.html?reviewMonth='+dec+'&reviewPaper='+two.id+'#view-updates');
   await layered.show(dec,kv,'topic','en');
+  assert.ok(view.textContent.includes('Core principle')&&view.textContent.includes('Complexity')&&view.textContent.includes('Pseudocode'));
   assert.ok(view.textContent.includes('Cross-paper findings')&&view.textContent.includes('Replication plan'));
   assert.ok(view.textContent.includes('Full-text screening')&&view.textContent.includes('Detailed reviews'));
   await layered.show(jan);
