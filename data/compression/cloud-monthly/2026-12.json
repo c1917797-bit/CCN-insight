@@ -1,23 +1,23 @@
 {
- "checked": "2026-12-29",
+ "checked": "2026-12-31",
  "checks": [
   {
-   "count": 4683,
+   "count": 5044,
    "note": "11 个学科按标题检索，按首投日归月，同月多版合为一条。仅为候选",
    "source": "arXiv 首投",
    "status": "ok",
    "url": "https://arxiv.org/search/cs"
   },
   {
-   "count": 2133,
+   "count": 2281,
    "note": "11 个学科按标题检索，往期首投按最新修订时间筛选，可能漏掉中间版本。仅为候选",
    "source": "arXiv 修订",
    "status": "ok",
    "url": "https://arxiv.org/search/cs"
   },
   {
-   "count": 814,
-   "note": "读取 29/29 日推荐。按论文发布日期筛选，推荐日不作发表日。仅补充线索，与 arXiv 有重合",
+   "count": 917,
+   "note": "读取 31/31 日推荐。按论文发布日期筛选，推荐日不作发表日。仅补充线索，与 arXiv 有重合",
    "source": "Hugging Face Daily Papers",
    "status": "ok",
    "url": "https://huggingface.co/papers"
@@ -37,7 +37,7 @@
    "url": "https://github.com/Ascend/msmodelslim/releases"
   },
   {
-   "count": 4,
+   "count": 5,
    "note": "已查 2 页，最近一页均早于窗口。更早创建的延迟发布项可能遗漏。",
    "source": "Dao-AILab/flash-attention",
    "status": "partial",
@@ -58,7 +58,7 @@
    "url": "https://github.com/deepspeedai/DeepSpeed/releases"
   },
   {
-   "count": 10,
+   "count": 11,
    "note": "已查 2 页，最近一页均早于窗口。更早创建的延迟发布项可能遗漏。",
    "source": "flashinfer-ai/flashinfer",
    "status": "partial",
@@ -93,7 +93,7 @@
    "url": "https://github.com/kubernetes-sigs/kueue/releases"
   },
   {
-   "count": 1,
+   "count": 2,
    "note": "仅按 GitHub 发布日统计，不含普通标签和未发布合入。",
    "source": "kvcache-ai/Mooncake",
    "status": "ok",
@@ -107,7 +107,7 @@
    "url": "https://github.com/langchain-ai/langgraph/releases"
   },
   {
-   "count": 24,
+   "count": 29,
    "note": "已查 2 页，最近一页均早于窗口。更早创建的延迟发布项可能遗漏。",
    "source": "LMCache/LMCache",
    "status": "partial",
@@ -121,7 +121,7 @@
    "url": "https://github.com/mit-han-lab/llm-awq/releases"
   },
   {
-   "count": 10,
+   "count": 11,
    "note": "仅按 GitHub 发布日统计，不含普通标签和未发布合入。",
    "source": "ModelEngine-Group/unified-cache-management",
    "status": "ok",
@@ -219,22 +219,22 @@
    "url": "https://github.com/vllm-project/vllm/releases"
   },
   {
-   "count": 4,
+   "count": 5,
    "note": "仅按 GitHub 发布日统计，不含普通标签和未发布合入。",
    "source": "vllm-project/vllm-ascend",
    "status": "ok",
    "url": "https://github.com/vllm-project/vllm-ascend/releases"
   },
   {
-   "count": 2,
+   "count": 3,
    "note": "仅按 GitHub 发布日统计，不含普通标签和未发布合入。",
    "source": "vllm-project/vllm-omni",
    "status": "ok",
    "url": "https://github.com/vllm-project/vllm-omni/releases"
   },
   {
-   "count": 27,
-   "note": "订阅可见 2026-10-21 至 2026-12-29，未核实正文。",
+   "count": 28,
+   "note": "订阅可见 2026-10-21 至 2026-12-30，未核实正文。",
    "source": "vLLM Blog",
    "status": "ok",
    "url": "https://vllm.ai/blog/rss.xml"
@@ -248,28 +248,28 @@
   },
   {
    "count": 10,
-   "note": "订阅可见 2026-12-18 至 2026-12-22，未核实正文。",
+   "note": "订阅可见 2026-12-18 至 2026-12-30，未核实正文。",
    "source": "AMD ROCm",
    "status": "partial",
    "url": "https://rocm.blogs.amd.com/blog/atom.xml"
   },
   {
-   "count": 26,
-   "note": "订阅可见 2026-08-21 至 2026-12-21，未核实正文。",
+   "count": 27,
+   "note": "订阅可见 2026-08-25 至 2026-12-30，未核实正文。",
    "source": "Hugging Face Blog",
    "status": "ok",
    "url": "https://huggingface.co/blog/feed.xml"
   },
   {
    "count": 10,
-   "note": "订阅可见 2026-12-04 至 2026-12-21，未核实正文。",
+   "note": "订阅可见 2026-12-10 至 2026-12-30，未核实正文。",
    "source": "PyTorch Blog",
    "status": "partial",
    "url": "https://pytorch.org/feed/"
   },
   {
    "count": 20,
-   "note": "订阅可见 2026-12-21 至 2026-12-28，未核实正文。",
+   "note": "订阅可见 2026-12-22 至 2026-12-31，未核实正文。",
    "source": "AWS Machine Learning",
    "status": "partial",
    "url": "https://aws.amazon.com/blogs/machine-learning/feed/"
@@ -289,8 +289,8 @@
    "url": "https://www.microsoft.com/en-us/research/feed/"
   },
   {
-   "count": 50,
-   "note": "订阅可见 2026-09-28 至 2026-12-29，未核实正文。跳过 2 条无可靠日期、标题或同域链接的记录。",
+   "count": 51,
+   "note": "订阅可见 2026-09-29 至 2026-12-30，未核实正文。跳过 2 条无可靠日期、标题或同域链接的记录。",
    "source": "LangChain Blog",
    "status": "partial",
    "url": "https://www.langchain.com/blog/rss.xml"
@@ -303,14 +303,14 @@
    "url": "https://research.google/blog/rss/"
   },
   {
-   "count": 9,
-   "note": "订阅可见 2026-05-26 至 2026-12-23，未核实正文。",
+   "count": 10,
+   "note": "订阅可见 2026-06-01 至 2026-12-29，未核实正文。",
    "source": "Kubernetes Blog",
    "status": "ok",
    "url": "https://kubernetes.io/feed.xml"
   }
  ],
- "cutoff": "2026-12-29",
+ "cutoff": "2026-12-31",
  "period": "2026-12",
  "rows": [
   {
@@ -411,6 +411,54 @@
    "title": "HiDraft: Long Context Speculative Decoding with Hierarchical Drafter KV",
    "url": "https://arxiv.org/abs/2612.14420v1",
    "version": "v1"
+  },
+  {
+   "compression_hint": true,
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.48986",
+   "kind": "paper",
+   "lanes": [
+    "infra"
+   ],
+   "score": 11,
+   "source": "arXiv 首投",
+   "tag": "direct",
+   "title": "Letting LLMs' Own Predictions Guide Context Compression through Attention Write Projections",
+   "url": "https://arxiv.org/abs/2612.48986v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "revision",
+   "id": "2609.26796",
+   "kind": "paper",
+   "lanes": [
+    "kv",
+    "decode",
+    "infra"
+   ],
+   "score": 11,
+   "source": "arXiv 修订",
+   "tag": "direct",
+   "title": "Flash-dLLM: IO-Aware KV Caching and Parallel Decoding for Fast, Memory-Efficient Diffusion LLMs",
+   "url": "https://arxiv.org/abs/2609.26796v2",
+   "version": "v2"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "revision",
+   "id": "2607.25291",
+   "kind": "paper",
+   "lanes": [
+    "sparse"
+   ],
+   "score": 11,
+   "source": "arXiv 修订",
+   "tag": "direct",
+   "title": "CoSA: Accelerating Long-Context Inference via Proxy-Kernel Co-Designed Sparse Attention",
+   "url": "https://arxiv.org/abs/2607.25291v3",
+   "version": "v3"
   },
   {
    "analysis": {
@@ -835,8 +883,8 @@
    "source": "arXiv 首投",
    "tag": "direct",
    "title": "WETAP: Width-Entropy-Aware Token Tree with Probability-Depth Pruning for LLM Speculative Decoding",
-   "url": "https://arxiv.org/abs/2612.21876v1",
-   "version": "v1"
+   "url": "https://arxiv.org/abs/2612.21876v2",
+   "version": "v2"
   },
   {
    "date": "2026-12-14",
@@ -1480,8 +1528,8 @@
    "source": "arXiv 首投",
    "tag": "direct",
    "title": "JPT-Pruner: Joint Patch-Token Pruning for Vision-Language-Action Models",
-   "url": "https://arxiv.org/abs/2612.05108v1",
-   "version": "v1"
+   "url": "https://arxiv.org/abs/2612.05108v2",
+   "version": "v2"
   },
   {
    "date": "2026-12-03",
@@ -1581,6 +1629,83 @@
    "tag": "direct",
    "title": "StandIn: Restoring Position and Attention Mass in Training-Free Visual Token Pruning",
    "url": "https://arxiv.org/abs/2612.00844v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.49068",
+   "kind": "paper",
+   "lanes": [
+    "decode"
+   ],
+   "score": 10,
+   "source": "arXiv 首投",
+   "tag": "direct",
+   "title": "CD-Spec: Lossless Cross-Block Self-Speculative Decoding for Continuous Diffusion Language Models",
+   "url": "https://arxiv.org/abs/2612.49068v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.48493",
+   "kind": "paper",
+   "lanes": [
+    "decode"
+   ],
+   "score": 10,
+   "source": "arXiv 首投",
+   "tag": "direct",
+   "title": "Supporting Tokens First: Dirichlet Prior-Guided Decoding for Diffusion Language Models",
+   "url": "https://arxiv.org/abs/2612.48493v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.48432",
+   "kind": "paper",
+   "lanes": [
+    "kv"
+   ],
+   "score": 10,
+   "source": "arXiv 首投",
+   "tag": "direct",
+   "title": "PhysCache: Training-Free Physics-Aware KV Cache Compression for Spatiotemporal Forecasting",
+   "url": "https://arxiv.org/abs/2612.48432v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.48193",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "sparse"
+   ],
+   "score": 10,
+   "source": "arXiv 首投",
+   "tag": "direct",
+   "title": "Prune in Token Space, Recover in Logit Space: Residual Visual Compression for Efficient Diffusion VLMs",
+   "url": "https://arxiv.org/abs/2612.48193v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46762",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "sparse"
+   ],
+   "score": 10,
+   "source": "arXiv 首投",
+   "tag": "direct",
+   "title": "FasterOmni: Training-Free Codec-Aware and Pipeline-Accelerated Inference for Omnimodal Video Reasoning",
+   "url": "https://arxiv.org/abs/2612.46762v1",
    "version": "v1"
   },
   {
@@ -2298,8 +2423,8 @@
    "source": "arXiv 首投",
    "tag": "direct",
    "title": "Time Tells Difference: Temporal Mahalanobis-Guided Token Pruning in Large Video-Language Models",
-   "url": "https://arxiv.org/abs/2612.03269v1",
-   "version": "v1"
+   "url": "https://arxiv.org/abs/2612.03269v2",
+   "version": "v2"
   },
   {
    "date": "2026-12-02",
@@ -2394,6 +2519,70 @@
    "tag": "direct",
    "title": "Going Down Memory Lane: Scaling Tokens for Video Stream Understanding with Dynamic KV-Cache Memory",
    "url": "https://arxiv.org/abs/2602.18434v2",
+   "version": "v2"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.49014",
+   "kind": "paper",
+   "lanes": [
+    "kv",
+    "quant",
+    "infra"
+   ],
+   "score": 9,
+   "source": "arXiv 首投",
+   "tag": "direct",
+   "title": "Three Bits Are Enough: Training-Free Transform Coding of the Key-Value Cache",
+   "url": "https://arxiv.org/abs/2612.49014v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.47583",
+   "kind": "paper",
+   "lanes": [
+    "vision"
+   ],
+   "score": 9,
+   "source": "arXiv 首投",
+   "tag": "direct",
+   "title": "ClipForest: Exploiting Anatomical Continuity for Visual Token Compression in 3D Medical Images",
+   "url": "https://arxiv.org/abs/2612.47583v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "revision",
+   "id": "2502.18137",
+   "kind": "paper",
+   "lanes": [
+    "quant",
+    "sparse"
+   ],
+   "score": 9,
+   "source": "arXiv 修订",
+   "tag": "direct",
+   "title": "SpargeAttention: Accurate and Training-free Sparse Attention Accelerating Any Model Inference",
+   "url": "https://arxiv.org/abs/2502.18137v9",
+   "version": "v9"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "revision",
+   "id": "2611.04313",
+   "kind": "paper",
+   "lanes": [
+    "sparse",
+    "infra"
+   ],
+   "score": 9,
+   "source": "arXiv 修订",
+   "tag": "direct",
+   "title": "Coarse Semantic Blocks for Efficient Training-Free Sparse Attention",
+   "url": "https://arxiv.org/abs/2611.04313v2",
    "version": "v2"
   },
   {
@@ -2996,6 +3185,26 @@
    "tag": "direct",
    "title": "SERA: Coupling Representative Selection and Budget Allocation for Video Token Compression",
    "url": "https://arxiv.org/abs/2612.01812v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.48579",
+   "kind": "paper",
+   "lanes": [
+    "linear",
+    "kv",
+    "quant",
+    "sparse",
+    "decode",
+    "infra"
+   ],
+   "score": 8,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "MambaMolt: Low-Rank Recurrent State Truncation with Iterative SVD Update for Memory-Efficient Hybrid Mamba Inference",
+   "url": "https://arxiv.org/abs/2612.48579v1",
    "version": "v1"
   },
   {
@@ -3912,6 +4121,434 @@
    "version": "v2"
   },
   {
+   "date": "2026-12-30",
+   "event": "news",
+   "id": "feed-24bb10da10031ba3b44599a1",
+   "kind": "news",
+   "lanes": [
+    "kv",
+    "quant"
+   ],
+   "score": 7,
+   "source": "AMD ROCm",
+   "tag": "other",
+   "title": "DI Series: Serve More Long-Context Users on AMD Instinct™ MI355X GPUs with Octave KV, a 3-bit KV Cache with Near-Stock Accuracy",
+   "url": "https://rocm.blogs.amd.com/software-tools-optimization/di-octavekv-mi355x/README.html",
+   "version": ""
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.49023",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "sparse"
+   ],
+   "score": 7,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Judge the Image, Not the Words: Label-Free Self-Distillation against Text Bias in VLM Quality Judges",
+   "url": "https://arxiv.org/abs/2612.49023v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.48743",
+   "kind": "paper",
+   "lanes": [
+    "linear",
+    "quant",
+    "decode",
+    "infra"
+   ],
+   "score": 7,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "GGUFlash: An Inference Engine for Fast, Lossless Speculative Decoding of Quantized GGUF LLMs",
+   "url": "https://arxiv.org/abs/2612.48743v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.48324",
+   "kind": "paper",
+   "lanes": [
+    "sparse"
+   ],
+   "score": 7,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Learning from Failures: Verified Edit Distillation for Diffusion Language Models",
+   "url": "https://arxiv.org/abs/2612.48324v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.48228",
+   "kind": "paper",
+   "lanes": [
+    "quant",
+    "decode"
+   ],
+   "score": 7,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Not Every Loop Needs Every Bit: Adaptive Low-Bit Reuse for Looped Language Models",
+   "url": "https://arxiv.org/abs/2612.48228v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.48034",
+   "kind": "paper",
+   "lanes": [
+    "kv",
+    "quant",
+    "infra"
+   ],
+   "score": 7,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "WaveFit: Wave-Aware Split Selection for INT4 KV-Cache Decode Attention",
+   "url": "https://arxiv.org/abs/2612.48034v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.48022",
+   "kind": "paper",
+   "lanes": [
+    "sparse"
+   ],
+   "score": 7,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Benchmarking and Distilling an LLM-Built 10-K Knowledge Graph",
+   "url": "https://arxiv.org/abs/2612.48022v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.48021",
+   "kind": "paper",
+   "lanes": [
+    "kv",
+    "agent",
+    "infra"
+   ],
+   "score": 7,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Closed-Loop Routing and Reuse-Value KV Cache Management for Disaggregated Agentic LLM Serving",
+   "url": "https://arxiv.org/abs/2612.48021v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "revision",
+   "id": "2608.09412",
+   "kind": "paper",
+   "lanes": [
+    "kv",
+    "sparse"
+   ],
+   "score": 7,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "KVDiagnosis: Diagnosing KV-Cache Compression Failures in Long-Context Language Models",
+   "url": "https://arxiv.org/abs/2608.09412v2",
+   "version": "v2"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.47363",
+   "kind": "paper",
+   "lanes": [
+    "sparse"
+   ],
+   "score": 7,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "ATLAS - Actionable Topic Learning At Scale: Distilling LLM Expertise into Actionable Insights",
+   "url": "https://arxiv.org/abs/2612.47363v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.47059",
+   "kind": "paper",
+   "lanes": [
+    "decode"
+   ],
+   "score": 7,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Bifocal: Decoupled Near-Private and Far-Shared KV Drafting for Long-Context Speculative Decoding",
+   "url": "https://arxiv.org/abs/2612.47059v2",
+   "version": "v2"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46551",
+   "kind": "paper",
+   "lanes": [
+    "linear",
+    "quant",
+    "sparse",
+    "infra"
+   ],
+   "score": 7,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "SLIM-Q: Empirical Analysis of Tied-Embedding Compression, Vocabulary Pruning, and Asymmetric Quantization for Edge SLMs",
+   "url": "https://arxiv.org/abs/2612.46551v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46493",
+   "kind": "paper",
+   "lanes": [
+    "decode"
+   ],
+   "score": 7,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "CASS: Critical-Path-Aware Scheduling for Self-Speculative Decoding in Looped Language Models",
+   "url": "https://arxiv.org/abs/2612.46493v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46404",
+   "kind": "paper",
+   "lanes": [
+    "sparse",
+    "infra"
+   ],
+   "score": 7,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Where Should Capacity Go? Rethinking Channel Pruning in Mixture-of-Experts Language Models",
+   "url": "https://arxiv.org/abs/2612.46404v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46302",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 7,
+   "source": "arXiv 首投",
+   "tag": "direct",
+   "title": "HYPER-MACNET: Task-Aware Hypergraphs for Collective Intelligence in Multi-Agent LLMs",
+   "url": "https://arxiv.org/abs/2612.46302v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46155",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "sparse"
+   ],
+   "score": 7,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Lightning Vision: A Roadmap to the Accuracy-Efficiency Frontier of Reasoning Vision-Language Models through On-Policy Distillation",
+   "url": "https://arxiv.org/abs/2612.46155v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.45785",
+   "kind": "paper",
+   "lanes": [
+    "quant"
+   ],
+   "score": 7,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "BaseQuant: High-Fidelity Quantisation for Local LLM Inference",
+   "url": "https://arxiv.org/abs/2612.45785v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "revision",
+   "id": "2609.36835",
+   "kind": "paper",
+   "lanes": [
+    "kv"
+   ],
+   "score": 7,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "ARC-KV: Amortizing Anchor Search for Reconstruction-Based KV Cache Compaction",
+   "url": "https://arxiv.org/abs/2609.36835v2",
+   "version": "v2"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "revision",
+   "id": "2605.00448",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "sparse"
+   ],
+   "score": 7,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "CT-Lite: Resource-Efficient Multimodal Chest CT Analysis from JPEG-Compressed Volumes",
+   "url": "https://arxiv.org/abs/2605.00448v3",
+   "version": "v3"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "revision",
+   "id": "2602.01695",
+   "kind": "paper",
+   "lanes": [
+    "sparse"
+   ],
+   "score": 7,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "Beyond Dense States: Sparse Transcoders as Causally Testable Operators for LLM Latent Reasoning",
+   "url": "https://arxiv.org/abs/2602.01695v3",
+   "version": "v3"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "revision",
+   "id": "2511.22134",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "sparse"
+   ],
+   "score": 7,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "DualVLA: Dual-Teacher Distillation for Robust Action Execution in Reasoning Vision-Language-Action Models",
+   "url": "https://arxiv.org/abs/2511.22134v3",
+   "version": "v3"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "revision",
+   "id": "2508.20072",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "decode"
+   ],
+   "score": 7,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "Discrete Diffusion VLA: Bringing Discrete Diffusion to Action Decoding in Vision-Language-Action Policies",
+   "url": "https://arxiv.org/abs/2508.20072v6",
+   "version": "v6"
+  },
+  {
+   "date": "2026-12-28",
+   "event": "first",
+   "id": "2612.45999",
+   "kind": "paper",
+   "lanes": [
+    "kv",
+    "quant"
+   ],
+   "score": 7,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Model-Specific Selection of Key and Value Codebooks for 2-Bit KV-Cache Quantization",
+   "url": "https://arxiv.org/abs/2612.45999v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-28",
+   "event": "first",
+   "id": "2612.45583",
+   "kind": "paper",
+   "lanes": [
+    "kv",
+    "quant",
+    "decode",
+    "infra"
+   ],
+   "score": 7,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "CacheSplice: An Efficient Self-Speculative System for Long-Context Large Language Model Inference",
+   "url": "https://arxiv.org/abs/2612.45583v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-28",
+   "event": "first",
+   "id": "2612.45573",
+   "kind": "paper",
+   "lanes": [
+    "kv"
+   ],
+   "score": 7,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "BRACE-KV: Risk-Controlled Budget Selection for KV-Cache Compression",
+   "url": "https://arxiv.org/abs/2612.45573v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-28",
+   "event": "first",
+   "id": "2612.45520",
+   "kind": "paper",
+   "lanes": [
+    "sparse"
+   ],
+   "score": 7,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Gifted Education for Capable LLMs: What Sparse Teaching Improves When Every Answer Is Right",
+   "url": "https://arxiv.org/abs/2612.45520v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-28",
+   "event": "first",
+   "id": "2612.45484",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 7,
+   "source": "arXiv 首投",
+   "tag": "direct",
+   "title": "How Many Agents Can an LLM Route Over? Accuracy, Latency, and Cost in a Production Multi-Agent Routing System",
+   "url": "https://arxiv.org/abs/2612.45484v1",
+   "version": "v1"
+  },
+  {
    "date": "2026-12-28",
    "event": "first",
    "id": "2612.45354",
@@ -3941,8 +4578,8 @@
    "source": "arXiv 首投",
    "tag": "other",
    "title": "Learn from Your Better Self: On-Policy Recovery for Sparse Language Models",
-   "url": "https://arxiv.org/abs/2612.45180v1",
-   "version": "v1"
+   "url": "https://arxiv.org/abs/2612.45180v2",
+   "version": "v2"
   },
   {
    "date": "2026-12-28",
@@ -4074,6 +4711,21 @@
   {
    "date": "2026-12-28",
    "event": "revision",
+   "id": "2604.08118",
+   "kind": "paper",
+   "lanes": [
+    "quant"
+   ],
+   "score": 7,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "Initialisation Determines the Basin: Efficient Codebook Optimisation for Extreme LLM Quantization",
+   "url": "https://arxiv.org/abs/2604.08118v2",
+   "version": "v2"
+  },
+  {
+   "date": "2026-12-28",
+   "event": "revision",
    "id": "2511.19438",
    "kind": "paper",
    "lanes": [
@@ -4134,8 +4786,8 @@
    "source": "arXiv 首投",
    "tag": "direct",
    "title": "SHED: Decoupling Parametric Knowledge from Agentic Capabilities in Large Language Models",
-   "url": "https://arxiv.org/abs/2612.43735v1",
-   "version": "v1"
+   "url": "https://arxiv.org/abs/2612.43735v2",
+   "version": "v2"
   },
   {
    "date": "2026-12-27",
@@ -4231,8 +4883,8 @@
    "source": "arXiv 首投",
    "tag": "other",
    "title": "PinForge-QuasiQuant: GPU-Native DC-Centered Hadamard Lloyd-Max KV-Cache, Live 4K-16K transformers.Cache, and 36/36-Win Vector Compression",
-   "url": "https://arxiv.org/abs/2612.42842v1",
-   "version": "v1"
+   "url": "https://arxiv.org/abs/2612.42842v2",
+   "version": "v2"
   },
   {
    "date": "2026-12-26",
@@ -4536,22 +5188,6 @@
    "version": "v5"
   },
   {
-   "date": "2026-12-25",
-   "event": "revision",
-   "id": "2511.22134",
-   "kind": "paper",
-   "lanes": [
-    "vision",
-    "sparse"
-   ],
-   "score": 7,
-   "source": "arXiv 修订",
-   "tag": "other",
-   "title": "DualVLA: Dual-Teacher Distillation for Robust Action Execution in Reasoning Vision-Language-Action Models",
-   "url": "https://arxiv.org/abs/2511.22134v2",
-   "version": "v2"
-  },
-  {
    "date": "2026-12-24",
    "event": "first",
    "id": "2612.41143",
@@ -4696,21 +5332,7 @@
    "version": "v1"
   },
   {
-   "date": "2026-12-24",
-   "event": "revision",
-   "id": "2611.19299",
-   "kind": "paper",
-   "lanes": [
-    "sparse"
-   ],
-   "score": 7,
-   "source": "arXiv 修订",
-   "tag": "trained",
-   "title": "Adding Tasks to Distilled LLM Workflows",
-   "url": "https://arxiv.org/abs/2611.19299v3",
-   "version": "v3"
-  },
-  {
+   "compression_hint": true,
    "date": "2026-12-24",
    "event": "revision",
    "id": "2606.12203",
@@ -4985,6 +5607,7 @@
    "version": "v1"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-22",
    "event": "first",
    "id": "2612.36131",
@@ -5066,20 +5689,19 @@
    "version": "v4"
   },
   {
-   "date": "2026-12-22",
-   "event": "revision",
-   "id": "2508.20072",
+   "date": "2026-12-21",
+   "event": "first",
+   "id": "2612.45851",
    "kind": "paper",
    "lanes": [
-    "vision",
-    "decode"
+    "sparse"
    ],
    "score": 7,
-   "source": "arXiv 修订",
+   "source": "arXiv 首投",
    "tag": "other",
-   "title": "Discrete Diffusion VLA: Bringing Discrete Diffusion to Action Decoding in Vision-Language-Action Policies",
-   "url": "https://arxiv.org/abs/2508.20072v5",
-   "version": "v5"
+   "title": "Data-driven equation discovery with parameterized sparse regression and large language models",
+   "url": "https://arxiv.org/abs/2612.45851v1",
+   "version": "v1"
   },
   {
    "date": "2026-12-21",
@@ -6138,8 +6760,8 @@
    "source": "arXiv 首投",
    "tag": "other",
    "title": "CoGCo: Codec Guided Training-free Video-LLM Token Compressor",
-   "url": "https://arxiv.org/abs/2612.32460v1",
-   "version": "v1"
+   "url": "https://arxiv.org/abs/2612.32460v2",
+   "version": "v2"
   },
   {
    "date": "2026-12-15",
@@ -6941,8 +7563,8 @@
    "source": "arXiv 首投",
    "tag": "other",
    "title": "LoopExit: Prefill Early Exit with Cache Sharing for Looped Transformers",
-   "url": "https://arxiv.org/abs/2612.17080v1",
-   "version": "v1"
+   "url": "https://arxiv.org/abs/2612.17080v2",
+   "version": "v2"
   },
   {
    "date": "2026-12-10",
@@ -7124,6 +7746,7 @@
    "version": "v1"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-09",
    "event": "first",
    "id": "2612.15109",
@@ -8563,6 +9186,268 @@
    "version": "v2"
   },
   {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.48623",
+   "kind": "paper",
+   "lanes": [
+    "linear",
+    "infra"
+   ],
+   "score": 6,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "CacheUp: Incremental Cache Transfer When Hybrid Language Models Take Turns",
+   "url": "https://arxiv.org/abs/2612.48623v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.48331",
+   "kind": "paper",
+   "lanes": [
+    "vision"
+   ],
+   "score": 6,
+   "source": "arXiv 首投",
+   "tag": "direct",
+   "title": "Momentum Visual Margin for Mitigating Hallucinations in Diffusion Multimodal Large Language Models",
+   "url": "https://arxiv.org/abs/2612.48331v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.47959",
+   "kind": "paper",
+   "lanes": [
+    "sparse"
+   ],
+   "score": 6,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "SparseMem: LLM-Free Sparse Retrieval for Long-Term Conversational Agent Memory",
+   "url": "https://arxiv.org/abs/2612.47959v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.47872",
+   "kind": "paper",
+   "lanes": [
+    "vision"
+   ],
+   "score": 6,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "BasisMerge: Continual Merging of Vision-Language-Action Policies with Protected Singular Subspaces",
+   "url": "https://arxiv.org/abs/2612.47872v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.47797",
+   "kind": "paper",
+   "lanes": [
+    "kv",
+    "sparse"
+   ],
+   "score": 6,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "BrowSA: Semantic Aware Sparse Attention for Web Agents with KV cache packing",
+   "url": "https://arxiv.org/abs/2612.47797v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.47734",
+   "kind": "paper",
+   "lanes": [
+    "sparse",
+    "decode",
+    "infra"
+   ],
+   "score": 6,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "How Much Speedup Is Left for Speculative Decoding on MoE Models?",
+   "url": "https://arxiv.org/abs/2612.47734v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.47715",
+   "kind": "paper",
+   "lanes": [
+    "quant"
+   ],
+   "score": 6,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Quantisation Preserves Accuracy, Not Resistance to Pressure: A Four-Check Audit of Quantised Language Models",
+   "url": "https://arxiv.org/abs/2612.47715v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.47679",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "sparse"
+   ],
+   "score": 6,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Distilling vision-language models into satellite classifiers without expert labels as training targets",
+   "url": "https://arxiv.org/abs/2612.47679v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "revision",
+   "id": "2410.02367",
+   "kind": "paper",
+   "lanes": [
+    "quant"
+   ],
+   "score": 6,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "SageAttention: Accurate 8-Bit Attention for Plug-and-play Inference Acceleration",
+   "url": "https://arxiv.org/abs/2410.02367v10",
+   "version": "v10"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "news",
+   "id": "feed-ab99b4da3899b581659c3d3d",
+   "kind": "news",
+   "lanes": [
+    "quant"
+   ],
+   "score": 6,
+   "source": "AMD ROCm",
+   "tag": "other",
+   "title": "Multi-Node MXFP4 MoE Training in JAX with JAX-AITER",
+   "url": "https://rocm.blogs.amd.com/software-tools-optimization/jax-aiter-mxfp4-moe-deepseek-v3/README.html",
+   "version": ""
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46851",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 6,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "The Firefly Effect: Emergent Temporal Synchronization of Multi-Agent LLMs",
+   "url": "https://arxiv.org/abs/2612.46851v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46222",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "infra"
+   ],
+   "score": 6,
+   "source": "arXiv 首投",
+   "tag": "direct",
+   "title": "DCA$^{2}$: $\\underline{D}$irection-$\\underline{C}$orrected $\\underline{A}$daptive $\\underline{Ca}$che Reuse for Efficient Multimodal Diffusion Inference",
+   "url": "https://arxiv.org/abs/2612.46222v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "revision",
+   "id": "2610.06672",
+   "kind": "paper",
+   "lanes": [
+    "vision"
+   ],
+   "score": 6,
+   "source": "arXiv 修订",
+   "tag": "direct",
+   "title": "TierLook: Tier-Aligned Multimodal Re-observation over Hierarchical Video Memory",
+   "url": "https://arxiv.org/abs/2610.06672v2",
+   "version": "v2"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "revision",
+   "id": "2608.12385",
+   "kind": "paper",
+   "lanes": [
+    "kv",
+    "infra"
+   ],
+   "score": 6,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "Decode-Branch Transformers: Decoupling the Primary Prefill Path from Additional Decode Computation",
+   "url": "https://arxiv.org/abs/2608.12385v4",
+   "version": "v4"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "revision",
+   "id": "2605.22263",
+   "kind": "paper",
+   "lanes": [
+    "sparse"
+   ],
+   "score": 6,
+   "source": "arXiv 修订",
+   "tag": "trained",
+   "title": "Tailoring Teaching to Aptitude: Direction-Adaptive Self-Distillation for LLM Reasoning",
+   "url": "https://arxiv.org/abs/2605.22263v3",
+   "version": "v3"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "revision",
+   "id": "2602.04240",
+   "kind": "paper",
+   "lanes": [
+    "sparse"
+   ],
+   "score": 6,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "SPOT-Occ: Sparse Prototype-guided Transformer for Camera-based 3D Occupancy Prediction",
+   "url": "https://arxiv.org/abs/2602.04240v2",
+   "version": "v2"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "revision",
+   "id": "2508.05905",
+   "kind": "paper",
+   "lanes": [
+    "quant"
+   ],
+   "score": 6,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "The Fourth State: Signed-Zero Ternary for Stable LLM Quantization (and More)",
+   "url": "https://arxiv.org/abs/2508.05905v2",
+   "version": "v2"
+  },
+  {
    "date": "2026-12-28",
    "event": "first",
    "id": "2612.45206",
@@ -8631,6 +9516,21 @@
    "title": "Revisiting Execution and Persistence Granularity for Hybrid LLM Prefill",
    "url": "https://arxiv.org/abs/2612.44169v1",
    "version": "v1"
+  },
+  {
+   "date": "2026-12-28",
+   "event": "revision",
+   "id": "2611.19299",
+   "kind": "paper",
+   "lanes": [
+    "sparse"
+   ],
+   "score": 6,
+   "source": "arXiv 修订",
+   "tag": "trained",
+   "title": "Adding Tasks to Distilled LLM Workflows",
+   "url": "https://arxiv.org/abs/2611.19299v4",
+   "version": "v4"
   },
   {
    "date": "2026-12-28",
@@ -8723,21 +9623,6 @@
    "title": "FreqRoute: Frequency-Guided Low-Rank Adaptation for Fine-Grained Remote Sensing Vision-Language Understanding",
    "url": "https://arxiv.org/abs/2612.43116v1",
    "version": "v1"
-  },
-  {
-   "date": "2026-12-27",
-   "event": "revision",
-   "id": "2605.22263",
-   "kind": "paper",
-   "lanes": [
-    "sparse"
-   ],
-   "score": 6,
-   "source": "arXiv 修订",
-   "tag": "trained",
-   "title": "Tailoring Teaching to Aptitude: Direction-Adaptive Self-Distillation for LLM Reasoning",
-   "url": "https://arxiv.org/abs/2605.22263v2",
-   "version": "v2"
   },
   {
    "date": "2026-12-26",
@@ -11315,8 +12200,8 @@
    "source": "arXiv 首投",
    "tag": "direct",
    "title": "From Finding to Linking: Benchmarking and Advancing Cross-Long-Video Reasoning for Multimodal LLMs",
-   "url": "https://arxiv.org/abs/2612.09789v1",
-   "version": "v1"
+   "url": "https://arxiv.org/abs/2612.09789v2",
+   "version": "v2"
   },
   {
    "date": "2026-12-06",
@@ -11958,8 +12843,8 @@
    "source": "arXiv 首投",
    "tag": "other",
    "title": "Distilling Model-Inherent Reasoning Circuit for Large Language Models",
-   "url": "https://arxiv.org/abs/2612.03091v1",
-   "version": "v1"
+   "url": "https://arxiv.org/abs/2612.03091v3",
+   "version": "v3"
   },
   {
    "date": "2026-12-02",
@@ -12294,7 +13179,7 @@
    "version": "v6"
   },
   {
-   "date": "2026-12-29",
+   "date": "2026-12-31",
    "event": "release",
    "id": "gh-7ee370fce39ac1c3cb8c3e11",
    "kind": "industry",
@@ -12304,9 +13189,225 @@
    "score": 5,
    "source": "LMCache/LMCache",
    "tag": "other",
-   "title": "LMCache/LMCache · 预发布 · nightly-rocm Nightly 2026-12-29 · ROCm 7.2 (gfx942, gfx950)",
+   "title": "LMCache/LMCache · 预发布 · nightly-rocm Nightly 2026-12-31 · ROCm 7.2 (gfx942, gfx950)",
    "url": "https://github.com/LMCache/LMCache/releases/tag/nightly-rocm",
    "version": "nightly-rocm"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "release",
+   "id": "gh-39aecd73f5debf922cfb09c7",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 5,
+   "source": "LMCache/LMCache",
+   "tag": "other",
+   "title": "LMCache/LMCache · 发布版本 · v0.6.0-rocm Release v0.6.0 · ROCm (gfx942, gfx950)",
+   "url": "https://github.com/LMCache/LMCache/releases/tag/v0.6.0-rocm",
+   "version": "v0.6.0-rocm"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "news",
+   "id": "feed-0bd4499188725216a0dfa6ed",
+   "kind": "news",
+   "lanes": [
+    "quant"
+   ],
+   "score": 5,
+   "source": "PyTorch Blog",
+   "tag": "other",
+   "title": "Faster Muse Spark Open decoding on AMD MI350X with TLX kernels",
+   "url": "https://pytorch.org/blog/faster-muse-spark-open-decoding-on-amd-mi350x-with-tlx-kernels/",
+   "version": ""
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.48596",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 5,
+   "source": "arXiv 首投",
+   "tag": "direct",
+   "title": "Token Arbitrage: Asymmetric Test-Time Scaling for an Efficient Agentic Serving System",
+   "url": "https://arxiv.org/abs/2612.48596v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.48374",
+   "kind": "paper",
+   "lanes": [
+    "sparse"
+   ],
+   "score": 5,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "PrivSpec: Interpretable Privacy Auditing of Text Obfuscation via Sparse Autoencoders",
+   "url": "https://arxiv.org/abs/2612.48374v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.48144",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "quant"
+   ],
+   "score": 5,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Unified video compression for human and machine vision",
+   "url": "https://arxiv.org/abs/2612.48144v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.47858",
+   "kind": "paper",
+   "lanes": [
+    "sparse"
+   ],
+   "score": 5,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "ADAPTIVE: Geometry-Aware Compression for Offline Distillation",
+   "url": "https://arxiv.org/abs/2612.47858v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.47627",
+   "kind": "paper",
+   "lanes": [
+    "sparse",
+    "decode"
+   ],
+   "score": 5,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "PA-Tree: Sparse CDF Distillation for Sampling-Aware Speculative Decoding",
+   "url": "https://arxiv.org/abs/2612.47627v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "revision",
+   "id": "2610.37281",
+   "kind": "paper",
+   "lanes": [
+    "sparse"
+   ],
+   "score": 5,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "RPSD: Retrieval-Privileged On-Policy Self-Distillation with Optimal Transport",
+   "url": "https://arxiv.org/abs/2610.37281v4",
+   "version": "v4"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.47105",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "decode",
+    "infra"
+   ],
+   "score": 5,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "EchoCUA: Accelerating Computer-Use Agents with Lossless Speculation on Tokens and Screenshots",
+   "url": "https://arxiv.org/abs/2612.47105v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46503",
+   "kind": "paper",
+   "lanes": [
+    "decode"
+   ],
+   "score": 5,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "When Mismatches Overlap: Concurrent Verification for Speculative Decoding",
+   "url": "https://arxiv.org/abs/2612.46503v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46308",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "sparse"
+   ],
+   "score": 5,
+   "source": "Hugging Face Daily Papers",
+   "tag": "other",
+   "title": "Robota-PD: Compressing Reasoning and Accelerating Training in Robot-Use Agents via Privileged Distillation",
+   "url": "https://arxiv.org/abs/2612.46308",
+   "version": ""
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46036",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "decode"
+   ],
+   "score": 5,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "LAM++: Enhanced LocateAnything via High-Resolution Post-Training and Geometry-Aware Speculative Decoding",
+   "url": "https://arxiv.org/abs/2612.46036v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "revision",
+   "id": "2609.14717",
+   "kind": "paper",
+   "lanes": [
+    "decode"
+   ],
+   "score": 5,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "Carryover Drafting: Recycling Rejected States for Speculative Decoding",
+   "url": "https://arxiv.org/abs/2609.14717v2",
+   "version": "v2"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "revision",
+   "id": "2607.05394",
+   "kind": "paper",
+   "lanes": [
+    "sparse"
+   ],
+   "score": 5,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "Weak-to-Strong Generalization via Direct On-Policy Distillation",
+   "url": "https://arxiv.org/abs/2607.05394v4",
+   "version": "v4"
   },
   {
    "date": "2026-12-28",
@@ -12336,8 +13437,8 @@
    "source": "arXiv 首投",
    "tag": "direct",
    "title": "S$^2$Ctrl: Speculative Steering for Non-Blocking VLA Control",
-   "url": "https://arxiv.org/abs/2612.45130v1",
-   "version": "v1"
+   "url": "https://arxiv.org/abs/2612.45130v2",
+   "version": "v2"
   },
   {
    "date": "2026-12-28",
@@ -12403,6 +13504,23 @@
   {
    "date": "2026-12-27",
    "event": "first",
+   "id": "2612.47318",
+   "kind": "paper",
+   "lanes": [
+    "quant",
+    "agent",
+    "infra"
+   ],
+   "score": 5,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Win the Whole, Not Every Individual: Efficient Compression of a Multi-Agent System",
+   "url": "https://arxiv.org/abs/2612.47318v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-27",
+   "event": "first",
    "id": "2612.44020",
    "kind": "paper",
    "lanes": [
@@ -12431,6 +13549,7 @@
    "version": "v1"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-27",
    "event": "first",
    "id": "2612.43650",
@@ -12492,21 +13611,6 @@
    "title": "ResKV-Tree: Residual KV-Caching Tree For Streaming Video Understanding",
    "url": "https://arxiv.org/abs/2612.43334v1",
    "version": "v1"
-  },
-  {
-   "date": "2026-12-27",
-   "event": "revision",
-   "id": "2607.05394",
-   "kind": "paper",
-   "lanes": [
-    "sparse"
-   ],
-   "score": 5,
-   "source": "arXiv 修订",
-   "tag": "other",
-   "title": "Weak-to-Strong Generalization via Direct On-Policy Distillation",
-   "url": "https://arxiv.org/abs/2607.05394v3",
-   "version": "v3"
   },
   {
    "date": "2026-12-27",
@@ -12662,8 +13766,8 @@
    "source": "arXiv 首投",
    "tag": "other",
    "title": "MacroFit: Hardware-Efficient Macro Scaling for MXFP4 Quantization",
-   "url": "https://arxiv.org/abs/2612.40738v2",
-   "version": "v2"
+   "url": "https://arxiv.org/abs/2612.40738v3",
+   "version": "v3"
   },
   {
    "date": "2026-12-24",
@@ -13171,21 +14275,6 @@
   {
    "date": "2026-12-21",
    "event": "revision",
-   "id": "2610.37281",
-   "kind": "paper",
-   "lanes": [
-    "sparse"
-   ],
-   "score": 5,
-   "source": "arXiv 修订",
-   "tag": "other",
-   "title": "RPSD: Retrieval-Privileged On-Policy Self-Distillation with Optimal Transport",
-   "url": "https://arxiv.org/abs/2610.37281v2",
-   "version": "v2"
-  },
-  {
-   "date": "2026-12-21",
-   "event": "revision",
    "id": "2606.29223",
    "kind": "paper",
    "lanes": [
@@ -13661,21 +14750,6 @@
    "title": "LMCache/LMCache · 预发布 · v0.6.0rc2-rocm Release v0.6.0rc2 · ROCm (gfx942, gfx950)",
    "url": "https://github.com/LMCache/LMCache/releases/tag/v0.6.0rc2-rocm",
    "version": "v0.6.0rc2-rocm"
-  },
-  {
-   "date": "2026-12-16",
-   "event": "first",
-   "id": "2612.27635",
-   "kind": "paper",
-   "lanes": [
-    "quant"
-   ],
-   "score": 5,
-   "source": "arXiv 首投",
-   "tag": "other",
-   "title": "Predictable Output Harmonics When Key Quantization Breaks RoPE Shift Invariance",
-   "url": "https://arxiv.org/abs/2612.27635v1",
-   "version": "v1"
   },
   {
    "date": "2026-12-16",
@@ -15272,6 +16346,22 @@
   {
    "date": "2026-12-02",
    "event": "first",
+   "id": "2612.03803",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "sparse"
+   ],
+   "score": 5,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "STEM: Active Abductive Reasoning for Long-Horizon Sparse State Evolution via Spatio-Temporal Episodic Memory",
+   "url": "https://arxiv.org/abs/2612.03803v3",
+   "version": "v3"
+  },
+  {
+   "date": "2026-12-02",
+   "event": "first",
    "id": "2612.02983",
    "kind": "paper",
    "lanes": [
@@ -15645,7 +16735,22 @@
    "version": "v3"
   },
   {
-   "date": "2026-12-29",
+   "date": "2026-12-31",
+   "event": "release",
+   "id": "gh-dfc65aefb66651cd0fd4984c",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 4,
+   "source": "ModelEngine-Group/unified-cache-management",
+   "tag": "other",
+   "title": "ModelEngine-Group/unified-cache-management · 预发布 · nightly/0.11.0-release-20261231",
+   "url": "https://github.com/ModelEngine-Group/unified-cache-management/releases/tag/nightly/0.11.0-release-20261231",
+   "version": "nightly/0.11.0-release-20261231"
+  },
+  {
+   "date": "2026-12-31",
    "event": "release",
    "id": "gh-dc9926a7ebd50fdef9f7531e",
    "kind": "industry",
@@ -15655,9 +16760,347 @@
    "score": 4,
    "source": "LMCache/LMCache",
    "tag": "other",
-   "title": "LMCache/LMCache · 预发布 · nightly-rbln Nightly 2026-12-29 · Rebellions RBLN",
+   "title": "LMCache/LMCache · 预发布 · nightly-rbln Nightly 2026-12-31 · Rebellions RBLN",
    "url": "https://github.com/LMCache/LMCache/releases/tag/nightly-rbln",
    "version": "nightly-rbln"
+  },
+  {
+   "date": "2026-12-31",
+   "event": "release",
+   "id": "gh-6ba6853b418580c52377e44c",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 4,
+   "source": "LMCache/LMCache",
+   "tag": "other",
+   "title": "LMCache/LMCache · 预发布 · nightly Nightly 2026-12-31 · CUDA 13.0",
+   "url": "https://github.com/LMCache/LMCache/releases/tag/nightly",
+   "version": "nightly"
+  },
+  {
+   "date": "2026-12-31",
+   "event": "release",
+   "id": "gh-4dfa7cddc4e9a4f9ad227d5f",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 4,
+   "source": "ModelEngine-Group/unified-cache-management",
+   "tag": "other",
+   "title": "ModelEngine-Group/unified-cache-management · 发布版本 · v0.11.0",
+   "url": "https://github.com/ModelEngine-Group/unified-cache-management/releases/tag/v0.11.0",
+   "version": "v0.11.0"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "release",
+   "id": "gh-f0c1bf45ba30a4dd8c808b9d",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 4,
+   "source": "ModelEngine-Group/unified-cache-management",
+   "tag": "other",
+   "title": "ModelEngine-Group/unified-cache-management · 预发布 · nightly/develop-20261231",
+   "url": "https://github.com/ModelEngine-Group/unified-cache-management/releases/tag/nightly/develop-20261231",
+   "version": "nightly/develop-20261231"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "release",
+   "id": "gh-e6fdbc516069864b4856af5e",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 4,
+   "source": "LMCache/LMCache",
+   "tag": "other",
+   "title": "LMCache/LMCache · 发布版本 · v0.6.0-xpu Release v0.6.0 · Intel XPU (SYCL)",
+   "url": "https://github.com/LMCache/LMCache/releases/tag/v0.6.0-xpu",
+   "version": "v0.6.0-xpu"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "release",
+   "id": "gh-ad63c0b257f278046a54d41c",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 4,
+   "source": "LMCache/LMCache",
+   "tag": "other",
+   "title": "LMCache/LMCache · 发布版本 · v0.6.0-rbln Release v0.6.0 · Rebellions RBLN",
+   "url": "https://github.com/LMCache/LMCache/releases/tag/v0.6.0-rbln",
+   "version": "v0.6.0-rbln"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "release",
+   "id": "gh-8eaa309ce5a4eff12be4ab74",
+   "kind": "industry",
+   "lanes": [
+    "kv",
+    "infra"
+   ],
+   "score": 4,
+   "source": "kvcache-ai/Mooncake",
+   "tag": "other",
+   "title": "kvcache-ai/Mooncake · 预发布 · v0.3.15-pre2",
+   "url": "https://github.com/kvcache-ai/Mooncake/releases/tag/v0.3.15-pre2",
+   "version": "v0.3.15-pre2"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "release",
+   "id": "gh-8e980cbc51d0926a24805513",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 4,
+   "source": "ModelEngine-Group/unified-cache-management",
+   "tag": "other",
+   "title": "ModelEngine-Group/unified-cache-management · 预发布 · nightly/0.11.0-release-20261230",
+   "url": "https://github.com/ModelEngine-Group/unified-cache-management/releases/tag/nightly/0.11.0-release-20261230",
+   "version": "nightly/0.11.0-release-20261230"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "release",
+   "id": "gh-564705c7448c4278f57a048d",
+   "kind": "industry",
+   "lanes": [
+    "kv",
+    "quant",
+    "decode",
+    "infra"
+   ],
+   "score": 4,
+   "source": "LMCache/LMCache",
+   "tag": "other",
+   "title": "LMCache/LMCache · 发布版本 · v0.6.0",
+   "url": "https://github.com/LMCache/LMCache/releases/tag/v0.6.0",
+   "version": "v0.6.0"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "release",
+   "id": "gh-0f542669761155f0851d3a40",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 4,
+   "source": "LMCache/LMCache",
+   "tag": "other",
+   "title": "LMCache/LMCache · 发布版本 · v0.6.0-rocm-torch210 Release v0.6.0 · AMD ROCm 7.2.4 / torch 2.10.0 git3d3aa833 / cp312 / CXX11 ABI=1",
+   "url": "https://github.com/LMCache/LMCache/releases/tag/v0.6.0-rocm-torch210",
+   "version": "v0.6.0-rocm-torch210"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.49045",
+   "kind": "paper",
+   "lanes": [
+    "vision"
+   ],
+   "score": 4,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Video-as-Code: Compressing Videos into Executable Scene Programs",
+   "url": "https://arxiv.org/abs/2612.49045v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.48975",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 4,
+   "source": "arXiv 首投",
+   "tag": "direct",
+   "title": "Uncertainty-Guided Geo-Evidence Agentic Reranking for Ground-to-Satellite Geo-Localization with Limited Field of View",
+   "url": "https://arxiv.org/abs/2612.48975v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.48333",
+   "kind": "paper",
+   "lanes": [
+    "sparse"
+   ],
+   "score": 4,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "How Many Comparisons Does Self-Play Need? Sparse Tournaments for Preference Optimization",
+   "url": "https://arxiv.org/abs/2612.48333v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.47585",
+   "kind": "paper",
+   "lanes": [
+    "sparse"
+   ],
+   "score": 4,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Recovering Pruned MoEs by Adapting Expert Outputs",
+   "url": "https://arxiv.org/abs/2612.47585v1",
+   "version": "v1"
+  },
+  {
+   "compression_hint": true,
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.47560",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 4,
+   "source": "arXiv 首投",
+   "tag": "trained",
+   "title": "Preserving Action Supervision in Long Agent Trajectories with Summary--Witness Compression",
+   "url": "https://arxiv.org/abs/2612.47560v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "revision",
+   "id": "2611.33640",
+   "kind": "paper",
+   "lanes": [
+    "sparse"
+   ],
+   "score": 4,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "Sparse-to-Sparse Feature Learning for Cross-Layer Analysis and Steering",
+   "url": "https://arxiv.org/abs/2611.33640v2",
+   "version": "v2"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "revision",
+   "id": "2610.17623",
+   "kind": "paper",
+   "lanes": [
+    "sparse"
+   ],
+   "score": 4,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "RELAY: Selective Self-Distillation with Adaptive Teacher Retirement for Rubric-Based Reinforcement Learning",
+   "url": "https://arxiv.org/abs/2610.17623v4",
+   "version": "v4"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "revision",
+   "id": "2610.13285",
+   "kind": "paper",
+   "lanes": [
+    "sparse"
+   ],
+   "score": 4,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "BoundaryEvo: Data-Model Co-Evolution at the Capability Boundary for Long-Chain Reasoning Distillation",
+   "url": "https://arxiv.org/abs/2610.13285v2",
+   "version": "v2"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "revision",
+   "id": "2610.11063",
+   "kind": "paper",
+   "lanes": [
+    "linear"
+   ],
+   "score": 4,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "Emergent Inverse-Depth Scaling From Nonlinearity In Attention",
+   "url": "https://arxiv.org/abs/2610.11063v2",
+   "version": "v2"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "revision",
+   "id": "2609.03378",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "sparse"
+   ],
+   "score": 4,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "When Depth Hurts: Reliability-Aware Geometry Distillation for Depth-Free RGB-D Salient Object Detection",
+   "url": "https://arxiv.org/abs/2609.03378v2",
+   "version": "v2"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "revision",
+   "id": "2607.14807",
+   "kind": "paper",
+   "lanes": [
+    "quant",
+    "sparse"
+   ],
+   "score": 4,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "TAMF-VTON: Token-Wise Sparse Adaptation for Mask-Free Virtual Try-On",
+   "url": "https://arxiv.org/abs/2607.14807v4",
+   "version": "v4"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "revision",
+   "id": "2605.28889",
+   "kind": "paper",
+   "lanes": [
+    "kv",
+    "sparse"
+   ],
+   "score": 4,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "From Context Distillation to Latent Memory Management: Selecting and Activating Distilled Memories",
+   "url": "https://arxiv.org/abs/2605.28889v2",
+   "version": "v2"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "revision",
+   "id": "2605.22511",
+   "kind": "paper",
+   "lanes": [
+    "sparse"
+   ],
+   "score": 4,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "Search-E1: Self-Distillation Drives Self-Evolution in Search-Augmented Reasoning",
+   "url": "https://arxiv.org/abs/2605.22511v5",
+   "version": "v5"
   },
   {
    "date": "2026-12-29",
@@ -15673,6 +17116,21 @@
    "title": "ModelEngine-Group/unified-cache-management · 预发布 · nightly/0.11.0-release-20261229",
    "url": "https://github.com/ModelEngine-Group/unified-cache-management/releases/tag/nightly/0.11.0-release-20261229",
    "version": "nightly/0.11.0-release-20261229"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "release",
+   "id": "gh-cc1bfd8ef62ba1f34188cb74",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 4,
+   "source": "ModelEngine-Group/unified-cache-management",
+   "tag": "other",
+   "title": "ModelEngine-Group/unified-cache-management · 预发布 · nightly/develop-20261230",
+   "url": "https://github.com/ModelEngine-Group/unified-cache-management/releases/tag/nightly/develop-20261230",
+   "version": "nightly/develop-20261230"
   },
   {
    "date": "2026-12-29",
@@ -15693,21 +17151,6 @@
   {
    "date": "2026-12-29",
    "event": "release",
-   "id": "gh-6ba6853b418580c52377e44c",
-   "kind": "industry",
-   "lanes": [
-    "infra"
-   ],
-   "score": 4,
-   "source": "LMCache/LMCache",
-   "tag": "other",
-   "title": "LMCache/LMCache · 预发布 · nightly Nightly 2026-12-29 · CUDA 13.0",
-   "url": "https://github.com/LMCache/LMCache/releases/tag/nightly",
-   "version": "nightly"
-  },
-  {
-   "date": "2026-12-29",
-   "event": "release",
    "id": "gh-25ef11e9c7eb5f8f56dcba19",
    "kind": "industry",
    "lanes": [
@@ -15719,6 +17162,146 @@
    "title": "ModelEngine-Group/unified-cache-management · 预发布 · nightly/develop-20261229",
    "url": "https://github.com/ModelEngine-Group/unified-cache-management/releases/tag/nightly/develop-20261229",
    "version": "nightly/develop-20261229"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46935",
+   "kind": "paper",
+   "lanes": [
+    "sparse"
+   ],
+   "score": 4,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Diffusion Caching with Direct Displacement Calibration",
+   "url": "https://arxiv.org/abs/2612.46935v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46644",
+   "kind": "paper",
+   "lanes": [
+    "kv",
+    "sparse",
+    "decode"
+   ],
+   "score": 4,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Draft Sparse Attention for Parallel Speculative Decoding",
+   "url": "https://arxiv.org/abs/2612.46644v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46599",
+   "kind": "paper",
+   "lanes": [
+    "decode"
+   ],
+   "score": 4,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "DStream: Parallel Speculative Decoding with Streaming Target Features",
+   "url": "https://arxiv.org/abs/2612.46599v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46279",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 4,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Concentration Beyond Low-Price Opportunities: Evidence and Mitigation of LLM Agent-Induced EV Charging Co-Starting",
+   "url": "https://arxiv.org/abs/2612.46279v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "revision",
+   "id": "2610.21190",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "sparse"
+   ],
+   "score": 4,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "ControlFlow3D: Distilling Multi-View Knowledge into Latent Flow Matching for Point Cloud Upsampling",
+   "url": "https://arxiv.org/abs/2610.21190v3",
+   "version": "v3"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "revision",
+   "id": "2610.03372",
+   "kind": "paper",
+   "lanes": [
+    "sparse"
+   ],
+   "score": 4,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "SCAD: Structured Credit Assignment and Distillation for Long-Horizon Agents",
+   "url": "https://arxiv.org/abs/2610.03372v5",
+   "version": "v5"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "revision",
+   "id": "2605.04956",
+   "kind": "paper",
+   "lanes": [
+    "quant",
+    "infra"
+   ],
+   "score": 4,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "KernelBenchX: A Comprehensive Benchmark for Evaluating LLM-Generated GPU Kernels",
+   "url": "https://arxiv.org/abs/2605.04956v3",
+   "version": "v3"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "revision",
+   "id": "2410.09824",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 4,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "LLM-Based Multi-Agent Systems are Scalable Graph Generative Models",
+   "url": "https://arxiv.org/abs/2410.09824v7",
+   "version": "v7"
+  },
+  {
+   "date": "2026-12-28",
+   "event": "first",
+   "id": "2612.45554",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "sparse"
+   ],
+   "score": 4,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "OrderAlign: What Does Reasoning Distillation Actually Transfer in No-Reference Image Quality Assessment?",
+   "url": "https://arxiv.org/abs/2612.45554v1",
+   "version": "v1"
   },
   {
    "date": "2026-12-28",
@@ -15868,6 +17451,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 4,
    "source": "ModelEngine-Group/unified-cache-management",
    "tag": "other",
@@ -15883,6 +17467,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 4,
    "source": "ModelEngine-Group/unified-cache-management",
    "tag": "other",
@@ -16005,6 +17590,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 4,
    "source": "ModelEngine-Group/unified-cache-management",
    "tag": "other",
@@ -16035,6 +17621,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 4,
    "source": "ModelEngine-Group/unified-cache-management",
    "tag": "other",
@@ -16815,21 +18402,6 @@
   {
    "date": "2026-12-22",
    "event": "revision",
-   "id": "2610.03372",
-   "kind": "paper",
-   "lanes": [
-    "sparse"
-   ],
-   "score": 4,
-   "source": "arXiv 修订",
-   "tag": "other",
-   "title": "SCAD: Structured Credit Assignment and Distillation for Long-Horizon Agents",
-   "url": "https://arxiv.org/abs/2610.03372v4",
-   "version": "v4"
-  },
-  {
-   "date": "2026-12-22",
-   "event": "revision",
    "id": "2609.35760",
    "kind": "paper",
    "lanes": [
@@ -17014,6 +18586,7 @@
    "version": "v2"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-21",
    "event": "revision",
    "id": "2609.15800",
@@ -17027,21 +18600,6 @@
    "title": "Navigating Sparse Evidence: Agentic Visual RAG via Explicit Context Selection and Consolidation",
    "url": "https://arxiv.org/abs/2609.15800v2",
    "version": "v2"
-  },
-  {
-   "date": "2026-12-21",
-   "event": "revision",
-   "id": "2605.22511",
-   "kind": "paper",
-   "lanes": [
-    "sparse"
-   ],
-   "score": 4,
-   "source": "arXiv 修订",
-   "tag": "other",
-   "title": "Search-E1: Self-Distillation Drives Self-Evolution in Search-Augmented Reasoning",
-   "url": "https://arxiv.org/abs/2605.22511v4",
-   "version": "v4"
   },
   {
    "date": "2026-12-21",
@@ -17086,22 +18644,6 @@
    "tag": "other",
    "title": "GazeLens for Efficient Egocentric Video Question Answering with Simple Gaze-Driven Adaptive Token Reduction",
    "url": "https://arxiv.org/abs/2610.28502v2",
-   "version": "v2"
-  },
-  {
-   "date": "2026-12-20",
-   "event": "revision",
-   "id": "2610.21190",
-   "kind": "paper",
-   "lanes": [
-    "vision",
-    "sparse"
-   ],
-   "score": 4,
-   "source": "arXiv 修订",
-   "tag": "other",
-   "title": "ControlFlow3D: Distilling Multi-View Knowledge into Latent Flow Matching for Point Cloud Upsampling",
-   "url": "https://arxiv.org/abs/2610.21190v2",
    "version": "v2"
   },
   {
@@ -17551,6 +19093,21 @@
    "title": "LMCache/LMCache · 预发布 · v0.6.0rc2-rocm-torch210 Release v0.6.0rc2 · AMD ROCm 7.2.4 / torch 2.10.0 git3d3aa833 / cp312 / CXX11 ABI=1",
    "url": "https://github.com/LMCache/LMCache/releases/tag/v0.6.0rc2-rocm-torch210",
    "version": "v0.6.0rc2-rocm-torch210"
+  },
+  {
+   "date": "2026-12-16",
+   "event": "first",
+   "id": "2612.27635",
+   "kind": "paper",
+   "lanes": [
+    "quant"
+   ],
+   "score": 4,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Predictable Output Harmonics When Key Quantization Breaks RoPE Shift Invariance",
+   "url": "https://arxiv.org/abs/2612.27635v2",
+   "version": "v2"
   },
   {
    "date": "2026-12-16",
@@ -18450,22 +20007,6 @@
   {
    "date": "2026-12-09",
    "event": "revision",
-   "id": "2607.14807",
-   "kind": "paper",
-   "lanes": [
-    "quant",
-    "sparse"
-   ],
-   "score": 4,
-   "source": "arXiv 修订",
-   "tag": "other",
-   "title": "TAMF-VTON: Token-Wise Sparse Adaptation for Mask-Free Virtual Try-On",
-   "url": "https://arxiv.org/abs/2607.14807v3",
-   "version": "v3"
-  },
-  {
-   "date": "2026-12-09",
-   "event": "revision",
    "id": "2606.14346",
    "kind": "paper",
    "lanes": [
@@ -18723,6 +20264,7 @@
    "version": "v1"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-07",
    "event": "first",
    "id": "2612.11310",
@@ -19203,6 +20745,7 @@
    "version": "v1"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-03",
    "event": "first",
    "id": "2612.05132",
@@ -19355,22 +20898,6 @@
    "title": "LMCache/LMCache · 发布版本 · v0.5.9-rocm-torch210 Release v0.5.9 · AMD ROCm 7.2.4 / torch 2.10.0 git3d3aa833 / cp312 / CXX11 ABI=1",
    "url": "https://github.com/LMCache/LMCache/releases/tag/v0.5.9-rocm-torch210",
    "version": "v0.5.9-rocm-torch210"
-  },
-  {
-   "date": "2026-12-02",
-   "event": "first",
-   "id": "2612.03803",
-   "kind": "paper",
-   "lanes": [
-    "vision",
-    "sparse"
-   ],
-   "score": 4,
-   "source": "arXiv 首投",
-   "tag": "other",
-   "title": "STEM: Active Abductive Reasoning for Long-Horizon Sparse State Evolution via Spatio-Temporal Episodic Memory",
-   "url": "https://arxiv.org/abs/2612.03803v2",
-   "version": "v2"
   },
   {
    "date": "2026-12-02",
@@ -19716,6 +21243,439 @@
    "version": "v5"
   },
   {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.48936",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 3,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "ProtoGuard: Safe and Token-Efficient LLM Agent Interaction Through Formal Protocols",
+   "url": "https://arxiv.org/abs/2612.48936v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.48259",
+   "kind": "paper",
+   "lanes": [
+    "quant"
+   ],
+   "score": 3,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Survivors: Coalitions, Brokers, and Double Agents in LLM Gameplay",
+   "url": "https://arxiv.org/abs/2612.48259v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.48137",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 3,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "AgentSession: A Session Protocol for Low-Overhead LLM Agent Serving",
+   "url": "https://arxiv.org/abs/2612.48137v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.48025",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 3,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Toward Efficient LLM Agents for Emulator-Based Network Experiment Automation",
+   "url": "https://arxiv.org/abs/2612.48025v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.47931",
+   "kind": "paper",
+   "lanes": [
+    "quant"
+   ],
+   "score": 3,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Persian Half-Spaces Expose Answer Instability and Tokenization Sensitivity in Language Models",
+   "url": "https://arxiv.org/abs/2612.47931v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.47899",
+   "kind": "paper",
+   "lanes": [
+    "decode",
+    "agent"
+   ],
+   "score": 3,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "When to Skip the Target in LLM Agents: Reversibility-Aware Speculative Cascade for Tool Execution",
+   "url": "https://arxiv.org/abs/2612.47899v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.47830",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 3,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "A Stitch in Time: Can Small Models Catch LLM Agent Errors Before They Become Failures?",
+   "url": "https://arxiv.org/abs/2612.47830v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.47735",
+   "kind": "paper",
+   "lanes": [
+    "vision"
+   ],
+   "score": 3,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "SingVL-S1: Unified Multimodal Decision Models with Efficient Shared-Prefix Parallel Inference",
+   "url": "https://arxiv.org/abs/2612.47735v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.47719",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 3,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "LLM Agents Recover from Silent Tool Failures When Told or When They Know Better",
+   "url": "https://arxiv.org/abs/2612.47719v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.47705",
+   "kind": "paper",
+   "lanes": [
+    "infra"
+   ],
+   "score": 3,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Toward Reliable RAN and Unthrottled LLM Serving for AI-and-RAN",
+   "url": "https://arxiv.org/abs/2612.47705v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "revision",
+   "id": "2607.28848",
+   "kind": "paper",
+   "lanes": [
+    "infra"
+   ],
+   "score": 3,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "DeltaServe: Host-Agnostic Co-Serving of Inference and Fine-Tuning for LLMs",
+   "url": "https://arxiv.org/abs/2607.28848v2",
+   "version": "v2"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "revision",
+   "id": "2605.11856",
+   "kind": "paper",
+   "lanes": [
+    "vision"
+   ],
+   "score": 3,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "UniVLR: Unifying Text and Vision in Visual Latent Reasoning for Multimodal LLMs",
+   "url": "https://arxiv.org/abs/2605.11856v2",
+   "version": "v2"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "revision",
+   "id": "2602.11348",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 3,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "AgentNoiseBench: Benchmarking Robustness of Tool-Using LLM Agents Under Noisy Condition",
+   "url": "https://arxiv.org/abs/2602.11348v4",
+   "version": "v4"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "revision",
+   "id": "2602.06470",
+   "kind": "paper",
+   "lanes": [
+    "sparse"
+   ],
+   "score": 3,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "Improve Large Language Model Systems with User Logs",
+   "url": "https://arxiv.org/abs/2602.06470v5",
+   "version": "v5"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.47240",
+   "kind": "paper",
+   "lanes": [
+    "linear",
+    "kv",
+    "quant",
+    "sparse",
+    "decode"
+   ],
+   "score": 3,
+   "source": "Hugging Face Daily Papers",
+   "tag": "other",
+   "title": "Dory2.0 4B: A Looped Language Model That Teaches Itself",
+   "url": "https://arxiv.org/abs/2612.47240",
+   "version": ""
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.47121",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 3,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Democratizing AI Safety Training: A Framework for Federated Inference Guardrail Deployed on Language Models",
+   "url": "https://arxiv.org/abs/2612.47121v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.47016",
+   "kind": "paper",
+   "lanes": [
+    "vision"
+   ],
+   "score": 3,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Bounded Visual-Token Memory for Streaming VLMs: Structural Priors, Granularity, and Readout Dilution",
+   "url": "https://arxiv.org/abs/2612.47016v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46746",
+   "kind": "paper",
+   "lanes": [
+    "sparse"
+   ],
+   "score": 3,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "LossSlice: Decoupling Context Access from Token Updates in Shared-KV Transformers",
+   "url": "https://arxiv.org/abs/2612.46746v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46481",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 3,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "DistriMend: LLM Agents for Runtime Repair of Distributed Computing Services in Orbit",
+   "url": "https://arxiv.org/abs/2612.46481v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46477",
+   "kind": "paper",
+   "lanes": [
+    "vision"
+   ],
+   "score": 3,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "When the Gate Does Not Gate: Bounded Memory Injection with Normalized Direction for Vision-Language-Action Models",
+   "url": "https://arxiv.org/abs/2612.46477v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46239",
+   "kind": "paper",
+   "lanes": [
+    "kv",
+    "agent",
+    "infra"
+   ],
+   "score": 3,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Cast: Locality-Aware Co-location for Efficient Multi-Agent LLM Serving",
+   "url": "https://arxiv.org/abs/2612.46239v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46157",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "sparse"
+   ],
+   "score": 3,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "VISPO: Verification-State-Aware Policy Optimization for Reliable Multimodal Reasoning",
+   "url": "https://arxiv.org/abs/2612.46157v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "revision",
+   "id": "2609.26300",
+   "kind": "paper",
+   "lanes": [
+    "kv",
+    "sparse",
+    "infra"
+   ],
+   "score": 3,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "CompKV: Compensation-Aware KV Selection for Long-Context LLM Inference",
+   "url": "https://arxiv.org/abs/2609.26300v2",
+   "version": "v2"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "revision",
+   "id": "2609.19138",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 3,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "In-Context Robot Learning with VLM Agents",
+   "url": "https://arxiv.org/abs/2609.19138v2",
+   "version": "v2"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "revision",
+   "id": "2609.00868",
+   "kind": "paper",
+   "lanes": [
+    "vision"
+   ],
+   "score": 3,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "Vision-Language Models Hallucinate Objects by Misreading Real Ones",
+   "url": "https://arxiv.org/abs/2609.00868v2",
+   "version": "v2"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "revision",
+   "id": "2605.23918",
+   "kind": "paper",
+   "lanes": [
+    "infra"
+   ],
+   "score": 3,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "The Model Parking Tax: Configuration-Induced Idle Power in GPU LLM Inference Serving",
+   "url": "https://arxiv.org/abs/2605.23918v3",
+   "version": "v3"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "revision",
+   "id": "2605.05899",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "infra"
+   ],
+   "score": 3,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "VisMMOE: Exploiting Visual-Expert Affinity for Efficient Visual-Language MoE Offloading",
+   "url": "https://arxiv.org/abs/2605.05899v3",
+   "version": "v3"
+  },
+  {
+   "date": "2026-12-28",
+   "event": "first",
+   "id": "2612.45377",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "quant",
+    "decode"
+   ],
+   "score": 3,
+   "source": "Hugging Face Daily Papers",
+   "tag": "other",
+   "title": "PodeRUA: Pointing and Coding Turn Small VLMs into Robot-Use Agents",
+   "url": "https://arxiv.org/abs/2612.45377",
+   "version": ""
+  },
+  {
    "date": "2026-12-28",
    "event": "first",
    "id": "2612.44878",
@@ -19983,22 +21943,6 @@
    "title": "Omni-Flow: A Decoupled Inference Framework for Compound Multimodal Models",
    "url": "https://arxiv.org/abs/2606.31093v3",
    "version": "v3"
-  },
-  {
-   "date": "2026-12-27",
-   "event": "revision",
-   "id": "2605.05899",
-   "kind": "paper",
-   "lanes": [
-    "vision",
-    "sparse"
-   ],
-   "score": 3,
-   "source": "arXiv 修订",
-   "tag": "other",
-   "title": "VisMMOE: Exploiting Visual-Expert Affinity for Efficient Visual-Language MoE Offloading",
-   "url": "https://arxiv.org/abs/2605.05899v2",
-   "version": "v2"
   },
   {
    "date": "2026-12-27",
@@ -20487,21 +22431,6 @@
    "version": "v2"
   },
   {
-   "date": "2026-12-24",
-   "event": "revision",
-   "id": "2602.06470",
-   "kind": "paper",
-   "lanes": [
-    "sparse"
-   ],
-   "score": 3,
-   "source": "arXiv 修订",
-   "tag": "other",
-   "title": "Improve Large Language Model Systems with User Logs",
-   "url": "https://arxiv.org/abs/2602.06470v4",
-   "version": "v4"
-  },
-  {
    "date": "2026-12-23",
    "event": "first",
    "id": "2612.41522",
@@ -20723,6 +22652,7 @@
    "version": "v1.0.1"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-22",
    "event": "first",
    "id": "2612.40781",
@@ -21703,6 +23633,7 @@
    "version": "v1"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-18",
    "event": "revision",
    "id": "2609.34565",
@@ -23456,6 +25387,7 @@
    "version": "v2"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-10",
    "event": "revision",
    "id": "2602.07092",
@@ -23594,6 +25526,7 @@
    "version": "v1"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-09",
    "event": "revision",
    "id": "2611.35270",
@@ -23879,6 +25812,7 @@
    "version": "v1"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-08",
    "event": "first",
    "id": "2612.12436",
@@ -23895,6 +25829,7 @@
    "version": "v3"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-08",
    "event": "revision",
    "id": "2611.41874",
@@ -24408,6 +26343,7 @@
    "version": "v2"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-04",
    "event": "first",
    "id": "2612.08291",
@@ -24926,6 +26862,7 @@
    "version": "v1"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-02",
    "event": "first",
    "id": "2612.04608",
@@ -25339,8 +27276,8 @@
    "source": "arXiv 首投",
    "tag": "other",
    "title": "Seeing Hurricane Damage Before It Happens: Multimodal GeoAI for Street-Level Prediction and Visualization",
-   "url": "https://arxiv.org/abs/2612.00626v1",
-   "version": "v1"
+   "url": "https://arxiv.org/abs/2612.00626v2",
+   "version": "v2"
   },
   {
    "date": "2026-12-01",
@@ -25405,6 +27342,7 @@
    "version": "v2"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-01",
    "event": "revision",
    "id": "2609.28585",
@@ -25451,6 +27389,222 @@
    "version": "v2"
   },
   {
+   "date": "2026-12-31",
+   "event": "release",
+   "id": "gh-4c090e9ede49089e49e2572e",
+   "kind": "industry",
+   "lanes": [
+    "infra",
+    "vision",
+    "kv",
+    "decode"
+   ],
+   "score": 2,
+   "source": "vllm-project/vllm-omni",
+   "tag": "other",
+   "title": "vllm-project/vllm-omni · 发布版本 · v0.36.0",
+   "url": "https://github.com/vllm-project/vllm-omni/releases/tag/v0.36.0",
+   "version": "v0.36.0"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "release",
+   "id": "gh-1252359853813b7f137f5a02",
+   "kind": "industry",
+   "lanes": [
+    "infra",
+    "sparse"
+   ],
+   "score": 2,
+   "source": "vllm-project/vllm-ascend",
+   "tag": "other",
+   "title": "vllm-project/vllm-ascend · 预发布 · v0.35.0rc2",
+   "url": "https://github.com/vllm-project/vllm-ascend/releases/tag/v0.35.0rc2",
+   "version": "v0.35.0rc2"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.49102",
+   "kind": "paper",
+   "lanes": [
+    "sparse"
+   ],
+   "score": 2,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Understanding Hidden-State Structure for Latent Communication in Multi-Agent LLMs",
+   "url": "https://arxiv.org/abs/2612.49102v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.48435",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 2,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Context-Aware LLM Agents as World-to-Game Bridges for Solving Open Games",
+   "url": "https://arxiv.org/abs/2612.48435v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.48433",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 2,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Can LLM agents collaborate rationally under a budget?",
+   "url": "https://arxiv.org/abs/2612.48433v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.48376",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 2,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Survival of the Strongest? Power, Institutions, and Communication in Societies of LLM Agents",
+   "url": "https://arxiv.org/abs/2612.48376v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.48121",
+   "kind": "paper",
+   "lanes": [
+    "infra"
+   ],
+   "score": 2,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Reasoning-Privileged Answer-First Tuning: Zero-Decode Language Models for Efficient Decision Tasks",
+   "url": "https://arxiv.org/abs/2612.48121v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.47983",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "sparse"
+   ],
+   "score": 2,
+   "source": "arXiv 首投",
+   "tag": "trained",
+   "title": "Does Zooming In Move the Camera? Testing the Focal-Length Invariance of Metric Spatial Answers in Vision-Language Models",
+   "url": "https://arxiv.org/abs/2612.47983v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.47964",
+   "kind": "paper",
+   "lanes": [
+    "infra"
+   ],
+   "score": 2,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "GenNova: Compute--State Disaggregation for Efficient LLM Serving",
+   "url": "https://arxiv.org/abs/2612.47964v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "revision",
+   "id": "2611.39889",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 2,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "Beyond Trip Completion: Evaluating User Experience with LLM Driving Agents in Dynamic Cities",
+   "url": "https://arxiv.org/abs/2611.39889v2",
+   "version": "v2"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "revision",
+   "id": "2609.00658",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "sparse"
+   ],
+   "score": 2,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "Teaching Vision-Language Models to Use the Scale They Are Given: Label-Free Equivariance Training for Metric Physical Reasoning",
+   "url": "https://arxiv.org/abs/2609.00658v5",
+   "version": "v5"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "revision",
+   "id": "2604.24198",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 2,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "Rewarding the Scientific Process: Process-Level Reward Modeling for Agentic Data Analysis",
+   "url": "https://arxiv.org/abs/2604.24198v3",
+   "version": "v3"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "revision",
+   "id": "2604.04780",
+   "kind": "paper",
+   "lanes": [
+    "vision"
+   ],
+   "score": 2,
+   "source": "arXiv 修订",
+   "tag": "trained",
+   "title": "CLEAR: Unlocking Generative Potential for Degraded Image Understanding in Unified Multimodal Models",
+   "url": "https://arxiv.org/abs/2604.04780v4",
+   "version": "v4"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "revision",
+   "id": "2603.02929",
+   "kind": "paper",
+   "lanes": [
+    "vision"
+   ],
+   "score": 2,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "TRACE: Task-Adaptive Reasoning and Representation Learning for Universal Multimodal Retrieval",
+   "url": "https://arxiv.org/abs/2603.02929v3",
+   "version": "v3"
+  },
+  {
    "date": "2026-12-29",
    "event": "news",
    "id": "feed-3ee7af849234569cd4211206",
@@ -25467,6 +27621,207 @@
    "version": ""
   },
   {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.47273",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "sparse"
+   ],
+   "score": 2,
+   "source": "arXiv 首投",
+   "tag": "trained",
+   "title": "View-to-Reason: Endowing Unified Multimodal Models with 3D Geometric Awareness",
+   "url": "https://arxiv.org/abs/2612.47273v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.47241",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "sparse"
+   ],
+   "score": 2,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "GC-CLIP: Deriving the Contrastive Score from a Learned Gaussian Coupling for Medical Vision-Language Models",
+   "url": "https://arxiv.org/abs/2612.47241v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46826",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "sparse"
+   ],
+   "score": 2,
+   "source": "arXiv 首投",
+   "tag": "trained",
+   "title": "TopoBound: From Pixel Proximity to Path Topology for Vision-Language Reasoning on Dense Maps",
+   "url": "https://arxiv.org/abs/2612.46826v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46719",
+   "kind": "paper",
+   "lanes": [
+    "sparse"
+   ],
+   "score": 2,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "When Do LLM Agents Reproduce Human Social Structure? An Identifiability Audit of Generative Social Simulators",
+   "url": "https://arxiv.org/abs/2612.46719v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46632",
+   "kind": "paper",
+   "lanes": [
+    "sparse"
+   ],
+   "score": 2,
+   "source": "Hugging Face Daily Papers",
+   "tag": "other",
+   "title": "FlashLVSM: A Constant-Time View-Synthesis Transformer",
+   "url": "https://arxiv.org/abs/2612.46632",
+   "version": ""
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46468",
+   "kind": "paper",
+   "lanes": [
+    "decode",
+    "agent"
+   ],
+   "score": 2,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Agentic IoT Benchmarking Through End-to-End Evaluation of Small-Large Model Collaboration",
+   "url": "https://arxiv.org/abs/2612.46468v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46283",
+   "kind": "paper",
+   "lanes": [
+    "decode"
+   ],
+   "score": 2,
+   "source": "Hugging Face Daily Papers",
+   "tag": "other",
+   "title": "Instant-RUA: Less Reasoning through Skill and Program Reuse",
+   "url": "https://arxiv.org/abs/2612.46283",
+   "version": ""
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46054",
+   "kind": "paper",
+   "lanes": [
+    "vision"
+   ],
+   "score": 2,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Learning to Verify: A Counterfactual-Guided Dual-Loop Agent Framework for Multimodal Hallucination Mitigation",
+   "url": "https://arxiv.org/abs/2612.46054v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.45943",
+   "kind": "paper",
+   "lanes": [
+    "kv",
+    "decode",
+    "agent"
+   ],
+   "score": 2,
+   "source": "Hugging Face Daily Papers",
+   "tag": "trained",
+   "title": "MemGist: Towards Autonomous Hybrid Memory for Large Language Models",
+   "url": "https://arxiv.org/abs/2612.45943",
+   "version": ""
+  },
+  {
+   "date": "2026-12-29",
+   "event": "revision",
+   "id": "2609.32424",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 2,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "CyberClear: A Benchmark for LLM Agent Systems on APT Attack Chain Provenance",
+   "url": "https://arxiv.org/abs/2609.32424v3",
+   "version": "v3"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "revision",
+   "id": "2608.01260",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 2,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "Is Serving-Time Language-Model Inference Necessary for Recommendation? Evidence from Generative and Agentic Settings",
+   "url": "https://arxiv.org/abs/2608.01260v3",
+   "version": "v3"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "revision",
+   "id": "2603.11975",
+   "kind": "paper",
+   "lanes": [
+    "vision"
+   ],
+   "score": 2,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "HomeSafe-Bench: Evaluating Vision-Language Models on Unsafe Action Detection for Embodied Agents in Household Scenarios",
+   "url": "https://arxiv.org/abs/2603.11975v3",
+   "version": "v3"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "revision",
+   "id": "2510.04246",
+   "kind": "paper",
+   "lanes": [
+    "vision"
+   ],
+   "score": 2,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "ContextVLA: Vision-Language-Action Model with Amortized Multi-Frame Context",
+   "url": "https://arxiv.org/abs/2510.04246v3",
+   "version": "v3"
+  },
+  {
    "date": "2026-12-28",
    "event": "news",
    "id": "feed-c4a5622fce6812745f51d23f",
@@ -25481,6 +27836,36 @@
    "title": "From Vendor Forks to Native Plugins: Inside vLLM Ascend's Plugin Architecture and Evolution",
    "url": "https://vllm.ai/blog/2026-12-28-vllm-ascend-hardware-plugin",
    "version": ""
+  },
+  {
+   "date": "2026-12-28",
+   "event": "first",
+   "id": "2612.45611",
+   "kind": "paper",
+   "lanes": [
+    "infra"
+   ],
+   "score": 2,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Aevum: Accurate and Scalable Verification of LLM Inference via Deterministic Replay",
+   "url": "https://arxiv.org/abs/2612.45611v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-28",
+   "event": "first",
+   "id": "2612.45585",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 2,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "From Segmentation to Downstream Tasks: Agentic 3D Segmentation, Refinement, and Application in 3D Slicer",
+   "url": "https://arxiv.org/abs/2612.45585v1",
+   "version": "v1"
   },
   {
    "date": "2026-12-28",
@@ -25575,7 +27960,7 @@
   {
    "date": "2026-12-28",
    "event": "revision",
-   "id": "2609.32424",
+   "id": "2605.22102",
    "kind": "paper",
    "lanes": [
     "agent"
@@ -25583,9 +27968,9 @@
    "score": 2,
    "source": "arXiv 修订",
    "tag": "other",
-   "title": "CyberClear: A Benchmark for LLM Agent Systems on APT Attack Chain Provenance",
-   "url": "https://arxiv.org/abs/2609.32424v2",
-   "version": "v2"
+   "title": "ExComm: Exploration-Stage Communication for Error-Resilient Agentic Test-Time Scaling",
+   "url": "https://arxiv.org/abs/2605.22102v3",
+   "version": "v3"
   },
   {
    "date": "2026-12-28",
@@ -25850,22 +28235,6 @@
   {
    "date": "2026-12-26",
    "event": "revision",
-   "id": "2609.00658",
-   "kind": "paper",
-   "lanes": [
-    "vision",
-    "sparse"
-   ],
-   "score": 2,
-   "source": "arXiv 修订",
-   "tag": "trained",
-   "title": "Teaching Vision-Language Models to Use the Scale They Are Given: Label-Free Equivariance Training for Metric Physical Reasoning",
-   "url": "https://arxiv.org/abs/2609.00658v4",
-   "version": "v4"
-  },
-  {
-   "date": "2026-12-26",
-   "event": "revision",
    "id": "2602.20156",
    "kind": "paper",
    "lanes": [
@@ -25997,8 +28366,8 @@
    "source": "arXiv 首投",
    "tag": "other",
    "title": "PanPipe: Generalized Sequence Pipeline Parallelism across Attention Mechanisms for Long-Context LLM Training",
-   "url": "https://arxiv.org/abs/2612.40826v1",
-   "version": "v1"
+   "url": "https://arxiv.org/abs/2612.40826v2",
+   "version": "v2"
   },
   {
    "date": "2026-12-24",
@@ -26383,21 +28752,6 @@
    "title": "Differentiable Mixture-of-Agents Incentivizes Swarm Intelligence of Large Language Models",
    "url": "https://arxiv.org/abs/2605.15706v5",
    "version": "v5"
-  },
-  {
-   "date": "2026-12-23",
-   "event": "revision",
-   "id": "2602.11348",
-   "kind": "paper",
-   "lanes": [
-    "agent"
-   ],
-   "score": 2,
-   "source": "arXiv 修订",
-   "tag": "other",
-   "title": "AgentNoiseBench: Benchmarking Robustness of Tool-Using LLM Agents Under Noisy Condition",
-   "url": "https://arxiv.org/abs/2602.11348v3",
-   "version": "v3"
   },
   {
    "date": "2026-12-22",
@@ -26827,6 +29181,7 @@
    "version": "v2"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-21",
    "event": "first",
    "id": "2612.34056",
@@ -26917,8 +29272,8 @@
    "source": "arXiv 首投",
    "tag": "trained",
    "title": "SingVL: Strengthening and Unifying Specialist Capabilities in Vision-Language Models",
-   "url": "https://arxiv.org/abs/2612.33738v1",
-   "version": "v1"
+   "url": "https://arxiv.org/abs/2612.33738v2",
+   "version": "v2"
   },
   {
    "date": "2026-12-20",
@@ -27151,21 +29506,6 @@
   {
    "date": "2026-12-20",
    "event": "revision",
-   "id": "2510.04246",
-   "kind": "paper",
-   "lanes": [
-    "vision"
-   ],
-   "score": 2,
-   "source": "arXiv 修订",
-   "tag": "other",
-   "title": "ContextVLA: Vision-Language-Action Model with Amortized Multi-Frame Context",
-   "url": "https://arxiv.org/abs/2510.04246v2",
-   "version": "v2"
-  },
-  {
-   "date": "2026-12-20",
-   "event": "revision",
    "id": "2412.01256",
    "kind": "paper",
    "lanes": [
@@ -27300,6 +29640,21 @@
    "title": "Not Every Change Matters: Selective Visual Alignment in Multimodal Large Language Models",
    "url": "https://arxiv.org/abs/2612.31919v1",
    "version": "v1"
+  },
+  {
+   "date": "2026-12-19",
+   "event": "first",
+   "id": "2612.28931",
+   "kind": "paper",
+   "lanes": [
+    "vision"
+   ],
+   "score": 2,
+   "source": "Hugging Face Daily Papers",
+   "tag": "other",
+   "title": "InMem: Your VLM Already Knows What to Remember in Streaming Video",
+   "url": "https://arxiv.org/abs/2612.28931",
+   "version": ""
   },
   {
    "date": "2026-12-19",
@@ -29533,9 +31888,9 @@
    "score": 2,
    "source": "arXiv 首投",
    "tag": "other",
-   "title": "Different Strokes for Different Folks: Memory Transformation Routing for LLM Agents",
-   "url": "https://arxiv.org/abs/2612.10320v1",
-   "version": "v1"
+   "title": "One View Does Not Fit All: Adaptive Memory Transformation Routing for LLM Agents",
+   "url": "https://arxiv.org/abs/2612.10320v2",
+   "version": "v2"
   },
   {
    "date": "2026-12-07",
@@ -29628,8 +31983,8 @@
    "source": "arXiv 首投",
    "tag": "trained",
    "title": "Learned Hindsight Credit Assignment for Long-Horizon LLM Agents",
-   "url": "https://arxiv.org/abs/2612.09361v1",
-   "version": "v1"
+   "url": "https://arxiv.org/abs/2612.09361v2",
+   "version": "v2"
   },
   {
    "date": "2026-12-06",
@@ -29647,21 +32002,6 @@
    "title": "A Self-Hosted, Time-Budgeted Agent for Lean Proof Refactoring with an Open-Weight Model",
    "url": "https://arxiv.org/abs/2611.41820v2",
    "version": "v2"
-  },
-  {
-   "date": "2026-12-06",
-   "event": "revision",
-   "id": "2604.04780",
-   "kind": "paper",
-   "lanes": [
-    "vision"
-   ],
-   "score": 2,
-   "source": "arXiv 修订",
-   "tag": "trained",
-   "title": "CLEAR: Unlocking Generative Potential for Degraded Image Understanding in Unified Multimodal Models",
-   "url": "https://arxiv.org/abs/2604.04780v3",
-   "version": "v3"
   },
   {
    "date": "2026-12-05",
@@ -29850,8 +32190,8 @@
    "source": "arXiv 首投",
    "tag": "other",
    "title": "Fused Multi-Latent Reasoning: Unified Multimodal Reasoning in Latent Space",
-   "url": "https://arxiv.org/abs/2612.07173v3",
-   "version": "v3"
+   "url": "https://arxiv.org/abs/2612.07173v4",
+   "version": "v4"
   },
   {
    "date": "2026-12-04",
@@ -29946,21 +32286,6 @@
    "title": "DeltaFlow: Extending Systolic Arrays from GEMM to Gated DeltaNet Attention",
    "url": "https://arxiv.org/abs/2612.06791v1",
    "version": "v1"
-  },
-  {
-   "date": "2026-12-04",
-   "event": "revision",
-   "id": "2605.22102",
-   "kind": "paper",
-   "lanes": [
-    "agent"
-   ],
-   "score": 2,
-   "source": "arXiv 修订",
-   "tag": "other",
-   "title": "ExComm: Exploration-Stage Communication for Error-Resilient Agentic Test-Time Scaling",
-   "url": "https://arxiv.org/abs/2605.22102v2",
-   "version": "v2"
   },
   {
    "date": "2026-12-04",
@@ -30822,6 +33147,185 @@
    "version": "v2"
   },
   {
+   "date": "2026-12-30",
+   "event": "release",
+   "id": "gh-810a3ad9caf96a87696fb644",
+   "kind": "industry",
+   "lanes": [
+    "infra",
+    "linear",
+    "decode"
+   ],
+   "score": 1,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13812",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13812",
+   "version": "b13812"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.49100",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "agent",
+    "infra"
+   ],
+   "score": 1,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "RestoreJev: Learning Agentic Image Restoration with System One Decisions",
+   "url": "https://arxiv.org/abs/2612.49100v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.48839",
+   "kind": "paper",
+   "lanes": [
+    "kv",
+    "quant",
+    "decode",
+    "infra"
+   ],
+   "score": 1,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "InvariKV: A Fast, Bit-Reproducible Inference System for Long Reasoning Chains",
+   "url": "https://arxiv.org/abs/2612.48839v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.48608",
+   "kind": "paper",
+   "lanes": [
+    "vision"
+   ],
+   "score": 1,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "SPINE: A 3D-Stacked, Private Near-Memory Architecture for On-Robot Multi-Rate VLA Inference",
+   "url": "https://arxiv.org/abs/2612.48608v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.48111",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 1,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Coverage Is Not Credit: Auditing Tool-Use Decisions and Text Planning in Agentic Reinforcement Learning",
+   "url": "https://arxiv.org/abs/2612.48111v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.48085",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "quant",
+    "sparse"
+   ],
+   "score": 1,
+   "source": "Hugging Face Daily Papers",
+   "tag": "other",
+   "title": "WeaveWAM: Weaving Public Human and Robotic Data into a Causal World Action Model",
+   "url": "https://arxiv.org/abs/2612.48085",
+   "version": ""
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.48064",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 1,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "When Does a Tool-Using Agent Probe Again? A Falsifiable Black-Box Test of Circuit-Breaker Behavior in a Single-Configuration Pilot",
+   "url": "https://arxiv.org/abs/2612.48064v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.47987",
+   "kind": "paper",
+   "lanes": [
+    "linear",
+    "kv",
+    "sparse",
+    "infra"
+   ],
+   "score": 1,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "GhostCake: Your GPU Doesn't Need the Recurrent State",
+   "url": "https://arxiv.org/abs/2612.47987v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.47942",
+   "kind": "paper",
+   "lanes": [
+    "sparse"
+   ],
+   "score": 1,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "ReTempo: Deadline-Aware RAG Serving with Shared Retrieval over Evolving Knowledge Bases",
+   "url": "https://arxiv.org/abs/2612.47942v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.47674",
+   "kind": "paper",
+   "lanes": [
+    "kv",
+    "quant",
+    "agent"
+   ],
+   "score": 1,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Elastic Unified-Memory Co-Packing: Bidirectional KV-Sandbox Slab Swapping and Lifecycle-Aware Admission for Local AI Agent Fleets",
+   "url": "https://arxiv.org/abs/2612.47674v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "revision",
+   "id": "2605.12061",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 1,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "SAGE: A Self-Evolving Agentic Graph-Memory Engine for Structure-Aware Associative Memory",
+   "url": "https://arxiv.org/abs/2605.12061v3",
+   "version": "v3"
+  },
+  {
    "date": "2026-12-29",
    "event": "release",
    "id": "gh-04ee5997cb1975b31c3d34cd",
@@ -30836,6 +33340,237 @@
    "title": "ggml-org/llama.cpp · 预发布 · b13793",
    "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13793",
    "version": "b13793"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.47444",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 1,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "SLMesh Guard: A Small-Model Security Gateway for AI Agents, With a Study of Prompt-Injection Detection on Tool Calls",
+   "url": "https://arxiv.org/abs/2612.47444v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46990",
+   "kind": "paper",
+   "lanes": [
+    "vision"
+   ],
+   "score": 1,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Hidden in the Picture: Can Agents Secretly Communicate Through Images?",
+   "url": "https://arxiv.org/abs/2612.46990v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46899",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 1,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Safe in Words, Not in Deeds: Measuring the Stated-to-Enacted Safety Gap in Agentic Systems",
+   "url": "https://arxiv.org/abs/2612.46899v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46785",
+   "kind": "paper",
+   "lanes": [
+    "kv",
+    "agent",
+    "infra"
+   ],
+   "score": 1,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "REDKNOT-MLA: Cross-Prefix Deep-State Reuse for Multi-Agent Systems on DeepSeek-V4.1-Flash",
+   "url": "https://arxiv.org/abs/2612.46785v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46772",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 1,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "A Deep Dive into Privileged Critics for Agentic RL",
+   "url": "https://arxiv.org/abs/2612.46772v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46610",
+   "kind": "paper",
+   "lanes": [
+    "sparse"
+   ],
+   "score": 1,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Shunt: Bit-Level Operand-Aware Power Modeling and Column-Shared Co-Design for GPU Tensor Cores",
+   "url": "https://arxiv.org/abs/2612.46610v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46549",
+   "kind": "paper",
+   "lanes": [
+    "quant",
+    "sparse",
+    "infra"
+   ],
+   "score": 1,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Tandem: A Unified-Memory Dual-Engine Inference System for MiniMax-H3-Image on AMD Ryzen AI MAX+ 395",
+   "url": "https://arxiv.org/abs/2612.46549v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46397",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 1,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Continual Self-Improvement for Personal Agents",
+   "url": "https://arxiv.org/abs/2612.46397v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46294",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "infra"
+   ],
+   "score": 1,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "LegatoServe: Goodput-Optimized Serving for Real-Time Streaming Text-to-Speech",
+   "url": "https://arxiv.org/abs/2612.46294v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46094",
+   "kind": "paper",
+   "lanes": [
+    "sparse"
+   ],
+   "score": 1,
+   "source": "Hugging Face Daily Papers",
+   "tag": "other",
+   "title": "Weight-Space Programming as Compilation",
+   "url": "https://arxiv.org/abs/2612.46094",
+   "version": ""
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.45922",
+   "kind": "paper",
+   "lanes": [
+    "sparse"
+   ],
+   "score": 1,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "PREVENT: Preventing Premature Handoff in Service Agents",
+   "url": "https://arxiv.org/abs/2612.45922v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.45692",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 1,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "RelShield: Maximally Permissive Shields for Tool-Using Agents over Relational Data",
+   "url": "https://arxiv.org/abs/2612.45692v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "revision",
+   "id": "2602.14681",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 1,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "ST-EVO: Towards Generative Spatio-Temporal Evolution of Multi-Agent Communication Topologies",
+   "url": "https://arxiv.org/abs/2602.14681v7",
+   "version": "v7"
+  },
+  {
+   "date": "2026-12-28",
+   "event": "first",
+   "id": "2612.45560",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 1,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "From Prompt to Impact: A Multi-Agent System for Causal Analysis with Credibility-Gated Estimation",
+   "url": "https://arxiv.org/abs/2612.45560v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-28",
+   "event": "first",
+   "id": "2612.45409",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "sparse"
+   ],
+   "score": 1,
+   "source": "Hugging Face Daily Papers",
+   "tag": "other",
+   "title": "YiMu: Direct Your Avatar in Real Time with Versatile Control",
+   "url": "https://arxiv.org/abs/2612.45409",
+   "version": ""
   },
   {
    "date": "2026-12-28",
@@ -31082,6 +33817,38 @@
    "title": "Layerwise Repacking: Variable-Length Hybrid-Attention Training without an Extra Redistribution Pass",
    "url": "https://arxiv.org/abs/2610.35989v2",
    "version": "v2"
+  },
+  {
+   "compression_hint": true,
+   "date": "2026-12-28",
+   "event": "revision",
+   "id": "2608.04317",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 1,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "Trident : How to Break Deep Reinforcement Learning Cyber Defenses (Agentic)",
+   "url": "https://arxiv.org/abs/2608.04317v3",
+   "version": "v3"
+  },
+  {
+   "compression_hint": true,
+   "date": "2026-12-28",
+   "event": "revision",
+   "id": "2511.02748",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 1,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "Agentic World Modeling for Multi-Horizon Forecasting and Resource Planning in O-RAN",
+   "url": "https://arxiv.org/abs/2511.02748v3",
+   "version": "v3"
   },
   {
    "date": "2026-12-27",
@@ -31393,6 +34160,7 @@
    "version": "v1"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-25",
    "event": "first",
    "id": "2612.41825",
@@ -31430,6 +34198,7 @@
    "lanes": [
     "vision"
    ],
+   "last_seen": "2026-12-29",
    "score": 1,
    "source": "arXiv 首投",
    "tag": "other",
@@ -31564,6 +34333,23 @@
   {
    "date": "2026-12-24",
    "event": "first",
+   "id": "2612.40754",
+   "kind": "paper",
+   "lanes": [
+    "sparse",
+    "decode"
+   ],
+   "score": 1,
+   "source": "Hugging Face Daily Papers",
+   "tag": "other",
+   "title": "Probe, Predict, Plan: Hardware-Aware Test-Time Scaling on Personal Devices",
+   "url": "https://arxiv.org/abs/2612.40754",
+   "version": ""
+  },
+  {
+   "compression_hint": true,
+   "date": "2026-12-24",
+   "event": "first",
    "id": "2612.40713",
    "kind": "paper",
    "lanes": [
@@ -31623,6 +34409,7 @@
    "version": "v1"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-24",
    "event": "first",
    "id": "2612.40340",
@@ -31792,6 +34579,7 @@
    "version": "v1"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-23",
    "event": "first",
    "id": "2612.39876",
@@ -31975,6 +34763,7 @@
    "version": "v2"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-23",
    "event": "revision",
    "id": "2610.30851",
@@ -32052,21 +34841,6 @@
   {
    "date": "2026-12-23",
    "event": "revision",
-   "id": "2602.14681",
-   "kind": "paper",
-   "lanes": [
-    "agent"
-   ],
-   "score": 1,
-   "source": "arXiv 修订",
-   "tag": "other",
-   "title": "ST-EVO: Towards Generative Spatio-Temporal Evolution of Multi-Agent Communication Topologies",
-   "url": "https://arxiv.org/abs/2602.14681v6",
-   "version": "v6"
-  },
-  {
-   "date": "2026-12-23",
-   "event": "revision",
    "id": "2601.22488",
    "kind": "paper",
    "lanes": [
@@ -32094,6 +34868,22 @@
    "title": "ggml-org/llama.cpp · 预发布 · b13638",
    "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13638",
    "version": "b13638"
+  },
+  {
+   "date": "2026-12-22",
+   "event": "first",
+   "id": "2612.47497",
+   "kind": "paper",
+   "lanes": [
+    "quant",
+    "agent"
+   ],
+   "score": 1,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Humanize 2: Flows as Programs for Large-Scale Agentic Work",
+   "url": "https://arxiv.org/abs/2612.47497v1",
+   "version": "v1"
   },
   {
    "date": "2026-12-22",
@@ -32336,8 +35126,8 @@
    "source": "arXiv 首投",
    "tag": "other",
    "title": "Three-Arm Evaluation of the CliniAtlas Agentic Harness on the Full 525-Case HealthBench Professional Benchmark",
-   "url": "https://arxiv.org/abs/2612.35713v1",
-   "version": "v1"
+   "url": "https://arxiv.org/abs/2612.35713v2",
+   "version": "v2"
   },
   {
    "date": "2026-12-21",
@@ -32358,6 +35148,7 @@
    "version": "v2"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-21",
    "event": "first",
    "id": "2612.35514",
@@ -33367,6 +36158,7 @@
    "version": "v1"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-17",
    "event": "first",
    "id": "2612.29781",
@@ -33715,6 +36507,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 1,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -34005,6 +36798,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 1,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -34352,6 +37146,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 1,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -34509,8 +37304,8 @@
    "source": "arXiv 首投",
    "tag": "other",
    "title": "MIND: A Naturalistic Corpus of Longitudinal Dialogues for Mental State Inference about Non-Ideal Agents",
-   "url": "https://arxiv.org/abs/2612.22303v1",
-   "version": "v1"
+   "url": "https://arxiv.org/abs/2612.22303v2",
+   "version": "v2"
   },
   {
    "date": "2026-12-14",
@@ -34667,6 +37462,7 @@
    "version": "v3"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-13",
    "event": "first",
    "id": "2612.20824",
@@ -34904,6 +37700,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 1,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -35047,6 +37844,7 @@
    "version": "v1"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-11",
    "event": "first",
    "id": "2612.17860",
@@ -35682,6 +38480,7 @@
    "version": "v3"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-09",
    "event": "revision",
    "id": "2607.26656",
@@ -35727,6 +38526,7 @@
    "version": "v2"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-09",
    "event": "revision",
    "id": "2604.27820",
@@ -35879,6 +38679,7 @@
    "version": "v1"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-08",
    "event": "first",
    "id": "2612.12367",
@@ -36372,6 +39173,7 @@
    "version": "v1"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-06",
    "event": "revision",
    "id": "2611.34112",
@@ -36568,6 +39370,7 @@
    "version": "v1"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-04",
    "event": "first",
    "id": "2612.07981",
@@ -36674,6 +39477,23 @@
    "title": "Cooperative agents specialize more but explore less",
    "url": "https://arxiv.org/abs/2612.07273v1",
    "version": "v1"
+  },
+  {
+   "date": "2026-12-04",
+   "event": "first",
+   "id": "2612.07005",
+   "kind": "paper",
+   "lanes": [
+    "kv",
+    "agent",
+    "infra"
+   ],
+   "score": 1,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "CED-Loop: Depth Looping for Memory-Bound Decoder Inference",
+   "url": "https://arxiv.org/abs/2612.07005v2",
+   "version": "v2"
   },
   {
    "date": "2026-12-04",
@@ -36847,6 +39667,7 @@
    "version": "v1"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-03",
    "event": "first",
    "id": "2612.06559",
@@ -36939,6 +39760,7 @@
    "version": "v1"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-03",
    "event": "first",
    "id": "2612.05086",
@@ -37671,6 +40493,803 @@
    "version": "v2"
   },
   {
+   "date": "2026-12-31",
+   "event": "release",
+   "id": "gh-fcf8fce7ed5d2cdb5d69662c",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13856",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13856",
+   "version": "b13856"
+  },
+  {
+   "date": "2026-12-31",
+   "event": "release",
+   "id": "gh-e7526c537a3b3260ac8f6cb3",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13845",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13845",
+   "version": "b13845"
+  },
+  {
+   "date": "2026-12-31",
+   "event": "release",
+   "id": "gh-ab9398e9b01c62ea9cd27f8f",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13851",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13851",
+   "version": "b13851"
+  },
+  {
+   "date": "2026-12-31",
+   "event": "release",
+   "id": "gh-a524e2cc0911974ad2867d3d",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13865",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13865",
+   "version": "b13865"
+  },
+  {
+   "date": "2026-12-31",
+   "event": "release",
+   "id": "gh-a3e472536edffedb753d54c0",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13848",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13848",
+   "version": "b13848"
+  },
+  {
+   "date": "2026-12-31",
+   "event": "release",
+   "id": "gh-9dc4a98bb97b909ecc81ef4b",
+   "kind": "industry",
+   "lanes": [
+    "infra",
+    "vision",
+    "kv",
+    "quant",
+    "sparse"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 发布版本 · v1.3.0",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/v1.3.0",
+   "version": "v1.3.0"
+  },
+  {
+   "date": "2026-12-31",
+   "event": "release",
+   "id": "gh-990372f960c18d66dd05af90",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13850",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13850",
+   "version": "b13850"
+  },
+  {
+   "date": "2026-12-31",
+   "event": "release",
+   "id": "gh-97c49576572a0133c35adf18",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13868",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13868",
+   "version": "b13868"
+  },
+  {
+   "date": "2026-12-31",
+   "event": "release",
+   "id": "gh-93484d5a520aeb5f0dfd3df1",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13858",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13858",
+   "version": "b13858"
+  },
+  {
+   "date": "2026-12-31",
+   "event": "release",
+   "id": "gh-8e9883b28218ecd4a726acb1",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13854",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13854",
+   "version": "b13854"
+  },
+  {
+   "date": "2026-12-31",
+   "event": "release",
+   "id": "gh-87216a781bf12687eb176511",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13875",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13875",
+   "version": "b13875"
+  },
+  {
+   "date": "2026-12-31",
+   "event": "release",
+   "id": "gh-86697efa2c1fabfe225c9460",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13844",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13844",
+   "version": "b13844"
+  },
+  {
+   "date": "2026-12-31",
+   "event": "release",
+   "id": "gh-839740567f5641062ebeec08",
+   "kind": "industry",
+   "lanes": [
+    "infra",
+    "kv",
+    "quant",
+    "sparse"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13866",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13866",
+   "version": "b13866"
+  },
+  {
+   "date": "2026-12-31",
+   "event": "release",
+   "id": "gh-63acb10bf236280beb73cecb",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13863",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13863",
+   "version": "b13863"
+  },
+  {
+   "date": "2026-12-31",
+   "event": "release",
+   "id": "gh-63481b6cb17588e24563c440",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13871",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13871",
+   "version": "b13871"
+  },
+  {
+   "date": "2026-12-31",
+   "event": "release",
+   "id": "gh-56486dfbd2e87aaf4fce7e3d",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13853",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13853",
+   "version": "b13853"
+  },
+  {
+   "date": "2026-12-31",
+   "event": "release",
+   "id": "gh-4e32d3794f2dec11312e0d03",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13849",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13849",
+   "version": "b13849"
+  },
+  {
+   "date": "2026-12-31",
+   "event": "release",
+   "id": "gh-4c4900a772b77920a6161fd1",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13852",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13852",
+   "version": "b13852"
+  },
+  {
+   "date": "2026-12-31",
+   "event": "release",
+   "id": "gh-3fee7f2a8b670514fcd97460",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13857",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13857",
+   "version": "b13857"
+  },
+  {
+   "date": "2026-12-31",
+   "event": "release",
+   "id": "gh-2ef800aa0bc54ddda5851427",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13874",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13874",
+   "version": "b13874"
+  },
+  {
+   "date": "2026-12-31",
+   "event": "release",
+   "id": "gh-23a9401933459a90592ec497",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13855",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13855",
+   "version": "b13855"
+  },
+  {
+   "date": "2026-12-31",
+   "event": "release",
+   "id": "gh-15357dea264946c4320893e6",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13846",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13846",
+   "version": "b13846"
+  },
+  {
+   "date": "2026-12-31",
+   "event": "release",
+   "id": "gh-1378b067cb8ffc39130e5188",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13876",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13876",
+   "version": "b13876"
+  },
+  {
+   "date": "2026-12-31",
+   "event": "release",
+   "id": "gh-0f721cc6b537a6030facefd0",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13869",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13869",
+   "version": "b13869"
+  },
+  {
+   "date": "2026-12-31",
+   "event": "release",
+   "id": "gh-0ef3ac304daab754dc21f01f",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13847",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13847",
+   "version": "b13847"
+  },
+  {
+   "date": "2026-12-31",
+   "event": "release",
+   "id": "gh-023da10d2f5b3488c6f78d57",
+   "kind": "industry",
+   "lanes": [
+    "infra",
+    "quant"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13870",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13870",
+   "version": "b13870"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "release",
+   "id": "gh-cf170b107dc5decd08017659",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13813",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13813",
+   "version": "b13813"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "release",
+   "id": "gh-c0065e11a9730ffaa5baa861",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13840",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13840",
+   "version": "b13840"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "release",
+   "id": "gh-b4fa6c728545cd4b8000d4a4",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13838",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13838",
+   "version": "b13838"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "release",
+   "id": "gh-9ea88032429f6e3185746631",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13842",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13842",
+   "version": "b13842"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "release",
+   "id": "gh-894093139abe8422549126e4",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13837",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13837",
+   "version": "b13837"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "release",
+   "id": "gh-82d2613cd87ac4c12cfa6708",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13815",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13815",
+   "version": "b13815"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "release",
+   "id": "gh-718aac2ec6821ef46020c6ad",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13836",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13836",
+   "version": "b13836"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "release",
+   "id": "gh-6be82a8d60414ddd99e05523",
+   "kind": "industry",
+   "lanes": [
+    "infra",
+    "kv",
+    "sparse",
+    "decode"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13841",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13841",
+   "version": "b13841"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "release",
+   "id": "gh-56f0a01e2c628e599ef8aab8",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13843",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13843",
+   "version": "b13843"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "release",
+   "id": "gh-471fbea6a7257599397efac5",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13833",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13833",
+   "version": "b13833"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "release",
+   "id": "gh-2b7869b8cd9e5cf0c61d0f68",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13816",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13816",
+   "version": "b13816"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "release",
+   "id": "gh-2a14390c0fa77161efbeb35b",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "Dao-AILab/flash-attention",
+   "tag": "other",
+   "title": "Dao-AILab/flash-attention · 预发布 · fa4-v4.0.0.beta46",
+   "url": "https://github.com/Dao-AILab/flash-attention/releases/tag/fa4-v4.0.0.beta46",
+   "version": "fa4-v4.0.0.beta46"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "release",
+   "id": "gh-1322b9215981b91b52ba7c0c",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13839",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13839",
+   "version": "b13839"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.48955",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "kv",
+    "quant",
+    "sparse"
+   ],
+   "score": 0,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "ResAR: Efficient Residual-Centric Inference for Spacetime Autoregressive Video Generation",
+   "url": "https://arxiv.org/abs/2612.48955v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.48821",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "sparse"
+   ],
+   "score": 0,
+   "source": "arXiv 首投",
+   "tag": "trained",
+   "title": "SkyCUA: Towards Real-Time Computer-Use Agents",
+   "url": "https://arxiv.org/abs/2612.48821v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.48515",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "quant"
+   ],
+   "score": 0,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "GroovaMusic: An End-to-End Music Generation Agent Built Around a Stable Autoregressive Text-to-Music Model with Continuous Representations",
+   "url": "https://arxiv.org/abs/2612.48515v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.48240",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 0,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Automating Planning Research with AI Agents",
+   "url": "https://arxiv.org/abs/2612.48240v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.47762",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "sparse"
+   ],
+   "score": 0,
+   "source": "Hugging Face Daily Papers",
+   "tag": "other",
+   "title": "DofiAvatar: Towards Cost-Efficient and Deployable Real-Time Avatar Generation",
+   "url": "https://arxiv.org/abs/2612.47762",
+   "version": ""
+  },
+  {
+   "date": "2026-12-30",
+   "event": "first",
+   "id": "2612.47551",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 0,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "DECAF: Cost-based Dynamic Agentic Planning under Budget Constraints",
+   "url": "https://arxiv.org/abs/2612.47551v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "revision",
+   "id": "2610.40276",
+   "kind": "paper",
+   "lanes": [
+    "vision"
+   ],
+   "score": 0,
+   "source": "arXiv 修订",
+   "tag": "trained",
+   "title": "TaskFrame: Connecting Task-Level Planning with Frame-Level Control for Game Agents",
+   "url": "https://arxiv.org/abs/2610.40276v3",
+   "version": "v3"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "revision",
+   "id": "2610.22174",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 0,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "Mosaic: Multi-Session Agentic Reinforcement Learning",
+   "url": "https://arxiv.org/abs/2610.22174v2",
+   "version": "v2"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "revision",
+   "id": "2610.19433",
+   "kind": "paper",
+   "lanes": [
+    "sparse"
+   ],
+   "score": 0,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "EvoProbe: Evaluation-Driven Benchmark Evolution for Cybersecurity Agents",
+   "url": "https://arxiv.org/abs/2610.19433v2",
+   "version": "v2"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "revision",
+   "id": "2603.25111",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 0,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "SEVerA: Verified Synthesis of Self-Evolving Agents",
+   "url": "https://arxiv.org/abs/2603.25111v4",
+   "version": "v4"
+  },
+  {
+   "date": "2026-12-30",
+   "event": "revision",
+   "id": "2602.02276",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 0,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "Kimi K2.5: Visual Agentic Intelligence",
+   "url": "https://arxiv.org/abs/2602.02276v3",
+   "version": "v3"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "release",
+   "id": "gh-fa464616961b5ab86ab18cb5",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13806",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13806",
+   "version": "b13806"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "release",
+   "id": "gh-f3fdab1050fb258471e89434",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13802",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13802",
+   "version": "b13802"
+  },
+  {
    "date": "2026-12-29",
    "event": "release",
    "id": "gh-eb6ff75d4519ec301b9191ae",
@@ -37718,6 +41337,21 @@
   {
    "date": "2026-12-29",
    "event": "release",
+   "id": "gh-b1eb93cac4cc9ec6abb0456a",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13810",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13810",
+   "version": "b13810"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "release",
    "id": "gh-8902d228965900a406699413",
    "kind": "industry",
    "lanes": [
@@ -37729,6 +41363,36 @@
    "title": "langchain-ai/langgraph · 发布版本 · checkpointpostgres==3.3.1 langgraph-checkpoint-postgres==3.3.1",
    "url": "https://github.com/langchain-ai/langgraph/releases/tag/checkpointpostgres%3D%3D3.3.1",
    "version": "checkpointpostgres==3.3.1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "release",
+   "id": "gh-869c234651a1f3e94a86a852",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13804",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13804",
+   "version": "b13804"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "release",
+   "id": "gh-70cab5278552f8d9a1c92f10",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "flashinfer-ai/flashinfer",
+   "tag": "other",
+   "title": "flashinfer-ai/flashinfer · 发布版本 · Release v0.7.8.post1",
+   "url": "https://github.com/flashinfer-ai/flashinfer/releases/tag/v0.7.8.post1",
+   "version": "v0.7.8.post1"
   },
   {
    "date": "2026-12-29",
@@ -37748,6 +41412,51 @@
   {
    "date": "2026-12-29",
    "event": "release",
+   "id": "gh-6c9d654a0b94aa8ff527548b",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13807",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13807",
+   "version": "b13807"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "release",
+   "id": "gh-4479fffcf2a8a5bd28c1c4a3",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13808",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13808",
+   "version": "b13808"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "release",
+   "id": "gh-30f1bad1f7d977970cb881a5",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13809",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13809",
+   "version": "b13809"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "release",
    "id": "gh-1f75ac3bb8cb09d374b7e05d",
    "kind": "industry",
    "lanes": [
@@ -37763,6 +41472,21 @@
   {
    "date": "2026-12-29",
    "event": "release",
+   "id": "gh-06b71b3624fca2f11b1ae12f",
+   "kind": "industry",
+   "lanes": [
+    "infra"
+   ],
+   "score": 0,
+   "source": "ggml-org/llama.cpp",
+   "tag": "other",
+   "title": "ggml-org/llama.cpp · 预发布 · b13805",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13805",
+   "version": "b13805"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "release",
    "id": "gh-014217092492006971f6a1a0",
    "kind": "industry",
    "lanes": [
@@ -37774,6 +41498,193 @@
    "title": "ggml-org/llama.cpp · 预发布 · b13801",
    "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13801",
    "version": "b13801"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.47202",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 0,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Benchmarks, Skills and Workflows: Agentic AI for Materials Simulations",
+   "url": "https://arxiv.org/abs/2612.47202v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46967",
+   "kind": "paper",
+   "lanes": [
+    "linear",
+    "kv",
+    "quant"
+   ],
+   "score": 0,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Mackey-SE(3)-RoPE: A Unitary Geometric Encoding for 3D Attention",
+   "url": "https://arxiv.org/abs/2612.46967v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46444",
+   "kind": "paper",
+   "lanes": [
+    "decode",
+    "infra"
+   ],
+   "score": 0,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "RelaySpec: Adapting Frozen Speculative Drafters With Linear Maps",
+   "url": "https://arxiv.org/abs/2612.46444v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46190",
+   "kind": "paper",
+   "lanes": [
+    "linear"
+   ],
+   "score": 0,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "BFPS: A Bidirectional Folded Prefix Scan Context Parallelism for Linear Attention",
+   "url": "https://arxiv.org/abs/2612.46190v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.46057",
+   "kind": "paper",
+   "lanes": [
+    "vision"
+   ],
+   "score": 0,
+   "source": "Hugging Face Daily Papers",
+   "tag": "other",
+   "title": "From Pixels to Sounds -- Towards Native Omni-Modal Understanding",
+   "url": "https://arxiv.org/abs/2612.46057",
+   "version": ""
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.45908",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "sparse"
+   ],
+   "score": 0,
+   "source": "arXiv 首投",
+   "tag": "trained",
+   "title": "ReKey: Benchmarking and Learning Agentic Keyframe Reflection for Video Generation",
+   "url": "https://arxiv.org/abs/2612.45908v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.45869",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 0,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "TeamworkBench: A Paradigm-Agnostic Benchmark for Multi-Agent Collaboration in Minecraft",
+   "url": "https://arxiv.org/abs/2612.45869v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "first",
+   "id": "2612.45723",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 0,
+   "source": "arXiv 首投",
+   "tag": "other",
+   "title": "Beyond Attack Success Rates: Understanding and Evaluating Cross-Agent Attacks with MASRange",
+   "url": "https://arxiv.org/abs/2612.45723v1",
+   "version": "v1"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "revision",
+   "id": "2611.23909",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 0,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "CoSlice: Coordinated Multi-Agent Reinforcement Learning for 5G Network Slicing Allocation",
+   "url": "https://arxiv.org/abs/2611.23909v2",
+   "version": "v2"
+  },
+  {
+   "compression_hint": true,
+   "date": "2026-12-29",
+   "event": "revision",
+   "id": "2608.31077",
+   "kind": "paper",
+   "lanes": [
+    "agent"
+   ],
+   "score": 0,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "Reconciling Process Supervision with Outcome-Based Credit in Agentic Policy Optimization",
+   "url": "https://arxiv.org/abs/2608.31077v3",
+   "version": "v3"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "revision",
+   "id": "2606.00370",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "sparse"
+   ],
+   "score": 0,
+   "source": "arXiv 修订",
+   "tag": "trained",
+   "title": "Agentic Authoring of Multiscale and Multiview Visualizations in Genomics",
+   "url": "https://arxiv.org/abs/2606.00370v2",
+   "version": "v2"
+  },
+  {
+   "date": "2026-12-29",
+   "event": "revision",
+   "id": "2605.14089",
+   "kind": "paper",
+   "lanes": [
+    "sparse",
+    "agent"
+   ],
+   "score": 0,
+   "source": "arXiv 修订",
+   "tag": "other",
+   "title": "SkillFlow: Flow-Driven Recursive Skill Evolution for Agentic Orchestration",
+   "url": "https://arxiv.org/abs/2605.14089v4",
+   "version": "v4"
   },
   {
    "date": "2026-12-28",
@@ -38246,6 +42157,7 @@
    "version": "v1"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-28",
    "event": "first",
    "id": "2612.44999",
@@ -38957,10 +42869,11 @@
    "source": "arXiv 首投",
    "tag": "other",
    "title": "Chiaro: Decoupled Style Flow via Pre-RoPE Attention and Depth Routing for Fast Unified Stylization",
-   "url": "https://arxiv.org/abs/2612.42013v1",
-   "version": "v1"
+   "url": "https://arxiv.org/abs/2612.42013v2",
+   "version": "v2"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-25",
    "event": "first",
    "id": "2612.41890",
@@ -38972,8 +42885,8 @@
    "source": "arXiv 首投",
    "tag": "other",
    "title": "Chronicle: A Unified Data, Post-Training, and Evaluation Framework for Real-Time Dual-Brain Voice Agents",
-   "url": "https://arxiv.org/abs/2612.41890v1",
-   "version": "v1"
+   "url": "https://arxiv.org/abs/2612.41890v2",
+   "version": "v2"
   },
   {
    "date": "2026-12-25",
@@ -39455,6 +43368,22 @@
    "title": "ggml-org/llama.cpp · 预发布 · b13703",
    "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13703",
    "version": "b13703"
+  },
+  {
+   "date": "2026-12-24",
+   "event": "first",
+   "id": "2612.41457",
+   "kind": "paper",
+   "lanes": [
+    "vision",
+    "sparse"
+   ],
+   "score": 0,
+   "source": "Hugging Face Daily Papers",
+   "tag": "other",
+   "title": "Rethinking Scene Graphs in the Foundation Model Era: From Visual Relations to World-State Abstractions",
+   "url": "https://arxiv.org/abs/2612.41457",
+   "version": ""
   },
   {
    "date": "2026-12-24",
@@ -40200,6 +44129,7 @@
    "version": "v1"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-23",
    "event": "first",
    "id": "2612.38219",
@@ -40915,6 +44845,7 @@
    "version": "v2"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-22",
    "event": "revision",
    "id": "2606.11290",
@@ -41341,6 +45272,7 @@
    "version": ""
   },
   {
+   "compression_hint": true,
    "date": "2026-12-21",
    "event": "first",
    "id": "2612.35218",
@@ -41489,22 +45421,6 @@
    "title": "AREX-2: Advancing Self-Improving Agents through Long-Horizon Reflective Tasks",
    "url": "https://arxiv.org/abs/2609.38288v2",
    "version": "v2"
-  },
-  {
-   "date": "2026-12-21",
-   "event": "revision",
-   "id": "2605.14089",
-   "kind": "paper",
-   "lanes": [
-    "sparse",
-    "agent"
-   ],
-   "score": 0,
-   "source": "arXiv 修订",
-   "tag": "other",
-   "title": "SkillFlow: Flow-Driven Recursive Skill Evolution for Agentic Orchestration",
-   "url": "https://arxiv.org/abs/2605.14089v3",
-   "version": "v3"
   },
   {
    "date": "2026-12-21",
@@ -41911,8 +45827,8 @@
    "source": "arXiv 首投",
    "tag": "other",
    "title": "Multiplexer: Shaping Web Agents as Standing Information Needs Evolve",
-   "url": "https://arxiv.org/abs/2612.33723v1",
-   "version": "v1"
+   "url": "https://arxiv.org/abs/2612.33723v2",
+   "version": "v2"
   },
   {
    "date": "2026-12-20",
@@ -41975,6 +45891,7 @@
    "version": "v1"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-20",
    "event": "first",
    "id": "2612.32725",
@@ -42496,9 +46413,9 @@
    "score": 0,
    "source": "arXiv 首投",
    "tag": "trained",
-   "title": "LiveAct: A Lightweight Agentic Full-Duplex Speech-to-Speech Framework",
-   "url": "https://arxiv.org/abs/2612.32383v1",
-   "version": "v1"
+   "title": "AgenticDuplex: A Lightweight Agentic Full-Duplex Speech-to-Speech Framework",
+   "url": "https://arxiv.org/abs/2612.32383v2",
+   "version": "v2"
   },
   {
    "date": "2026-12-19",
@@ -43412,6 +47329,7 @@
    "version": "v1"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-17",
    "event": "first",
    "id": "2612.28607",
@@ -43540,6 +47458,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -43590,6 +47509,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -43636,6 +47556,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -43651,6 +47572,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -43666,6 +47588,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -43696,6 +47619,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -43726,6 +47650,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -43741,6 +47666,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -43756,6 +47682,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -43771,6 +47698,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -43786,6 +47714,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -43801,6 +47730,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -43929,6 +47859,7 @@
    "version": "v1"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-16",
    "event": "first",
    "id": "2612.26529",
@@ -44012,6 +47943,7 @@
    "lanes": [
     "agent"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "arXiv 首投",
    "tag": "other",
@@ -44072,6 +48004,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -44087,6 +48020,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -44102,6 +48036,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -44117,6 +48052,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -44132,6 +48068,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -44147,6 +48084,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -44162,6 +48100,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -44192,6 +48131,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -44207,6 +48147,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -44222,6 +48163,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -44237,6 +48179,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -44252,6 +48195,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -44267,6 +48211,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -44282,6 +48227,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -44297,6 +48243,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -44312,6 +48259,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -44327,6 +48275,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -44342,6 +48291,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -44357,6 +48307,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -44372,6 +48323,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -44388,6 +48340,7 @@
     "infra",
     "quant"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -44547,6 +48500,7 @@
    "version": "v2"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-15",
    "event": "first",
    "id": "2612.23707",
@@ -44674,6 +48628,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -44720,6 +48675,7 @@
     "infra",
     "kv"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -44735,6 +48691,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -44750,6 +48707,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -44765,6 +48723,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -45451,6 +49410,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -45466,6 +49426,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -45550,6 +49511,7 @@
    "version": "v1"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-11",
    "event": "first",
    "id": "2612.19200",
@@ -45695,6 +49657,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -45816,6 +49779,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -45846,6 +49810,7 @@
    "lanes": [
     "infra"
    ],
+   "last_seen": "2026-12-29",
    "score": 0,
    "source": "ggml-org/llama.cpp",
    "tag": "other",
@@ -45947,6 +49912,7 @@
    "version": "v1"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-10",
    "event": "first",
    "id": "2612.16318",
@@ -46624,6 +50590,7 @@
    "version": ""
   },
   {
+   "compression_hint": true,
    "date": "2026-12-07",
    "event": "first",
    "id": "2612.11277",
@@ -46699,6 +50666,7 @@
    "version": "v1"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-07",
    "event": "first",
    "id": "2612.10959",
@@ -46744,6 +50712,7 @@
    "version": "v1"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-07",
    "event": "first",
    "id": "2612.10424",
@@ -46850,6 +50819,7 @@
    "version": "v3"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-07",
    "event": "revision",
    "id": "2606.24937",
@@ -47122,6 +51092,7 @@
    "version": "v1"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-05",
    "event": "revision",
    "id": "2610.19882",
@@ -47152,6 +51123,7 @@
    "version": "v0.7.6.post1"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-04",
    "event": "first",
    "id": "2612.29655",
@@ -47291,23 +51263,6 @@
   {
    "date": "2026-12-04",
    "event": "first",
-   "id": "2612.07005",
-   "kind": "paper",
-   "lanes": [
-    "kv",
-    "agent",
-    "infra"
-   ],
-   "score": 0,
-   "source": "arXiv 首投",
-   "tag": "other",
-   "title": "CED-Loop: Depth Looping for Memory-Bound Decoder Inference",
-   "url": "https://arxiv.org/abs/2612.07005v1",
-   "version": "v1"
-  },
-  {
-   "date": "2026-12-04",
-   "event": "first",
    "id": "2612.06988",
    "kind": "paper",
    "lanes": [
@@ -47366,6 +51321,7 @@
    "version": "v1"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-03",
    "event": "first",
    "id": "2612.06371",
@@ -47397,6 +51353,7 @@
    "version": "v1"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-03",
    "event": "first",
    "id": "2612.06105",
@@ -47487,6 +51444,7 @@
    "version": "v1"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-03",
    "event": "first",
    "id": "2612.05645",
@@ -48000,6 +51958,7 @@
    "version": "v2"
   },
   {
+   "compression_hint": true,
    "date": "2026-12-01",
    "event": "first",
    "id": "2612.02084",
